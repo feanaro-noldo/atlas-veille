@@ -16,8 +16,3 @@ jobs:
       - run: node scripts/fetch-news.mjs
       - name: Aperçu du rattachement
         run: node -e 'const d=require("./site/data/actus.json");for(const a of [...d.articles,...d.analyses].slice(0,60))console.log(a.source,"|",a.pays.join(","),"|",a.theme||"-","|",a.titre);console.log(JSON.stringify(d.alertes))'
-      - name: Aperçu GDACS
-        run: |
-          curl -s https://www.gdacs.org/xml/rss.xml > /tmp/g.xml
-          grep -o '<gdacs:alertlevel>[^<]*' /tmp/g.xml | sort | uniq -c
-          awk '/<item>/,/<\/item>/' /tmp/g.xml | grep -B30 -A30 -m3 -E 'alertlevel>(Orange|Red)' | grep -E '<title>|pubDate|alertlevel|iso3|iscurrent|todate' | head -30
