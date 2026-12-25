@@ -20,24 +20,44 @@ async function banqueMondiale(indicateur, cle) {
 }
 
 async function wikidata() {
-  // ?role : chef d'État (P35), chef de gouvernement (P6) ; fonction via P1906 et P1313.
-  const q = `SELECT ?iso ?role ?nomLabel ?fonctionLabel WHERE {
-    ?c wdt:P298 ?iso . FILTER NOT EXISTS { ?c wdt:P576 ?fin }
-    { ?c wdt:P35 ?nom . BIND("etat" AS ?role) OPTIONAL { ?c wdt:P1906 ?fonction } }
-    UNION { ?c wdt:P6 ?nom . BIND("gouvernement" AS ?role) OPTIONAL { ?c wdt:P1313 ?fonction } }
-    SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } }`;
-  const res = await get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q));
+  // Chef d'État (P35) et chef de gouvernement (P6) : mandats non terminés ;
+  // le rang « préféré » l'emporte, sinon le mandat commencé le plus récemment.
+  // Deux requêtes courtes : une seule dépasse le temps permis par Wikidata.
+  const lignes = [];
+  for (const [role, mandat, fonction] of [['etat', 'P35', 'P1906'], ['gouvernement', 'P6', 'P1313']]) {
+    const q = `SELECT ?iso ?nomLabel ?fonctionLabel ?rang ?debut WHERE {
+      ?c wdt:P298 ?iso ; p:${mandat} ?m . ?m ps:${mandat} ?nom ; wikibase:rank ?rang .
+      FILTER(?rang != wikibase:DeprecatedRank)
+      FILTER NOT EXISTS { ?c wdt:P576 ?dissous }
+      FILTER NOT EXISTS { ?m pq:P582 ?fin . FILTER(?fin <= NOW()) }
+      OPTIONAL { ?m pq:P580 ?debut }
+      OPTIONAL { ?c wdt:${fonction} ?fonction }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`;
+    const res = await get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q));
+    lignes.push(...res.results.bindings.map(b => ({ ...b, role: { value: role } })));
+  }
   const vus = {};
-  for (const b of res.results.bindings) {
+  for (const b of lignes) {
     const id = b.iso.value === 'XKX' ? 'UNK' : b.iso.value;
     if (!pays[id]) continue;
-    const r = ((vus[id] ??= {})[b.role.value] ??= { noms: new Set(), fonctions: new Set() });
-    r.noms.add(b.nomLabel.value);
-    if (b.fonctionLabel) r.fonctions.add(b.fonctionLabel.value);
+    ((vus[id] ??= {})[b.role.value] ??= []).push({ nom: b.nomLabel.value, fonction: b.fonctionLabel?.value,
+      prefere: b.rang.value.endsWith('PreferredRank'), debut: b.debut?.value ?? '' });
   }
-  for (const [id, roles] of Object.entries(vus))
-    for (const [role, r] of Object.entries(roles))
-      fiche(id)[role] = { nom: [...r.noms].join(', '), fonction: [...r.fonctions].join(', ') };
+  for (const id of Object.keys(pays)) {
+    if (data.pays[id]) { delete data.pays[id].etat; delete data.pays[id].gouvernement; }
+    for (const [role, tous] of Object.entries(vus[id] ?? {})) {
+      let l = tous.filter(x => x.prefere);
+      if (!l.length) {
+        const dernier = tous.map(x => x.debut).sort().at(-1);
+        l = tous.filter(x => x.debut === dernier);
+      }
+      const uniques = k => [...new Set(l.map(x => x[k]).filter(Boolean))].join(', ');
+      fiche(id)[role] = { nom: uniques('nom'), fonction: uniques('fonction') };
+    }
+  }
+  // Corrections manuelles, prioritaires sur Wikidata.
+  const corrections = JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'));
+  for (const [id, roles] of Object.entries(corrections)) Object.assign(fiche(id), roles);
 }
 
 let echecs = 0;

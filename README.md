@@ -22,6 +22,6 @@ Dans **Settings → Pages**, choisir la source **GitHub Actions**. Le workflow p
 ## Sources et conventions
 
 - Frontières : Natural Earth (domaine public), point de vue français.
-- Population, PIB : Banque mondiale. Dirigeants : Wikidata.
+- Population, PIB : Banque mondiale. Dirigeants : Wikidata, corrigé par `scripts/manual/dirigeants.json`.
 - Noms et capitales : world-countries (ODbL). Drapeaux : flag-icons (MIT). Carte : MapLibre GL JS (BSD).
 - Régimes, religions et alliances : saisie manuelle indicative (`scripts/manual/`, `site/data/alliances.json`), à vérifier.
