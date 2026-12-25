@@ -1,0 +1,57 @@
+// Prépare les frontières, les fiches fixes, les drapeaux et la carte vendue avec le site.
+// Usage : npm run build (les fichiers produits sont versionnés).
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const world = require('world-countries');
+
+// Point de vue français de Natural Earth.
+const SRC = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries_fra.geojson';
+const tmp = 'node_modules/.cache-ne.geojson';
+if (!fs.existsSync(tmp)) {
+  const r = await fetch(SRC);
+  if (!r.ok) throw new Error(`Frontières : HTTP ${r.status}`);
+  fs.writeFileSync(tmp, Buffer.from(await r.arrayBuffer()));
+}
+const FIX = { SDS: 'SSD', SAH: 'ESH', PSX: 'PSE', KOS: 'UNK', ALD: 'ALA', ESB: 'CYP', WSB: 'CYP' };
+const byCode = new Map(world.map(c => [c.cca3, c]));
+const geo = JSON.parse(fs.readFileSync(tmp));
+geo.features = geo.features.map(f => {
+  const a3 = FIX[f.properties.ADM0_A3] ?? f.properties.ADM0_A3;
+  return { type: 'Feature', geometry: f.geometry,
+    properties: { id: byCode.has(a3) ? a3 : '', name: f.properties.NAME_FR,
+      x: f.properties.LABEL_X, y: f.properties.LABEL_Y, z: f.properties.MIN_LABEL } };
+});
+fs.writeFileSync('node_modules/.cache-slim.geojson', JSON.stringify(geo));
+execFileSync('npx', ['mapshaper', 'node_modules/.cache-slim.geojson', '-simplify', '7%', 'keep-shapes',
+  '-o', 'precision=0.001', 'force', 'site/data/frontieres.geojson'], { stdio: 'inherit' });
+
+const manual = new Map(fs.readFileSync('scripts/manual/pays.txt', 'utf8').trim().split('\n')
+  .map(l => { const [id, regime, religions, officielle] = l.split('|'); return [id, { regime, religions, officielle }]; }));
+const capitales = JSON.parse(fs.readFileSync('scripts/manual/capitales.json'));
+const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
+const pays = {};
+fs.rmSync('site/flags', { recursive: true, force: true });
+fs.mkdirSync('site/flags', { recursive: true });
+for (const c of world) {
+  const feat = geo.features.find(f => f.properties.id === c.cca3);
+  if (!feat) continue;
+  const code = c.cca2.toLowerCase();
+  const flag = `node_modules/flag-icons/flags/4x3/${code}.svg`;
+  if (fs.existsSync(flag)) fs.copyFileSync(flag, `site/flags/${code}.svg`);
+  pays[c.cca3] = {
+    nom: c.translations.fra?.common ?? c.name.common, code,
+    capitale: capitales[c.cca3] ?? c.capital?.[0] ?? '',
+    lat: c.latlng[0], lng: c.latlng[1], superficie: c.area,
+    note: notes[c.cca3], ...manual.get(c.cca3),
+  };
+}
+fs.writeFileSync('site/data/pays.json', JSON.stringify(pays));
+for (const f of ['maplibre-gl.js', 'maplibre-gl.css'])
+  fs.copyFileSync(`node_modules/maplibre-gl/dist/${f}`, `site/vendor/${f}`);
+fs.copyFileSync('node_modules/maplibre-gl/LICENSE.txt', 'site/vendor/LICENSE-maplibre.txt');
+fs.copyFileSync('node_modules/flag-icons/LICENSE', 'site/vendor/LICENSE-flag-icons.txt');
+const onu = world.filter(c => c.unMember && !pays[c.cca3]).map(c => c.cca3);
+const sans = Object.keys(pays).filter(k => world.find(c => c.cca3 === k).unMember && !pays[k].regime);
+console.log(Object.keys(pays).length, 'fiches ; membres ONU absents :', onu, '; sans saisie manuelle :', sans);

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<title>Atlas Veille</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="globe"></div>
+<header>
+  <div class="titre">ATLAS<span>//VEILLE</span></div>
+  <input id="recherche" type="search" placeholder="Rechercher un pays" autocomplete="off" aria-label="Rechercher un pays">
+  <ul id="resultats" hidden></ul>
+  <nav id="alliances" aria-label="Alliances"></nav>
+</header>
+<div id="reticule" hidden></div>
+<section id="fiche" hidden aria-live="polite"></section>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

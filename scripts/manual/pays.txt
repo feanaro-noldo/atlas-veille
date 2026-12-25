@@ -1,0 +1,198 @@
+AFG|Émirat islamique (régime taliban)|Islam sunnite ; minorité chiite|Islam
+ALB|République parlementaire|Islam ; orthodoxie ; catholicisme|
+DZA|République semi-présidentielle|Islam sunnite|Islam
+AND|Coprincipauté parlementaire|Catholicisme|
+AGO|République (régime présidentialiste)|Catholicisme ; protestantisme|
+ATG|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme ; anglicanisme|
+ARG|République fédérale présidentielle|Catholicisme|
+ARM|République parlementaire|Église apostolique arménienne|
+AUS|Monarchie parlementaire fédérale|Sans religion ; christianisme|
+AUT|République fédérale parlementaire|Catholicisme ; sans religion|
+AZE|République présidentielle|Islam chiite ; sunnite|
+BHS|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|
+BHR|Monarchie|Islam chiite et sunnite|Islam
+BGD|République parlementaire|Islam sunnite ; hindouisme|Islam
+BRB|République parlementaire|Protestantisme ; anglicanisme|
+BLR|République présidentielle autoritaire|Orthodoxie|
+BEL|Monarchie parlementaire fédérale|Catholicisme ; sans religion|
+BLZ|Monarchie parlementaire (royaume du Commonwealth)|Catholicisme ; protestantisme|
+BEN|République présidentielle|Christianisme ; islam ; vaudou|
+BTN|Monarchie constitutionnelle|Bouddhisme vajrayana ; hindouisme|
+BOL|République présidentielle|Catholicisme ; protestantisme|
+BIH|République fédérale parlementaire à présidence collégiale|Islam ; orthodoxie ; catholicisme|
+BWA|République parlementaire|Christianisme|
+BRA|République fédérale présidentielle|Catholicisme ; protestantisme évangélique|
+BRN|Monarchie absolue (sultanat)|Islam sunnite|Islam
+BGR|République parlementaire|Orthodoxie ; islam|
+BFA|Régime militaire de transition|Islam ; christianisme|
+BDI|République présidentielle|Catholicisme ; protestantisme|
+CPV|République semi-présidentielle|Catholicisme|
+KHM|Monarchie constitutionnelle élective|Bouddhisme theravada|Bouddhisme
+CMR|République présidentielle|Christianisme ; islam|
+CAN|Monarchie parlementaire fédérale|Christianisme ; sans religion|
+CAF|République présidentielle|Christianisme ; islam|
+TCD|République présidentielle|Islam ; christianisme|
+CHL|République présidentielle|Catholicisme ; sans religion|
+CHN|République socialiste à parti unique|Sans religion ; religions traditionnelles ; bouddhisme|
+COL|République présidentielle|Catholicisme ; protestantisme|
+COM|République fédérale présidentielle|Islam sunnite|Islam
+COG|République présidentielle|Catholicisme ; protestantisme|
+COD|République semi-présidentielle|Catholicisme ; protestantisme|
+CRI|République présidentielle|Catholicisme ; protestantisme|Catholicisme
+CIV|République présidentielle|Islam ; christianisme|
+HRV|République parlementaire|Catholicisme|
+CUB|République socialiste à parti unique|Catholicisme ; cultes afro-cubains ; sans religion|
+CYP|République présidentielle|Orthodoxie ; islam|
+CZE|République parlementaire|Sans religion ; catholicisme|
+DNK|Monarchie parlementaire|Luthéranisme|Église évangélique-luthérienne
+DJI|République présidentielle|Islam sunnite|Islam
+DMA|République parlementaire|Catholicisme ; protestantisme|
+DOM|République présidentielle|Catholicisme ; protestantisme|Catholicisme (concordat)
+ECU|République présidentielle|Catholicisme ; protestantisme|
+EGY|République présidentielle|Islam sunnite ; christianisme copte|Islam
+SLV|République présidentielle|Catholicisme ; protestantisme|
+GNQ|République présidentielle autoritaire|Catholicisme|
+ERI|République à parti unique|Christianisme ; islam|
+EST|République parlementaire|Sans religion ; orthodoxie ; luthéranisme|
+SWZ|Monarchie absolue|Christianisme|
+ETH|République fédérale parlementaire|Orthodoxie éthiopienne ; islam ; protestantisme|
+FJI|République parlementaire|Christianisme ; hindouisme|
+FIN|République parlementaire|Luthéranisme ; sans religion|
+FRA|République semi-présidentielle|Catholicisme ; sans religion ; islam|
+GAB|République présidentielle|Christianisme|
+GMB|République présidentielle|Islam|
+GEO|République parlementaire|Orthodoxie géorgienne ; islam|
+DEU|République fédérale parlementaire|Sans religion ; catholicisme ; protestantisme|
+GHA|République présidentielle|Christianisme ; islam|
+GRC|République parlementaire|Orthodoxie|Église orthodoxe (« religion dominante »)
+GRD|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme ; catholicisme|
+GTM|République présidentielle|Catholicisme ; protestantisme évangélique|
+GIN|République (transition issue d'un coup d'État)|Islam|
+GNB|Régime militaire de transition|Islam ; religions traditionnelles ; christianisme|
+GUY|République|Christianisme ; hindouisme ; islam|
+HTI|République (autorités de transition)|Catholicisme ; protestantisme ; vaudou|
+HND|République présidentielle|Protestantisme ; catholicisme|
+HUN|République parlementaire|Catholicisme ; protestantisme ; sans religion|
+ISL|République parlementaire|Luthéranisme|Église évangélique-luthérienne
+IND|République fédérale parlementaire|Hindouisme ; islam|
+IDN|République présidentielle|Islam sunnite ; christianisme|
+IRN|République islamique|Islam chiite|Islam chiite duodécimain
+IRQ|République fédérale parlementaire|Islam chiite et sunnite|Islam
+IRL|République parlementaire|Catholicisme|
+ISR|République parlementaire|Judaïsme ; islam|Aucune au sens strict (« État juif »)
+ITA|République parlementaire|Catholicisme|
+JAM|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|
+JPN|Monarchie parlementaire (empire)|Shintoïsme ; bouddhisme ; sans religion|
+JOR|Monarchie constitutionnelle|Islam sunnite|Islam
+KAZ|République présidentielle|Islam sunnite ; orthodoxie|
+KEN|République présidentielle|Protestantisme ; catholicisme ; islam|
+KIR|République|Catholicisme ; protestantisme|
+PRK|Régime à parti unique héréditaire|Athéisme d'État de fait|
+KOR|République présidentielle|Sans religion ; christianisme ; bouddhisme|
+UNK|République parlementaire|Islam|
+KWT|Émirat|Islam sunnite et chiite|Islam
+KGZ|République présidentielle|Islam sunnite|
+LAO|République socialiste à parti unique|Bouddhisme theravada|
+LVA|République parlementaire|Luthéranisme ; orthodoxie ; catholicisme|
+LBN|République parlementaire confessionnelle|Islam chiite et sunnite ; christianisme maronite|
+LSO|Monarchie constitutionnelle|Christianisme|
+LBR|République présidentielle|Christianisme ; islam|
+LBY|Pouvoir divisé (transition)|Islam sunnite|Islam
+LIE|Monarchie constitutionnelle (principauté)|Catholicisme|Catholicisme
+LTU|République semi-présidentielle|Catholicisme|
+LUX|Monarchie parlementaire (grand-duché)|Catholicisme ; sans religion|
+MDG|République semi-présidentielle (transition militaire)|Christianisme ; religions traditionnelles|
+MWI|République présidentielle|Christianisme ; islam|
+MYS|Monarchie fédérale élective|Islam sunnite ; bouddhisme|Islam
+MDV|République présidentielle|Islam sunnite|Islam
+MLI|Régime militaire de transition|Islam|
+MLT|République parlementaire|Catholicisme|Catholicisme
+MHL|République parlementaire|Protestantisme|
+MRT|République islamique présidentielle|Islam sunnite|Islam
+MUS|République parlementaire|Hindouisme ; christianisme ; islam|
+MEX|République fédérale présidentielle|Catholicisme ; protestantisme|
+FSM|République fédérale|Catholicisme ; protestantisme|
+MDA|République parlementaire|Orthodoxie|
+MCO|Monarchie constitutionnelle (principauté)|Catholicisme|Catholicisme
+MNG|République semi-présidentielle|Bouddhisme tibétain ; sans religion|
+MNE|République parlementaire|Orthodoxie ; islam|
+MAR|Monarchie constitutionnelle|Islam sunnite|Islam
+MOZ|République présidentielle|Christianisme ; islam|
+MMR|Régime dominé par l'armée|Bouddhisme theravada|
+NAM|République présidentielle|Protestantisme (luthéranisme)|
+NRU|République parlementaire|Christianisme|
+NPL|République fédérale parlementaire|Hindouisme ; bouddhisme|
+NLD|Monarchie parlementaire|Sans religion ; catholicisme ; protestantisme|
+NZL|Monarchie parlementaire|Sans religion ; christianisme|
+NIC|République présidentielle autoritaire|Catholicisme ; protestantisme|
+NER|Régime militaire de transition|Islam sunnite|
+NGA|République fédérale présidentielle|Islam ; christianisme|
+MKD|République parlementaire|Orthodoxie ; islam|
+NOR|Monarchie parlementaire|Luthéranisme ; sans religion|
+OMN|Monarchie absolue (sultanat)|Islam ibadite et sunnite|Islam
+PAK|République fédérale parlementaire|Islam sunnite ; chiite|Islam
+PLW|République présidentielle|Catholicisme ; protestantisme|
+PSE|Autorité palestinienne (pouvoir divisé)|Islam sunnite|Islam (Loi fondamentale)
+PAN|République présidentielle|Catholicisme ; protestantisme|
+PNG|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme ; catholicisme|
+PRY|République présidentielle|Catholicisme|
+PER|République (exécutif dépendant du Congrès)|Catholicisme ; protestantisme|
+PHL|République présidentielle|Catholicisme ; islam|
+POL|République parlementaire|Catholicisme|
+PRT|République semi-présidentielle|Catholicisme|
+QAT|Monarchie (émirat)|Islam sunnite|Islam
+ROU|République semi-présidentielle|Orthodoxie|
+RUS|République fédérale à pouvoir présidentiel autoritaire|Orthodoxie ; islam|
+RWA|République présidentielle|Catholicisme ; protestantisme|
+KNA|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|
+LCA|Monarchie parlementaire (royaume du Commonwealth)|Catholicisme|
+VCT|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|
+WSM|République parlementaire|Protestantisme|Christianisme
+SMR|République parlementaire (deux Capitaines-Régents)|Catholicisme|
+STP|République semi-présidentielle|Catholicisme|
+SAU|Monarchie absolue|Islam sunnite ; minorité chiite|Islam
+SEN|République présidentielle|Islam sunnite (confréries)|
+SRB|République parlementaire|Orthodoxie|
+SYC|République présidentielle|Catholicisme|
+SLE|République présidentielle|Islam ; christianisme|
+SGP|République parlementaire|Bouddhisme ; christianisme ; islam ; sans religion|
+SVK|République parlementaire|Catholicisme|
+SVN|République parlementaire|Catholicisme ; sans religion|
+SLB|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|
+SOM|République fédérale|Islam sunnite|Islam
+ZAF|République parlementaire|Christianisme|
+SSD|République présidentielle (transition)|Christianisme ; religions traditionnelles|
+ESP|Monarchie parlementaire|Catholicisme ; sans religion|
+LKA|République semi-présidentielle|Bouddhisme ; hindouisme ; islam|
+SDN|Guerre civile (pouvoir disputé)|Islam sunnite|
+SUR|République|Christianisme ; hindouisme ; islam|
+SWE|Monarchie parlementaire|Sans religion ; luthéranisme|
+CHE|Confédération à gouvernement collégial|Catholicisme ; protestantisme ; sans religion|
+SYR|Autorités de transition|Islam sunnite ; minorités alaouite, chrétienne, druze|
+TWN|République semi-présidentielle|Religions traditionnelles ; bouddhisme ; taoïsme|
+TJK|République présidentielle autoritaire|Islam sunnite|
+TZA|République présidentielle|Christianisme ; islam|
+THA|Monarchie constitutionnelle|Bouddhisme theravada|
+TLS|République semi-présidentielle|Catholicisme|
+TGO|République à régime parlementaire|Christianisme ; religions traditionnelles ; islam|
+TON|Monarchie constitutionnelle|Méthodisme ; protestantisme|
+TTO|République parlementaire|Christianisme ; hindouisme ; islam|
+TUN|République présidentielle|Islam sunnite|
+TUR|République présidentielle|Islam sunnite ; alévisme|
+TKM|République présidentielle autoritaire|Islam sunnite|
+TUV|Monarchie parlementaire (royaume du Commonwealth)|Protestantisme|Église de Tuvalu
+UGA|République présidentielle|Christianisme ; islam|
+UKR|République semi-présidentielle|Orthodoxie ; catholicisme grec|
+ARE|Fédération de monarchies|Islam sunnite|Islam
+GBR|Monarchie parlementaire|Christianisme ; sans religion|Anglicanisme (en Angleterre)
+USA|République fédérale présidentielle|Protestantisme ; catholicisme ; sans religion|
+URY|République présidentielle|Sans religion ; catholicisme|
+UZB|République présidentielle|Islam sunnite|
+VUT|République parlementaire|Protestantisme|
+VAT|Monarchie absolue élective (théocratie)|Catholicisme|Catholicisme
+VEN|République présidentielle (pouvoir contesté)|Catholicisme ; protestantisme|
+VNM|République socialiste à parti unique|Sans religion ; religions traditionnelles ; bouddhisme|
+YEM|Guerre civile (pouvoir divisé)|Islam sunnite et chiite zaïdite|Islam
+ZMB|République présidentielle|Protestantisme ; catholicisme|Christianisme (déclaration)
+ZWE|République présidentielle|Christianisme|
+ESH|Territoire non autonome (ONU), statut disputé|Islam sunnite|

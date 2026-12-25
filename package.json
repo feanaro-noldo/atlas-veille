@@ -1,0 +1,16 @@
+{
+  "name": "atlas-veille",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "donnees": "node scripts/fetch-data.mjs",
+    "start": "python3 -m http.server -d site 8000"
+  },
+  "devDependencies": {
+    "flag-icons": "^7",
+    "mapshaper": "^0.6",
+    "maplibre-gl": "^5",
+    "world-countries": "^5"
+  }
+}
