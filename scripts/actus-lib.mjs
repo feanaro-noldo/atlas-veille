@@ -61,10 +61,10 @@ export function reperer(titre, dico) {
 // Thèmes, du plus grave au moins grave. Titres sans accents, en minuscules.
 const THEMES = [
   ['Conflit', 3, 'guerre|frappes?|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes? on|airstrikes?|shelling|troops|guerra|ataques?|bombardeos?|cessez-le-feu|ceasefire|alto el fuego'],
-  ['Attentat ou violences', 3, "attentats?|attaque|massacre|fusillade|tues?|morts|killed|dead|shooting|bomb|attack|atentado|muertos|matanza|tiroteo"],
-  ['Catastrophe', 3, 'seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|incendies?|eruption|famine|epidemie|crash|earthquake|floods?|hurricane|typhoon|wildfires?|terremoto|inundaciones|huracan|incendios?|sismo'],
   ['Crise politique', 2, "coup d'etat|putsch|demission\\w*|destitution|emeutes?|manifestations?|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|protests?|riots?|martial law|dimision|golpe|protestas|disturbios"],
   ['Élections', 1, 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
+  ['Attentat ou violences', 3, "attentats?|attaque|massacre|fusillade|tues?|morts|killed|dead|shooting|bomb|attack|atentado|muertos|matanza|tiroteo"],
+  ['Catastrophe', 3, 'seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|incendies?|eruption|coulees? de boue|glissements? de terrain|tempetes?|famine|epidemie|storms?|landslides?|mudslides?|crash|earthquake|floods?|hurricane|typhoon|wildfires?|terremoto|inundaciones|huracan|incendios?|sismo'],
   ['Diplomatie', 1, 'sommet|accord|sanctions|traite|summit|deal|talks|treaty|cumbre|acuerdo|aranceles|tariffs?|droits de douane'],
 ].map(([nom, gravite, mots]) => ({ nom, gravite, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
 

@@ -16,6 +16,7 @@ test('rattachement des titres', () => {
     'New Mexico wildfire spreads': [],
     'Join us for the best recipes': [],
     'Frappes russes sur Kyiv': ['RUS', 'UKR'],
+    'RD Congo : des inondations à Goma': ['COD'],
   };
   for (const [titre, attendu] of Object.entries(cas)) assert.deepEqual(reperer(titre, dico).sort(), attendu, titre);
 });
@@ -29,6 +30,7 @@ test('lecture RSS et Atom', () => {
 });
 
 test('niveaux d’alerte', () => {
+  assert.equal(theme('Huit morts après des inondations').nom, 'Catastrophe');
   const art = (source, titre) => ({ source, pays: ['JPN'], theme: theme(titre) });
   assert.equal(alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto')]).JPN.niveau, 3);
   assert.equal(alertes([art('a', 'Séisme'), art('a', 'Séisme encore')]).JPN.niveau, 1);
