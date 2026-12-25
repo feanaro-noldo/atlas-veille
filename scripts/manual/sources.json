@@ -1,0 +1,9 @@
+[
+ {"nom":"Le Monde","role":"alerte","urls":["https://www.lemonde.fr/international/rss_full.xml"]},
+ {"nom":"BBC News","role":"alerte","urls":["https://feeds.bbci.co.uk/news/world/rss.xml"]},
+ {"nom":"France 24","role":"alerte","urls":["https://www.france24.com/fr/rss"]},
+ {"nom":"El País","role":"alerte","urls":["https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"]},
+ {"nom":"Le Monde diplomatique","role":"analyse","urls":["https://www.monde-diplomatique.fr/recents.xml"]},
+ {"nom":"Le Grand Continent","role":"analyse","urls":["https://legrandcontinent.eu/fr/feed/"]},
+ {"nom":"Alternatives économiques","role":"analyse","urls":["https://www.alternatives-economiques.fr/flux-rss","https://www.alternatives-economiques.fr/rss.xml","https://www.alternatives-economiques.fr/rss"]}
+]

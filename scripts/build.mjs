@@ -48,6 +48,8 @@ for (const c of world) {
   };
 }
 fs.writeFileSync('site/data/pays.json', JSON.stringify(pays));
+fs.writeFileSync('scripts/noms.json', JSON.stringify(world.filter(c => pays[c.cca3]).map(c => ({ cca3: c.cca3,
+  name: { common: c.name.common }, translations: { fra: c.translations.fra, spa: c.translations.spa }, demonyms: c.demonyms }))));
 for (const f of ['maplibre-gl.js', 'maplibre-gl.css'])
   fs.copyFileSync(`node_modules/maplibre-gl/dist/${f}`, `site/vendor/${f}`);
 fs.copyFileSync('node_modules/maplibre-gl/LICENSE.txt', 'site/vendor/LICENSE-maplibre.txt');

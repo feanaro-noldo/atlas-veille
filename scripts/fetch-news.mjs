@@ -1,0 +1,63 @@
+// Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import { lireFlux, dictionnaire, reperer, theme, alertes, texte } from './actus-lib.mjs';
+const lire = f => JSON.parse(fs.readFileSync(f));
+const world = createRequire(import.meta.url)('./noms.json');
+const pays = lire('site/data/pays.json');
+const dico = dictionnaire(world, pays, lire('scripts/manual/alias.json'));
+const HEURE = 3600e3, maintenant = Date.now();
+
+async function telecharger(url) {
+  const r = await fetch(url, { signal: AbortSignal.timeout(30000),
+    headers: { 'User-Agent': 'atlas-veille/0.1 (lecteur RSS personnel)', Accept: 'application/rss+xml, application/xml, text/xml' } });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const octets = Buffer.from(await r.arrayBuffer());
+  const latin = /encoding=["']iso-8859-1/i.test(octets.subarray(0, 200).toString('latin1'));
+  return new TextDecoder(latin ? 'latin1' : 'utf-8').decode(octets);
+}
+
+const articles = [], analyses = [], etat = [];
+for (const s of lire('scripts/manual/sources.json')) {
+  let items = [], erreur = '';
+  for (const url of s.urls) {
+    try { items = lireFlux(await telecharger(url)); erreur = items.length ? '' : 'flux vide'; }
+    catch (e) { erreur = e.message; }
+    if (items.length) break;
+  }
+  const age = s.role === 'alerte' ? 48 * HEURE : 45 * 24 * HEURE;
+  let lies = 0;
+  for (const i of items) {
+    const date = Number.isNaN(i.date) ? maintenant : i.date;
+    if (maintenant - date > age) continue;
+    const ids = reperer(i.titre, dico);
+    if (!ids.length) continue;
+    lies++;
+    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: theme(i.titre) });
+  }
+  etat.push({ nom: s.nom, lus: items.length, lies, erreur });
+}
+
+const niveaux = alertes(articles);
+try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
+  const items = lireFlux(await telecharger('https://www.gdacs.org/xml/rss.xml'));
+  let lies = 0;
+  for (const i of items) {
+    const couleur = texte(i.bloc.match(/<gdacs:alertlevel>([^<]*)/i)?.[1]);
+    const id = texte(i.bloc.match(/<gdacs:iso3>([^<]*)/i)?.[1]);
+    const enCours = texte(i.bloc.match(/<gdacs:iscurrent>([^<]*)/i)?.[1]) !== 'false';
+    if (!pays[id] || !enCours || !['Orange', 'Red'].includes(couleur) || maintenant - i.date > 7 * 24 * HEURE) continue;
+    lies++;
+    articles.push({ titre: i.titre, lien: i.lien, source: 'GDACS', date: i.date || maintenant, pays: [id] });
+    const n = couleur === 'Red' ? 3 : 2;
+    if (n > (niveaux[id]?.niveau ?? 0)) niveaux[id] = { niveau: n, theme: 'Catastrophe', medias: 1 };
+  }
+  etat.push({ nom: 'GDACS', lus: items.length, lies, erreur: items.length ? '' : 'flux vide' });
+} catch (e) { etat.push({ nom: 'GDACS', lus: 0, lies: 0, erreur: e.message }); }
+
+console.table(etat);
+const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a }) => ({ ...a, theme: t?.nom }));
+fs.writeFileSync('site/data/actus.json', JSON.stringify({
+  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: nettoyer(analyses),
+}));
+console.log(`${articles.length} articles, ${analyses.length} analyses, ${Object.keys(niveaux).length} pays en alerte`);

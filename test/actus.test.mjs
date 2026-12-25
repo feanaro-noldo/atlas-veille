@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { lireFlux, dictionnaire, reperer, theme, alertes } from '../scripts/actus-lib.mjs';
+const lire = f => JSON.parse(fs.readFileSync(f));
+const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
+
+test('rattachement des titres', () => {
+  const cas = {
+    'Washington menace Pékin': ['CHN', 'USA'],
+    'Au Soudan du Sud, la famine menace': ['SSD'],
+    'Niger: the junta speaks': ['NER'],
+    'Nigeria floods kill dozens': ['NGA'],
+    'Les Français aux urnes': ['FRA'],
+    'El Gobierno de España responde a Rusia': ['ESP', 'RUS'],
+    'New Mexico wildfire spreads': [],
+    'Join us for the best recipes': [],
+    'Frappes russes sur Kyiv': ['RUS', 'UKR'],
+  };
+  for (const [titre, attendu] of Object.entries(cas)) assert.deepEqual(reperer(titre, dico).sort(), attendu, titre);
+});
+
+test('lecture RSS et Atom', () => {
+  const [a] = lireFlux('<rss><item><title><![CDATA[S&eacute;isme au Japon]]></title><link>https://x.test/a</link><pubDate>Fri, 25 Dec 2026 08:00:00 GMT</pubDate></item></rss>');
+  assert.equal(a.titre, 'Séisme au Japon');
+  const [b] = lireFlux('<feed><entry><title>T</title><link href="https://x.test/b"/><updated>2026-12-25T08:00:00Z</updated></entry></feed>');
+  assert.equal(b.lien, 'https://x.test/b');
+  assert.equal(lireFlux('<item><title>T</title><link>javascript:alert(1)</link></item>').length, 0);
+});
+
+test('niveaux d’alerte', () => {
+  const art = (source, titre) => ({ source, pays: ['JPN'], theme: theme(titre) });
+  assert.equal(alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto')]).JPN.niveau, 3);
+  assert.equal(alertes([art('a', 'Séisme'), art('a', 'Séisme encore')]).JPN.niveau, 1);
+  assert.deepEqual(alertes([art('a', 'La cuisine'), art('b', 'Food'), art('c', 'Cocina')]), {});
+});

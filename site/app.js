@@ -6,9 +6,10 @@ const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 (async () => {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-  const [geo, pays, alliances, dyn] = await Promise.all([
+  const [geo, pays, alliances, dyn, actus] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
+    fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
   const petits = { type: 'FeatureCollection', features: Object.entries(pays)
     .filter(([, p]) => p.superficie < 3000)
@@ -79,6 +80,53 @@ const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     fiche.scrollTop = 0;
     fiche.querySelector('.fermer').onclick = fermer;
   }
+  const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  function blocArticles(titre, liste, id) {
+    const l = (liste ?? []).filter(a => a.pays.includes(id) && /^https?:\/\//.test(a.lien)).slice(0, 8);
+    return l.length ? `<h3>${titre}</h3><ul class="articles">${l.map(a =>
+      `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}</a><small>${esc(a.source)} · ${quand(a.date)}</small></li>`).join('')}</ul>` : '';
+  }
+
+  // Alertes : niveau 3 rouge pulsant, 2 ambre, 1 point discret (visible en zoomant).
+  const enAlerte = Object.entries(actus?.alertes ?? {}).filter(([id]) => pays[id]).sort((a, b) => b[1].niveau - a[1].niveau);
+  const reperes = new Map(geo.features.filter(f => pays[f.properties.id]).map(f => [f.properties.id, [f.properties.x, f.properties.y]]));
+  const marques = enAlerte.map(([id, a]) => {
+    const el = document.createElement('button');
+    el.className = `alerte n${a.niveau}`;
+    el.setAttribute('aria-label', `${pays[id].nom} : ${a.theme}`);
+    el.onclick = e => { e.stopPropagation(); voirAlerte(id); };
+    const lngLat = reperes.get(id);
+    return { a, lngLat, m: new maplibregl.Marker({ element: el, offset: [0, -16] }).setLngLat(lngLat) };
+  });
+  function placerAlertes() {
+    const c = map.getCenter();
+    for (const { a, lngLat, m } of marques) {
+      const devant = new maplibregl.LngLat(c.lng, c.lat).distanceTo(new maplibregl.LngLat(...lngLat)) < 8e6;
+      if (devant && (a.niveau > 1 || map.getZoom() >= 2.5)) m.addTo(map); else m.remove();
+    }
+  }
+  map.on('load', placerAlertes);
+  map.on('moveend', placerAlertes);
+  function voirAlerte(id) {
+    aller(id);
+    const a = actus.alertes[id];
+    fiche.querySelector('h2').insertAdjacentHTML('afterend',
+      `<p class="note">${esc(a.theme)} · ${a.medias} source(s)</p>${blocArticles('Actualités (48 h)', actus.articles, id)}`);
+    const doublons = [...fiche.querySelectorAll('h3')].filter(h => h.textContent === 'Actualités (48 h)').slice(1);
+    for (const h of doublons) { h.nextElementSibling.remove(); h.remove(); }
+  }
+
+  const bouton = $('#fil');
+  const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
+  bouton.textContent = `Alertes (${enAlerte.filter(([, a]) => a.niveau > 1).length})`;
+  bouton.onclick = () => {
+    fermer();
+    panneau(`<h2>Alertes</h2>${enAlerte.map(([id, a]) =>
+      `<button class="choix" data-id="${id}"><i class="puce n${a.niveau}"></i>${esc(pays[id].nom)} <small>${esc(a.theme)} · ${a.medias} source(s)</small></button>`).join('') || '<p>Aucune alerte.</p>'}
+      <p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`);
+    fiche.querySelectorAll('.choix').forEach(b => b.onclick = () => voirAlerte(b.dataset.id));
+  };
+
   function ouvrir(id, lngLat) {
     const p = pays[id], d = dyn.pays[id] ?? {};
     choisi = { id, lngLat };
@@ -95,6 +143,7 @@ const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     panneau(`<h2><img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()">${esc(p.nom)}</h2>
       <dl>${lignes.map(([k, v]) => `<dt>${k}</dt><dd>${v || '<small>non disponible</small>'}</dd>`).join('')}</dl>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+      ${blocArticles('Actualités (48 h)', actus?.articles, id)}${blocArticles('Pour comprendre', actus?.analyses, id)}
       <p class="source">Régime et religions : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants : Wikidata.${dyn.maj ? ' Mise à jour du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p>`);
     reticule.hidden = false;
     suivreReticule();

@@ -32,3 +32,18 @@ dd{margin:0}
 #reticule::after{top:31px;left:-10px;height:1px;width:82px;mask:linear-gradient(90deg,#000 22%,transparent 22% 78%,#000 78%)}
 @keyframes verrou{from{transform:scale(2.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){#reticule{animation:none}}
+#fil{margin-top:8px;font:12px var(--mono);padding:7px 11px;background:var(--panneau);border:1px solid var(--ambre);color:var(--ambre);border-radius:3px}
+#fiche h3{font:11px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--trait);margin:14px 0 4px}
+.articles{list-style:none;margin:0;padding:0}
+.articles li{padding:7px 0;border-top:1px solid #16364a}
+.articles a{color:var(--texte)}
+.articles small{display:block;color:var(--doux);font-size:11px}
+.alerte{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.alerte::after,.puce{content:"";display:inline-block;width:12px;height:12px;border-radius:50%}
+.alerte.n3::after,.puce.n3{background:#ff3b4e;box-shadow:0 0 10px #ff3b4e}
+.alerte.n3::after{width:16px;height:16px;animation:pouls 1.4s infinite}
+.alerte.n2::after,.puce.n2{background:var(--ambre);transform:rotate(45deg);border-radius:2px}
+.alerte.n1::after,.puce.n1{width:8px;height:8px;background:var(--trait)}
+.puce{margin-right:8px}
+@keyframes pouls{0%{box-shadow:0 0 0 0 rgba(255,59,78,.9)}100%{box-shadow:0 0 0 16px rgba(255,59,78,0)}}
+@media(prefers-reduced-motion:reduce){.alerte.n3::after{animation:none}}

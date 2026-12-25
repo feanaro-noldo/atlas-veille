@@ -1,0 +1,18 @@
+name: Vérifier
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test test/*.test.mjs
+      - run: node scripts/fetch-news.mjs
+      - name: Aperçu du rattachement
+        run: node -e 'const d=require("./site/data/actus.json");for(const a of [...d.articles,...d.analyses].slice(0,60))console.log(a.source,"|",a.pays.join(","),"|",a.theme||"-","|",a.titre);console.log(JSON.stringify(d.alertes))'
