@@ -76,7 +76,9 @@ async function partisEtDates() {
   for (const x of chefs) {
     const l = partis[x.qid], choix = l?.preferes.size === 1 ? l.preferes : l?.tous;
     delete x.parti;
-    if (choix?.size === 1) x.parti = [...choix][0];
+    // Le Parti coopératif britannique ne s'ajoute qu'en double appartenance avec les travaillistes.
+    const noms = [...choix ?? []].filter((p, _, t) => t.length === 1 || p !== 'Parti coopératif');
+    if (noms.length === 1) x.parti = noms[0];
   }
   await prisesDeFonctions();
 }

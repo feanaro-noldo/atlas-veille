@@ -69,6 +69,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   let chargeA = Date.now();
   const ouverteA = Date.now();
 
+  // Les alliances de chaque pays, établies une fois pour toutes.
+  const alliancesDe = {};
+  for (const [n, l] of Object.entries(alliances)) for (const id of l.split(' ')) (alliancesDe[id] ??= []).push(n);
   const parHab = d => d.pib && d.population ? d.pib.v / d.population.v : 0;
   // Les montants sont publiés en dollars : convertis au cours moyen de leur année, sinon laissés en dollars.
   const cours = an => dyn.taux?.[an] ?? dyn.taux?.[Object.keys(dyn.taux ?? {}).sort().at(-1)];
@@ -211,8 +214,15 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   }
 
   /* ---------- Calques de données ---------- */
-  const historique = () => Object.entries(actus?.historique ?? {});
-  const tension = id => historique().reduce((n, [, h]) => n + (h[id]?.couleur === 'rouge' ? 2 : h[id]?.couleur === 'jaune' ? 1 : 0), 0);
+  let cumul, cumulDe;
+  const tension = id => {
+    if (cumulDe !== actus) {
+      cumul = {}; cumulDe = actus;
+      for (const h of Object.values(actus?.historique ?? {})) for (const [k, e] of Object.entries(h))
+        cumul[k] = (cumul[k] ?? 0) + (e.couleur === 'rouge' ? 2 : e.couleur === 'jaune' ? 1 : 0);
+    }
+    return cumul[id] ?? 0;
+  };
   // Cinq teintes bien séparées : du violet (bas) au jaune (haut) ; et, pour ce qui pèse, du crème au lie-de-vin.
   const QUANTITE = ['#8b3fbf', '#2f6fe4', '#12b5a5', '#8fd14f', '#ffe14d'], POIDS = ['#fff1b8', '#ffc145', '#ff7a29', '#e5383b', '#8f1456'];
   const degrade = (titre, valeur, format, couleurs = QUANTITE) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
@@ -436,7 +446,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const etats = ids.filter(id => pays[id]).map(id => {
       const p = pays[id], d = dyn.pays[id] ?? {};
       const tetes = [...new Set([d.etat?.nom, d.gouvernement?.nom].filter(Boolean))].join(', ');
-      const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n).join(', ');
+      const groupes = alliancesDe[id]?.join(', ');
       return `<dt>${esc(p.nom)}</dt><dd>${esc([SYSTEMES[p.systeme]?.[1], tetes].filter(Boolean).join(' · '))}${groupes ? `<br><small>${esc(groupes)}</small>` : ''}</dd>`;
     });
     return `<details class="acteurs"><summary>Les acteurs</summary><dl>${cites.join('')}${etats.join('')}</dl></details>`;
@@ -542,8 +552,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   }
   function vueActus(id) {
     const index = parLien(), placees = new Set();
-    const evts = (actus?.evenements ?? []).filter(e => e.pays.includes(id))
-;
+    const evts = (actus?.evenements ?? []).filter(e => e.pays.includes(id));
     const pris = new Set(evts.flatMap(e => e.liens));
     const reste = [...index.values()].filter(a => a.pays.includes(id) && !pris.has(a.lien));
     const rappels = reste.filter(a => a.theme === 'Rappels et histoire'), autres = reste.filter(a => a.theme !== 'Rappels et histoire');
@@ -597,8 +606,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
     suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions).replace(/\n/g, '<br>')].filter(Boolean).join('<br>')]);
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
-    const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
-    if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
+    if (alliancesDe[id]) suite.push(['Alliances', esc(alliancesDe[id].join(', '))]);
     if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id))]);
     const n = nucleaire?.pays[id];
     if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} en stock militaire${n.deployees ? `, parmi lesquelles ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
@@ -678,7 +686,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const suivis = new Map();
     for (const e of evts) { const d = dossierDe(e); if (d) suivis.set(d, [...suivis.get(d) ?? [], e]); }
     const longs = [...suivis].map(([d, l]) => carteDossier(d, l, index, placees)).join('');
-    const majeurs = evts.filter(e => !dossierDe(e)).slice(0, 8).map((e, i) => carte(e, index, placees, true).replace('class="evt ', i ? 'class="evt ' : 'class="evt une ')).join('');
+    const majeurs = evts.filter(e => !dossierDe(e)).slice(0, 8).map(e => carte(e, index, placees, true)).join('').replace('class="evt ', 'class="evt une ');
     // Hors radar : les pays peu couverts absents de la une, rangés par continent.
     const aLaUne = new Set(evts.filter(e => !dossierDe(e)).slice(0, 8).flatMap(e => e.pays));
     const tous = [...index.values()].filter(a => a.theme !== 'Rappels et histoire');
@@ -738,7 +746,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function chercher() {
     const tous = Object.keys(pays).filter(id => pays[id].onu || pays[id].regime && pays[id].capitale).sort((a, b) => pays[a].nom.localeCompare(pays[b].nom, 'fr'));
     const bouton = id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}<small>${esc(pays[id].capitale)}</small></button>`;
-    const parRegion = () => ['Afrique', 'Amériques', 'Asie', 'Europe', 'Océanie'].map(r => {
+    const parRegion = () => REGIONS.map(r => {
       const l = tous.filter(id => pays[id].onu && pays[id].region === r);
       return `<details><summary>${r} (${l.length})</summary>${l.map(bouton).join('')}</details>`;
     }).join('');
