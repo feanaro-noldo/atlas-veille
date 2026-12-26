@@ -1,0 +1,193 @@
+AFG|1919 : reconnaissance de l'indépendance vis-à-vis du Royaume-Uni.
+ALB|1912 : proclamation de l'indépendance vis-à-vis de l'Empire ottoman.
+DZA|1962 : indépendance vis-à-vis de la France.
+AND|Fête de Notre-Dame de Meritxell, sainte patronne du pays.
+AGO|1975 : indépendance vis-à-vis du Portugal.
+ATG|1981 : indépendance vis-à-vis du Royaume-Uni.
+ARG|1816 : déclaration d'indépendance vis-à-vis de l'Espagne, à Tucumán.
+ARM|1991 : indépendance vis-à-vis de l'URSS, approuvée par référendum.
+AUS|1788 : arrivée de la première flotte britannique à Sydney ; date contestée par les peuples aborigènes.
+AUT|1955 : adoption de la loi de neutralité permanente.
+AZE|1918 : proclamation de la première République démocratique d'Azerbaïdjan.
+BHS|1973 : indépendance vis-à-vis du Royaume-Uni.
+BHR|Commémoration de l'accession au trône de l'émir Isa ben Salman en 1961.
+BGD|1971 : déclaration d'indépendance vis-à-vis du Pakistan.
+BRB|1966 : indépendance vis-à-vis du Royaume-Uni.
+BLR|1944 : libération de Minsk de l'occupation allemande.
+BEL|1831 : prestation de serment de Léopold Ier, premier roi des Belges.
+BLZ|1981 : indépendance vis-à-vis du Royaume-Uni.
+BEN|1960 : indépendance vis-à-vis de la France.
+BTN|1907 : couronnement du premier roi, Ugyen Wangchuck.
+BOL|1825 : déclaration d'indépendance vis-à-vis de l'Espagne.
+BIH|1992 : référendum d'indépendance vis-à-vis de la Yougoslavie ; fête non célébrée dans toutes les entités.
+BWA|1966 : indépendance vis-à-vis du Royaume-Uni.
+BRA|1822 : proclamation de l'indépendance vis-à-vis du Portugal.
+BRN|1984 : célébration de la pleine indépendance vis-à-vis du Royaume-Uni.
+BGR|1878 : traité de San Stefano, qui met fin à la domination ottomane.
+BFA|1958 : proclamation de la République de Haute-Volta.
+BDI|1962 : indépendance vis-à-vis de la Belgique.
+CPV|1975 : indépendance vis-à-vis du Portugal.
+KHM|1953 : indépendance vis-à-vis de la France.
+CMR|1972 : référendum instaurant la République unie du Cameroun.
+CAN|1867 : création de la Confédération canadienne.
+CAF|1958 : proclamation de la République centrafricaine.
+TCD|1960 : indépendance vis-à-vis de la France.
+CHL|1810 : première junte de gouvernement, début de l'émancipation.
+CHN|1949 : proclamation de la République populaire par Mao Zedong.
+COL|1810 : soulèvement de Bogota, début de l'indépendance.
+COM|1975 : indépendance vis-à-vis de la France.
+COG|1960 : indépendance vis-à-vis de la France.
+COD|1960 : indépendance vis-à-vis de la Belgique.
+CRI|1821 : indépendance vis-à-vis de l'Espagne.
+CIV|1960 : indépendance vis-à-vis de la France.
+HRV|1990 : première session du Parlement issu d'élections libres.
+CUB|1959 : triomphe de la révolution.
+CYP|1960 : indépendance vis-à-vis du Royaume-Uni, célébrée le 1er octobre.
+CZE|1918 : fondation de la Tchécoslovaquie.
+DJI|1977 : indépendance vis-à-vis de la France.
+DMA|1978 : indépendance vis-à-vis du Royaume-Uni.
+DOM|1844 : indépendance vis-à-vis d'Haïti.
+ECU|1809 : premier cri d'indépendance à Quito.
+EGY|1952 : révolution des Officiers libres qui renverse la monarchie.
+SLV|1821 : indépendance vis-à-vis de l'Espagne.
+GNQ|1968 : indépendance vis-à-vis de l'Espagne.
+ERI|1991 : entrée des forces indépendantistes à Asmara.
+EST|1918 : déclaration d'indépendance.
+SWZ|1968 : indépendance vis-à-vis du Royaume-Uni.
+ETH|1991 : chute du régime du Derg.
+FJI|1970 : indépendance vis-à-vis du Royaume-Uni.
+FIN|1917 : déclaration d'indépendance vis-à-vis de la Russie.
+FRA|1790 : fête de la Fédération, elle-même anniversaire de la prise de la Bastille (1789) ; fête nationale depuis 1880.
+GAB|1960 : indépendance vis-à-vis de la France.
+GMB|1965 : indépendance vis-à-vis du Royaume-Uni.
+GEO|1918 : proclamation de la première République de Géorgie.
+DEU|1990 : réunification allemande.
+GHA|1957 : indépendance vis-à-vis du Royaume-Uni.
+GRC|1821 : début de la guerre d'indépendance contre l'Empire ottoman.
+GRD|1974 : indépendance vis-à-vis du Royaume-Uni.
+GTM|1821 : indépendance vis-à-vis de l'Espagne.
+GIN|1958 : indépendance, après le « non » à la Communauté proposée par la France.
+GNB|1973 : proclamation unilatérale d'indépendance vis-à-vis du Portugal.
+GUY|1970 : proclamation de la République.
+HTI|1804 : proclamation de l'indépendance vis-à-vis de la France.
+HND|1821 : indépendance vis-à-vis de l'Espagne.
+HUN|Fête de saint Étienne, fondateur de l'État hongrois vers l'an 1000.
+ISL|1944 : proclamation de la République, le jour anniversaire de Jón Sigurðsson.
+IND|1950 : entrée en vigueur de la Constitution de la République.
+IDN|1945 : proclamation de l'indépendance vis-à-vis des Pays-Bas.
+IRN|1979 : victoire de la révolution islamique.
+IRQ|1932 : indépendance et admission à la Société des Nations.
+IRL|Fête de saint Patrick, patron de l'Irlande.
+ITA|1946 : référendum instituant la République.
+JAM|1962 : indépendance vis-à-vis du Royaume-Uni.
+JPN|Fondation légendaire du pays par l'empereur Jimmu, en 660 avant notre ère.
+JOR|1946 : indépendance vis-à-vis du Royaume-Uni.
+KAZ|1990 : déclaration de souveraineté vis-à-vis de l'URSS.
+KEN|1963 : indépendance vis-à-vis du Royaume-Uni.
+KIR|1979 : indépendance vis-à-vis du Royaume-Uni.
+PRK|1948 : proclamation de la République populaire démocratique de Corée.
+KOR|1945 : libération de l'occupation japonaise ; 1948 : fondation de la République.
+UNK|2008 : déclaration d'indépendance vis-à-vis de la Serbie.
+KWT|Commémoration de l'accession au trône de l'émir Abdallah al-Salim en 1950.
+KGZ|1991 : indépendance vis-à-vis de l'URSS.
+LAO|1975 : proclamation de la République démocratique populaire.
+LVA|1918 : proclamation de la République.
+LBN|1943 : indépendance vis-à-vis de la France.
+LSO|1966 : indépendance vis-à-vis du Royaume-Uni.
+LBR|1847 : déclaration d'indépendance.
+LBY|1951 : proclamation de l'indépendance.
+LIE|Fête de l'Assomption, associée à l'anniversaire du prince François-Joseph II.
+LTU|1918 : acte de rétablissement de l'État lituanien.
+LUX|Célébration officielle de l'anniversaire du grand-duc.
+MDG|1960 : indépendance vis-à-vis de la France.
+MWI|1964 : indépendance vis-à-vis du Royaume-Uni.
+MYS|1957 : indépendance de la Malaisie péninsulaire vis-à-vis du Royaume-Uni.
+MDV|1965 : indépendance vis-à-vis du Royaume-Uni.
+MLI|1960 : proclamation de l'indépendance de la République du Mali.
+MLT|1964 : indépendance vis-à-vis du Royaume-Uni.
+MHL|1979 : entrée en vigueur de la première Constitution.
+MRT|1960 : indépendance vis-à-vis de la France.
+MUS|1968 : indépendance vis-à-vis du Royaume-Uni.
+MEX|1810 : appel de Dolores du curé Hidalgo, début de la guerre d'indépendance.
+FSM|Jour de l’indépendance, après la tutelle administrée par les États-Unis.
+MDA|1991 : indépendance vis-à-vis de l'URSS.
+MCO|Fête du Prince, liée à saint Rainier.
+MNG|1921 : révolution populaire ; célébrée lors de la fête du Naadam.
+MNE|1878 : reconnaissance au congrès de Berlin ; 1941 : soulèvement contre l'occupant.
+MAR|Fête du Trône : accession du roi Mohammed VI en 1999.
+MOZ|1975 : indépendance vis-à-vis du Portugal.
+MMR|1948 : jour de l’indépendance vis-à-vis du Royaume-Uni.
+NAM|1990 : indépendance vis-à-vis de l'Afrique du Sud.
+NRU|1968 : indépendance.
+NPL|2015 : promulgation de la Constitution de la République fédérale.
+NLD|Jour du Roi, anniversaire de Willem-Alexander, né en 1967.
+NZL|1840 : signature du traité de Waitangi avec les chefs maoris.
+NIC|1821 : indépendance vis-à-vis de l'Espagne.
+NER|1958 : proclamation de la République.
+NGA|1960 : indépendance vis-à-vis du Royaume-Uni.
+MKD|1991 : référendum d'indépendance vis-à-vis de la Yougoslavie.
+NOR|1814 : signature de la Constitution à Eidsvoll.
+OMN|1744 : arrivée au pouvoir de la dynastie Al Busaid, toujours régnante.
+PAK|1940 : résolution de Lahore ; 1956 : proclamation de la République islamique.
+PLW|1980 : adoption de la Constitution.
+PSE|1988 : déclaration d'indépendance proclamée à Alger.
+PAN|1903 : séparation d'avec la Colombie.
+PNG|1975 : indépendance vis-à-vis de l'Australie.
+PRY|1811 : indépendance vis-à-vis de l'Espagne.
+PER|1821 : proclamation de l'indépendance par San Martín.
+PHL|1898 : proclamation de l'indépendance vis-à-vis de l'Espagne.
+POL|1918 : retour à l'indépendance après 123 ans de partages.
+PRT|Mort du poète Luís de Camões, en 1580.
+QAT|1878 : accession de cheikh Jassim, fondateur de l'État.
+ROU|1918 : grande union avec la Transylvanie, à Alba Iulia.
+RUS|1990 : déclaration de souveraineté de la Russie au sein de l'URSS.
+RWA|1962 : indépendance vis-à-vis de la Belgique.
+KNA|1983 : indépendance vis-à-vis du Royaume-Uni.
+LCA|1979 : indépendance vis-à-vis du Royaume-Uni.
+VCT|1979 : indépendance vis-à-vis du Royaume-Uni.
+WSM|1962 : indépendance, célébrée le 1er juin.
+SMR|301 : fondation traditionnelle de la République par saint Marin.
+STP|1975 : indépendance vis-à-vis du Portugal.
+SAU|1932 : unification du royaume par Ibn Saoud.
+SEN|1960 : indépendance ; la date commémore l'accord de 1960 avec la France.
+SRB|1804 : premier soulèvement contre les Ottomans ; 1835 : première Constitution.
+SYC|1993 : adoption de la Constitution de la Troisième République.
+SLE|1961 : indépendance vis-à-vis du Royaume-Uni.
+SGP|1965 : indépendance après la séparation d'avec la Malaisie.
+SVK|1992 : adoption de la Constitution slovaque.
+SVN|1991 : déclaration d'indépendance vis-à-vis de la Yougoslavie.
+SLB|1978 : indépendance vis-à-vis du Royaume-Uni.
+SOM|1960 : union des territoires britannique et italien, et proclamation de la République.
+ZAF|1994 : premières élections multiraciales, jour de la Liberté.
+SSD|2011 : indépendance vis-à-vis du Soudan.
+ESP|1492 : arrivée de Christophe Colomb en Amérique ; Fête nationale et jour de l'hispanité.
+LKA|1948 : indépendance vis-à-vis du Royaume-Uni.
+SDN|1956 : indépendance vis-à-vis du Royaume-Uni et de l'Égypte.
+SUR|1975 : indépendance vis-à-vis des Pays-Bas.
+SWE|1523 : élection du roi Gustave Vasa ; 1809 : nouvelle Constitution.
+CHE|1291 : pacte fédéral entre les cantons d'Uri, Schwytz et Unterwald.
+TWN|1911 : soulèvement de Wuchang, début de la révolution qui renverse la dynastie Qing.
+TJK|1991 : indépendance vis-à-vis de l'URSS.
+TZA|1964 : union du Tanganyika et de Zanzibar.
+THA|Anniversaire du roi Rama IX, né en 1927.
+TLS|1975 : première proclamation d'indépendance, avant l'invasion indonésienne.
+TGO|1960 : indépendance.
+TON|1875 : première Constitution ; la date commémore l'avènement du royaume moderne.
+TTO|1962 : indépendance vis-à-vis du Royaume-Uni.
+TUN|1956 : indépendance vis-à-vis de la France.
+TUR|1923 : proclamation de la République par Mustafa Kemal.
+TKM|1991 : indépendance vis-à-vis de l'URSS.
+TUV|1978 : indépendance vis-à-vis du Royaume-Uni.
+UGA|1962 : indépendance vis-à-vis du Royaume-Uni.
+UKR|1991 : déclaration d'indépendance vis-à-vis de l'URSS.
+ARE|1971 : création de la fédération des Émirats.
+USA|1776 : Déclaration d'indépendance.
+URY|1825 : déclaration d'indépendance.
+UZB|1991 : indépendance vis-à-vis de l'URSS.
+VUT|1980 : indépendance vis-à-vis de la France et du Royaume-Uni.
+VAT|1929 : accords du Latran, qui créent l'État de la Cité du Vatican.
+VEN|1811 : déclaration d'indépendance vis-à-vis de l'Espagne.
+VNM|1945 : proclamation de l'indépendance par Hô Chi Minh.
+YEM|1990 : unification du Nord et du Sud.
+ZMB|1964 : indépendance vis-à-vis du Royaume-Uni.
+ZWE|1980 : indépendance.

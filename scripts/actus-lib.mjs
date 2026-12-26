@@ -58,17 +58,29 @@ export function reperer(titre, dico) {
   return [...trouves].slice(0, 3);
 }
 
-// Thèmes, du plus grave au moins grave. Titres sans accents, en minuscules.
-const THEMES = [
-  ['Cyber', 1, 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?'],
-  ['Presse et libertés', 1, "liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|interdite? au|al[- ]jazeera|al[- ]jazira"],
-  ['Conflit', 3, 'guerre(?! froide)|frappes?|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
-  ['Catastrophe', 3, 'seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|incendies?|eruption|coulees? de boue|glissements? de terrain|tempetes?|famine|epidemie|storms?|landslides?|mudslides?|crash|earthquake|floods?|hurricane|typhoon|wildfires?|terremoto|inundaciones|huracan|incendios?|sismo'],
-  ['Attentat ou violences', 3, "attentats?|attaque|massacre|fusillade|tues?|morts|kills?|killed|dead|shooting|bomb|bombing|attack|atentado|ataques?|muertos|matanza|tiroteo"],
-  ['Crise politique', 2, "coup d'etat|putsch|demission\\w*|destitution|emeutes?|manifestations?|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|protests?|riots?|martial law|dimision|golpe|protestas|disturbios|political crisis|crise politique"],
-  ['Élections', 1, 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
-  ['Diplomatie', 1, 'sommet|accord|sanctions|traite|summit|deal|talks|treaty|cumbre|acuerdo|aranceles|tariffs?|droits de douane|ambassadeur|ambassador|embajador'],
-].map(([nom, gravite, mots]) => ({ nom, gravite, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
+// Chaque thème a une couleur : rouge (grave), jaune (tension), bleu (à connaître), vert (avancées).
+// L'ordre compte : le premier thème reconnu l'emporte. Titres sans accents, en minuscules.
+export const THEMES = [
+  ['Mouvement social', 'jaune', 'greves?|huelgas?|(?:workers?|rail|doctors?|teachers?|nurses?|general) strikes?|strike action'],
+  ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique'],
+  ['Cyberattaque', 'jaune', 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?|piratage|piratees?|hack(?:ed|ers?)?'],
+  ['Libertés et presse', 'jaune', 'liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
+  ['Conflit armé', 'rouge', 'guerre(?! froide)|frappes?|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
+  ['Catastrophe naturelle', 'rouge', 'seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
+  ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
+  ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
+  ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
+  ['Mouvement social', 'jaune', 'emeutes?|manifestations?|mobilisation|protests?|riots?|protestas|disturbios'],
+  ['Crise politique', 'jaune', "coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
+  ['Élections', 'bleu', 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
+  ['Loi et institutions', 'bleu', 'projet de loi|proposition de loi|loi|reforme|constitution|parlement adopte|law|bill|reform|ley|reforma|decret|decree'],
+  ['Accord et diplomatie', 'bleu', 'accord|traite|sommet|deal|talks|treaty|summit|agreement|acuerdo|tratado|cumbre|visite d\'etat|state visit'],
+  ['Économie', 'bleu', 'recession|inflation|pib|gdp|banque centrale|central bank|banco central|budget|dette|debt|deuda|presupuesto'],
+  ['Science, climat et culture', 'vert', 'prix nobel|nobel prize|premio nobel|decouverte|discovery|vaccin|vaccine|vacuna|mission spatiale|space mission|unesco|patrimoine mondial|world heritage|climat|climate|cop\\d+|biodiversite'],
+].map(([nom, couleur, mots]) => ({ nom, couleur, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
+
+export const PRIORITE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
+export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
 
 // Bilan humain annoncé dans un titre.
 export function bilan(titre) {
@@ -78,7 +90,6 @@ export function bilan(titre) {
   return m ? +m[1] : 0;
 }
 
-export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
 
 // Un rappel (anniversaire, histoire, rétrospective) n'est pas un événement en cours.
 const RAPPEL = new RegExp(`(?<![a-z])(?:${[
@@ -98,28 +109,29 @@ export function estRappel(titre, maintenant = new Date()) {
     .some(m => +m[1] < limite);
 }
 
-// Niveau : nombre de médias différents sur le même pays et le même thème.
-export function niveau(gravite, medias) {
-  if (gravite === 3 && medias >= 3) return 3;
-  if ((gravite >= 2 && medias >= 2) || medias >= 3) return 2;
-  return gravite >= 2 ? 1 : 0;
-}
+// Importance : nombre de médias différents (1 : point, 2 : repère, 3 et plus : repère pulsant).
+export const niveau = medias => Math.min(medias, 3);
+export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.niveau - a.niveau || b.medias - a.medias;
 
 export function alertes(articles) {
   const groupes = new Map();
   for (const a of articles.filter(a => !estRappel(a.titre ?? ''))) for (const id of a.pays) {
-    const cle = `${id}|${a.theme?.nom ?? ''}`;
+    if (!a.theme?.couleur) continue; // sans thème reconnu, pas de notification
+    const cle = `${id}|${a.theme.nom}`;
     if (!groupes.has(cle)) groupes.set(cle, { id, theme: a.theme, liste: [] });
     groupes.get(cle).liste.push(a);
   }
-  const out = {};
+  const parPays = {};
   for (const { id, theme: t, liste } of groupes.values()) {
     const medias = new Set(liste.map(a => a.source)).size;
-    let n = t ? niveau(t.gravite, medias) : 0; // sans thème reconnu, pas d'alerte
-    // Au moins dix morts : alerte même avec une seule source.
-    if (t?.gravite === 3 && liste.some(a => a.pays.length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
-    const mieux = n > (out[id]?.niveau ?? 0) || (n === out[id]?.niveau && medias > out[id].medias);
-    if (n && mieux) out[id] = { niveau: n, theme: t.nom, medias };
+    let n = niveau(medias);
+    // Au moins dix morts annoncés : repère complet même avec une seule source.
+    if (t.couleur === 'rouge' && liste.some(a => a.pays.length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
+    (parPays[id] ??= []).push({ theme: t.nom, couleur: t.couleur, niveau: n, medias });
   }
-  return out;
+  // Le repère du pays montre le plus prioritaire ; les autres restent listés dans sa fiche.
+  return Object.fromEntries(Object.entries(parPays).map(([id, l]) => {
+    l.sort(classer);
+    return [id, { ...l[0], autres: l.slice(1) }];
+  }));
 }

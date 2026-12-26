@@ -30,23 +30,25 @@ test('lecture RSS et Atom', () => {
   assert.equal(lireFlux('<item><title>T</title><link>javascript:alert(1)</link></item>').length, 0);
 });
 
-test('thèmes et bilans', () => {
-  assert.equal(theme('Demand for cash jumps after cyber-attack warning').nom, 'Cyber');
-  assert.equal(theme('Al-Jazira n’a plus le droit de travailler après une attaque').nom, 'Presse et libertés');
-  assert.equal(theme('Why talk of US military action against Cuba is growing').nom, 'Conflit');
-  const t = 'At least 19 people killed in suicide bombing';
-  assert.equal(alertes([{ source: 'a', pays: ['PAK'], theme: theme(t), titre: t }]).PAK.niveau, 2);
+test('couleur des thèmes', () => {
+  const cas = { 'Séisme au Japon': 'rouge', 'Explosion dans une mine en Inde': 'rouge', 'Russia resumes strikes': 'rouge',
+    'Grève générale en Argentine': 'jaune', 'Rail strike in Britain': 'jaune', 'La guerre commerciale reprend': 'jaune',
+    'Ambassadeur convoqué': 'jaune', 'Demand for cash after cyber-attack warning': 'jaune',
+    'Élection présidentielle au Chili': 'bleu', 'Le Parlement vote une loi sur le climat': 'bleu', 'Accord de libre-échange signé': 'bleu',
+    'Prix Nobel de physique': 'vert' };
+  for (const [t, c] of Object.entries(cas)) assert.equal(theme(t)?.couleur, c, t);
+  assert.equal(theme('La France pendant la guerre froide'), undefined);
 });
 
-test('niveaux d’alerte', () => {
+test('importance et priorité', () => {
+  const art = (source, titre, pays = ['JPN']) => ({ source, titre, pays, theme: theme(titre) });
   assert.equal(bilan('Ebola : plus de 7 000 morts'), 7000);
-  assert.equal(theme('La France pendant la guerre froide'), undefined);
-  assert.deepEqual(alertes([{ source: 'a', pays: ['FRA', 'TCD'], theme: theme('56 morts'), titre: '56 morts' }]).FRA.niveau, 1);
-  assert.equal(theme('Huit morts après des inondations').nom, 'Catastrophe');
-  const art = (source, titre) => ({ source, pays: ['JPN'], theme: theme(titre) });
-  assert.equal(alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto')]).JPN.niveau, 3);
+  const a = alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto'), art('a', 'Élections')]).JPN;
+  assert.deepEqual([a.couleur, a.niveau, a.autres[0].couleur], ['rouge', 3, 'bleu']);
   assert.equal(alertes([art('a', 'Séisme'), art('a', 'Séisme encore')]).JPN.niveau, 1);
-  assert.deepEqual(alertes([art('a', 'La cuisine'), art('b', 'Food'), art('c', 'Cocina')]), {});
+  assert.equal(alertes([art('a', 'Au moins 19 morts dans un attentat')]).JPN.niveau, 2);
+  assert.equal(alertes([art('a', '56 morts', ['FRA', 'TCD'])]).FRA.niveau, 1);
+  assert.deepEqual(alertes([art('a', 'La cuisine')]), {});
 });
 
 test('tableau des dirigeants', () => {

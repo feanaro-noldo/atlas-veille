@@ -1,7 +1,7 @@
 // Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, texte } from './actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -33,7 +33,7 @@ for (const s of lire('scripts/manual/sources.json')) {
     const ids = reperer(i.titre, dico);
     if (!ids.length) continue;
     lies++;
-    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: estRappel(i.titre) ? { nom: 'Rappels et histoire', gravite: 0 } : theme(i.titre) });
+    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: estRappel(i.titre) ? { nom: 'Rappels et histoire' } : theme(i.titre) });
   }
   etat.push({ nom: s.nom, lus: items.length, lies, erreur });
 }
@@ -50,7 +50,11 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
     lies++;
     articles.push({ titre: i.titre, lien: i.lien, source: 'GDACS', date: i.date || maintenant, pays: [id] });
     const n = couleur === 'Red' ? 3 : 2;
-    if (n > (niveaux[id]?.niveau ?? 0)) niveaux[id] = { niveau: n, theme: 'Catastrophe', medias: 1 };
+    const gdacs = { theme: 'Catastrophe naturelle', couleur: 'rouge', niveau: n, medias: 1 };
+    const l = [gdacs, ...niveaux[id] ? [niveaux[id], ...niveaux[id].autres] : []].sort(classer)
+      .filter((x, k, t) => t.findIndex(y => y.theme === x.theme) === k).map(({ autres, ...x }) => x);
+    niveaux[id] = { ...l[0], autres: l.slice(1) };
+    articles.at(-1).theme = { nom: 'Catastrophe naturelle' };
   }
   etat.push({ nom: 'GDACS', lus: items.length, lies, erreur: items.length ? '' : 'flux vide' });
 } catch (e) { etat.push({ nom: 'GDACS', lus: 0, lies: 0, erreur: e.message }); }

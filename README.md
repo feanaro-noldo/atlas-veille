@@ -24,9 +24,16 @@ GitHub suspend ces exécutions programmées après 60 jours sans activité sur l
 
 ## Alertes
 
-Seuls les titres et les liens sont repris. Les rappels (anniversaires, histoire, rétrospectives),
-reconnus à leur titre, sont rangés à part et ne déclenchent pas d'alerte. Le niveau dépend du thème repéré dans le titre et du nombre
-de sources différentes sur le même pays en 48 h (dix morts annoncés suffisent à déclencher une alerte) ; les alertes GDACS orange et rouges s'y ajoutent.
+Seuls les titres et les liens sont repris. La couleur dit la nature de l'événement, reconnue au titre :
+
+- rouge : conflit, attentat, catastrophe naturelle ou industrielle, crise sanitaire ;
+- jaune : crise diplomatique ou politique, mouvement social, cyberattaque, presse ;
+- bleu : élection, loi, accord, économie ;
+- vert : science, climat, culture.
+
+La taille dit le nombre de médias sur 48 h (1 : point, 2 : repère, 3 et plus : repère pulsant). Dix morts
+annoncés donnent un repère dès une source. Les alertes GDACS orange et rouges s'ajoutent. Les rappels
+(anniversaires, histoire) ne déclenchent rien. Les confettis signalent la fête nationale.
 
 ## Sources et conventions
 

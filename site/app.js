@@ -5,8 +5,11 @@ const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => innerWidth < 700;
-const ICONES = { Conflit: '✕', Catastrophe: '▲', 'Attentat ou violences': '!', 'Crise politique': '↯', 'Élections': '✓',
-  Diplomatie: '⇄', 'Presse et libertés': '✎', Cyber: '#' };
+const ICONES = { 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accident ou catastrophe industrielle': '✱', 'Crise sanitaire': '✚',
+  'Attentat et violences': '!', 'Mouvement social': '≋', 'Crise politique': '↯', 'Crise diplomatique': '≠', 'Cyberattaque': '#',
+  'Libertés et presse': '✎', 'Élections': '✓', 'Loi et institutions': '§', 'Accord et diplomatie': '⇄', 'Économie': '€', 'Science, climat et culture': '✦' };
+const COULEURS = { rouge: ['#ff3b4e', 'Grave : morts, catastrophes'], jaune: ['#ffd23f', 'Tensions : crises, mouvements'],
+  bleu: ['#4d94ff', 'À connaître : élections, lois, accords'], vert: ['#4ade80', 'Science, climat, culture'] };
 // Pays sans poste de chef de gouvernement distinct.
 const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -66,7 +69,7 @@ const titreCourt = f => {
         { id: 'membres', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#e0c060', 'fill-opacity': .6 } },
         { id: 'choisi', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
         { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#4fe3f2', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
-        { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': '#ffb02e', 'line-width': 1.5, 'line-dasharray': [2, 2] } },
+        { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': ['get', 'couleur'], 'line-width': 1.5, 'line-dasharray': [2, 2] } },
         { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#17455f', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
       ],
     },
@@ -81,6 +84,7 @@ const titreCourt = f => {
     return { p: f.properties, el, m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat([f.properties.x, f.properties.y]) };
   });
   let marques = [];
+  const masquees = new Set();
   const devant = ll => map.getCenter().distanceTo(new maplibregl.LngLat(...ll)) < 8e6;
   const chevauche = (b, l) => l.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
   function placer() {
@@ -108,40 +112,53 @@ const titreCourt = f => {
   }
   map.on('moveend', placer);
 
-  const alertesTriees = () => Object.entries(actus?.alertes ?? {}).filter(([id]) => pays[id])
-    .sort((a, b) => b[1].niveau - a[1].niveau || b[1].medias - a[1].medias);
+  // Notification de chaque pays, après filtre des couleurs masquées.
+  const notif = id => {
+    const a = actus?.alertes?.[id];
+    return a && [a, ...a.autres ?? []].find(x => !masquees.has(x.couleur));
+  };
+  const ordre = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
+  const alertesTriees = () => Object.keys(actus?.alertes ?? {}).filter(id => pays[id] && notif(id)).map(id => [id, notif(id)])
+    .sort((a, b) => ordre[b[1].couleur] - ordre[a[1].couleur] || b[1].niveau - a[1].niveau || b[1].medias - a[1].medias);
   const fetesDans = n => {
     const jours = Array.from({ length: n }, (_, i) => jour(new Date(Date.now() + i * 864e5)));
     return Object.keys(pays).filter(id => pays[id].onu && jours.includes(pays[id].fete))
       .sort((a, b) => jours.indexOf(pays[a].fete) - jours.indexOf(pays[b].fete));
   };
-  function marquer(id, niveau, icone, classe, libelle) {
+  function marquer(id, niveau, icone, classe, libelle, decalage = [0, 0]) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = `repere ${classe}`;
     el.setAttribute('aria-label', `${pays[id].nom} : ${libelle}`);
     el.innerHTML = `<i>${icone}</i>${niveau === 1 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
     el.onclick = e => { e.stopPropagation(); aller(id); };
-    return { id, niveau, el, ll: point(id), m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat(point(id)) };
+    return { id, niveau, el, ll: point(id), m: new maplibregl.Marker({ element: el, offset: decalage, opacityWhenCovered: '0' }).setLngLat(point(id)) };
+  }
+  // Fête nationale : confettis, à côté de la notification s'il y en a une.
+  function confettis(id) {
+    const r = marquer(id, 0, '★', 'fete', 'fête nationale', notif(id) ? [0, -34] : [0, 0]);
+    r.el.insertAdjacentHTML('beforeend', Array.from({ length: 12 }, (_, i) =>
+      `<u style="--a:${i * 30}deg;--t:${['#ff3b4e', '#ffd23f', '#4d94ff', '#4ade80', '#ff8ad8'][i % 5]};--d:${(i % 4) * .2}s"></u>`).join(''));
+    return r;
   }
   function dessinerAlertes() {
     marques.forEach(r => r.m.remove());
     const l = alertesTriees();
     marques = [
-      ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau}`, a.theme)),
-      ...fetesDans(1).filter(id => !actus?.alertes?.[id]).map(id => marquer(id, 0, '★', 'fete', 'fête nationale')),
+      ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)),
+      ...fetesDans(1).map(confettis),
     ];
     const forts = l.filter(([, a]) => a.niveau > 1);
     map.setFilter('teinte', ['in', ['get', 'id'], ['literal', forts.map(x => x[0])]]);
-    map.setPaintProperty('teinte', 'fill-color', ['match', ['get', 'id'],
-      [...forts.filter(x => x[1].niveau === 3).map(x => x[0]), '-'], '#ff3b4e', '#ffb02e']);
+    map.setPaintProperty('teinte', 'fill-color', forts.length
+      ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
     // Deux pays liés par au moins deux titres communs sur le même thème.
     const liens = [];
     forts.forEach(([a, x], i) => forts.slice(i + 1).forEach(([b, y]) => {
       if (x.theme !== y.theme) return;
       if (actus.articles.filter(t => t.theme === x.theme && t.pays.includes(a) && t.pays.includes(b)).length < 2) return;
       const [p, q] = [point(a), point(b)];
-      liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k])));
+      liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[x.couleur][0] }));
     }));
     map.getSource('liens').setData(collection(liens));
     $('#fil').textContent = `Alertes ${l.length}`;
@@ -199,12 +216,21 @@ const titreCourt = f => {
   function vueActus(id) {
     const l = (actus?.articles ?? []).filter(a => a.pays.includes(id) && sur(a));
     if (!l.length) return `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>`;
-    const chaud = actus.alertes[id]?.theme;
+    const a = actus.alertes[id];
+    const themes = a ? [a, ...a.autres ?? []] : [];
+    const chaud = notif(id)?.theme;
     const groupes = Map.groupBy ? Map.groupBy(l, a => a.theme ?? 'Autres titres')
       : l.reduce((m, a) => m.set(a.theme ?? 'Autres titres', [...m.get(a.theme ?? 'Autres titres') ?? [], a]), new Map());
-    const rang = t => t === chaud ? 0 : t === 'Rappels et histoire' ? 3 : t === 'Autres titres' ? 2 : 1;
-    return [...groupes].sort((a, b) => rang(a[0]) - rang(b[0]))
-      .map(([t, g]) => `<h3 class="${t === chaud ? 'chaud' : ''}">${esc(t)}</h3>${liste(g)}`).join('');
+    const rang = t => {
+      if (t === chaud) return 0;
+      if (t === 'Rappels et histoire') return 8;
+      const c = themes.find(x => x.theme === t)?.couleur;
+      return c ? 6 - ordre[c] : 7;
+    };
+    return [...groupes].sort((a, b) => rang(a[0]) - rang(b[0])).map(([t, g]) => {
+      const c = themes.find(x => x.theme === t)?.couleur;
+      return `<h3${c ? ` class="${c}"` : ''}>${esc(t)}</h3>${liste(g)}`;
+    }).join('');
   }
   function vueAnalyses(id) {
     const l = (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a));
@@ -226,7 +252,7 @@ const titreCourt = f => {
     if (d.pib) lignes.push(['PIB', `${entier.format(d.pib.v / 1e9)} milliards $ <small>(${esc(d.pib.an)})${rang(rangPib, 'mondial')}</small>`]);
     if (parHab(d)) lignes.push(['PIB par hab.', `${entier.format(parHab(d))} $ <small>${rang(rangHab, 'mondial').slice(3)}</small>`]);
     lignes.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
-    if (p.fete) lignes.push(['Fête nationale', dateFete(p.fete)]);
+    if (p.fete) lignes.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) lignes.push(['Alliances', esc(groupes.join(', '))]);
     return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
@@ -234,17 +260,18 @@ const titreCourt = f => {
       <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
-    const p = pays[id], a = actus?.alertes?.[id];
+    const p = pays[id], a = notif(id), fete = p.fete === jour();
     choisi = { id, ll: ll ?? point(id) };
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
     reticule.hidden = true;
     void reticule.offsetWidth; // relance l'animation
     reticule.hidden = false;
     suivreReticule();
-    const badge = a ? `<span class="badge n${a.niveau}">${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</span>`
-      : p.fete === jour() ? '<span class="badge">★ Fête nationale aujourd’hui</span>' : '';
-    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()"><div><h2>${esc(p.nom)}</h2><p>${esc(p.capitale)}</p>${badge}</div>`,
-      [['Actus', vueActus(id)], ['Pays', vuePays(id)], ['Comprendre', vueAnalyses(id)]], a ? 0 : 1);
+    const badges = [a && `<span class="badge ${a.couleur}">${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</span>`,
+      fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
+    const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
+    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()"><div><h2>${esc(p.nom)}</h2><p>${esc(p.capitale)}</p>${badges}</div>`,
+      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ['Comprendre', vueAnalyses(id)]], a || fete ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];
@@ -270,7 +297,11 @@ const titreCourt = f => {
 
   $('#fil').onclick = () => {
     fermer();
-    const alertes = alertesTriees().map(([id, a]) => `<button type="button" class="choix" data-id="${id}"><i class="puce n${a.niveau}">${ICONES[a.theme] ?? '!'}</i>${esc(pays[id].nom)}<small>${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</small></button>`).join('');
+    const l = alertesTriees();
+    const alertes = Object.entries(COULEURS).map(([c, [, nom]]) => {
+      const g = l.filter(x => x[1].couleur === c);
+      return g.length ? `<h3 class="${c}">${nom}</h3>` + g.map(([id, a]) => `<button type="button" class="choix" data-id="${id}"><i class="puce ${c}">${ICONES[a.theme] ?? '!'}</i>${esc(pays[id].nom)}<small>${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</small></button>`).join('') : '';
+    }).join('');
     const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}"><i class="puce">★</i>${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     afficher('<div><h2>Veille</h2></div>', [
@@ -287,11 +318,25 @@ const titreCourt = f => {
     b.setAttribute('aria-pressed', false);
     b.onclick = () => {
       actif = actif === nom ? null : nom;
-      $('#alliances').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.textContent === actif));
+      $('#alliances').querySelectorAll('button:not(.filtre)').forEach(x => x.setAttribute('aria-pressed', x.textContent === actif));
       map.setFilter('membres', ['in', ['get', 'id'], ['literal', actif ? alliances[actif].split(' ') : []]]);
       $('#calques').textContent = actif ?? 'Calques';
       $('#alliances').hidden = true;
       $('#calques').setAttribute('aria-expanded', false);
+    };
+    $('#alliances').append(b);
+  }
+  // Filtres par couleur de notification.
+  for (const [c, [, nom]] of Object.entries(COULEURS)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `filtre ${c}`;
+    b.textContent = '● ' + nom.split(' :')[0];
+    b.setAttribute('aria-pressed', true);
+    b.onclick = () => {
+      masquees.has(c) ? masquees.delete(c) : masquees.add(c);
+      b.setAttribute('aria-pressed', !masquees.has(c));
+      dessinerAlertes();
     };
     $('#alliances').append(b);
   }
