@@ -84,7 +84,7 @@ function nuit(date = new Date()) {
 
   const map = new maplibregl.Map({
     container: 'globe', center: [8, 28], zoom: mobile() ? 1.3 : 2, maxZoom: 9,
-    attributionControl: { compact: true, customAttribution: 'Natural Earth' }, dragRotate: false,
+    attributionControl: false, dragRotate: false,
     style: {
       version: 8, projection: { type: 'globe' },
       sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .9, 5, 0] },
@@ -293,7 +293,7 @@ function nuit(date = new Date()) {
   const liste = (l, n = 3, [un, plusieurs] = ['autre titre', 'autres titres']) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
     ? `<details><summary>Voir ${l.length - n} ${l.length - n > 1 ? plusieurs : un}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
   const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a)).slice(0, 12);
-  const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4>${liste(l, 2, ['autre analyse', 'autres analyses'])}</div>` : '';
+  const fond = (l, titre = 'Pour comprendre') => l.length ? `<div class="fond"><h4>${titre}</h4>${liste(l, 2, ['autre analyse', 'autres analyses'])}</div>` : '';
   const parLien = () => new Map((actus?.articles ?? []).filter(sur).map(a => [a.lien, a]));
   const puces = (ids, sauf) => `<div class="puces">${ids.filter(id => pays[id] && id !== sauf).map(id => `<button type="button" class="puce" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}</div>`;
 
@@ -326,7 +326,7 @@ function nuit(date = new Date()) {
     const cartes = evts.map(e => carte(e, index, placees, e.pays.length > 1, id)).join('');
     const restantes = analysesDe(id).filter(a => !placees.has(a.lien));
     return [cartes, autres.length ? `<h3>Autres titres</h3>${liste(autres, 2)}` : '',
-      rappels.length ? `<h3>Rappels et histoire</h3>${liste(rappels, 1)}` : '', fond(restantes),
+      rappels.length ? `<h3>Rappels et histoire</h3>${liste(rappels, 1)}` : '', fond(restantes, placees.size ? 'Pour aller plus loin' : undefined),
       !cartes && !reste.length ? `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>` : '', frise(id)].join('');
   }
   function vuePays(id) {
@@ -358,7 +358,7 @@ function nuit(date = new Date()) {
     return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
@@ -480,9 +480,6 @@ function nuit(date = new Date()) {
   actif('globe');
 
   map.on('load', () => {
-    const credit = document.querySelector('.maplibregl-ctrl-attrib');
-    credit?.classList.remove('maplibregl-compact-show');
-    credit?.removeAttribute('open');
     map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none');
     peindre();
     dessiner();
