@@ -222,3 +222,11 @@ test('du mauvais temps sans victimes ne vaut pas une catastrophe', () => {
   assert.equal(theme('US storms leave thousands without power and travel disrupted on Christmas Day'), undefined);
   assert.equal(theme('US storms kill 12 and disrupt travel')?.nom, 'Catastrophe naturelle');
 });
+
+test('rouge réservé aux faits graves confirmés ou lourds', () => {
+  const une = (titre, source) => ({ titre, source, pays: ['TCD'], lieux: ['TCD'], theme: theme(titre) });
+  assert.equal(alertes([une('Tchad : un pasteur enlevé', 'RFI')]).TCD.couleur, 'jaune');
+  assert.equal(alertes([une('Tchad : au moins 56 soldats tués', 'RFI')]).TCD.couleur, 'rouge');
+  assert.equal(alertes([une('Tchad : attaque meurtrière', 'RFI'), une('Attack in Chad', 'BBC News')]).TCD.couleur, 'rouge');
+  assert.equal(theme('Cuba : un navire militaire américain a été aperçu au large de l’île').nom, 'Crise diplomatique');
+});

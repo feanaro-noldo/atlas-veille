@@ -105,7 +105,7 @@ export const THEMES = [
   ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
   ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
   ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|enlev(?:e|ee|es|ement)|kidnapp?\\w*|secuestr\\w*|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
-  ['Mouvement social', 'jaune', 'emeutes?|manifestations?|manifestent|manifestants?|manifestantes|demonstrat\\w*|mobilisation|protests?|riots?|protestas|disturbios'],
+  ['Mouvement social', 'jaune', 'violences (?:au|aux|a|en|dans)|emeutes?|manifestations?|manifestent|manifestants?|manifestantes|demonstrat\\w*|mobilisation|protests?|riots?|protestas|disturbios'],
   ['Crise politique', 'jaune', "suspendue?s? par la justice|coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
   ['Élections', 'bleu', 'elections?|second tour|premier tour|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
   ['Loi et institutions', 'bleu', 'projet de loi|proposition de loi|loi|reforme|constitution|parlement adopte|law|bill|reform|ley|reforma|decret|decree'],
@@ -118,6 +118,7 @@ export const PRIORITE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 // Tournures qui emploient un mot grave sans décrire un drame : on les traite avant les thèmes.
 const PREVENTION = /(?:pour (?:limiter|prevenir|eviter|reduire|lutter contre)|to (?:prevent|limit|reduce)) (?:les |des |the )?(?:risques? d['’])?(?:inondations?|floods?|seismes?|incendies?|feux de foret|epidemies?)/g;
 const PRIORITAIRES = [
+  [/(?:navire militaire|warship|buque de guerra)[^.]*(?:au large|apercu|repere|off the|frente a|costa)|(?:au large|off the coast|frente a la costa)[^.]*(?:navire militaire|warship|buque de guerra)|navire de guerre americain repere/, 'Crise diplomatique'],
   [/campagne de vaccination|vaccination campaign|campana de vacunacion/, 'Science, climat et culture'],
   [/sacudida economica|choc economique|economic shock/, 'Économie'],
 ];
@@ -125,7 +126,7 @@ const PRIORITAIRES = [
 const MATERIEL = /(?:navires?|avions?|batiments?|buques?|aviones?) de guerr[ea]/g;
 export function theme(titre) {
   const t = sansAccents(titre).toLowerCase().replace(PREVENTION, ' ').replace(MATERIEL, ' ');
-  const force = PRIORITAIRES.find(([re]) => re.test(t));
+  const force = PRIORITAIRES.find(([re]) => re.test(t) || re.test(sansAccents(titre).toLowerCase()));
   const trouve = force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
   // Du mauvais temps qui gêne les trajets n'est pas une catastrophe tant qu'aucune victime n'est annoncée.
   return trouve?.nom === 'Catastrophe naturelle' && PERTURBATION.test(t) && !bilan(titre) ? undefined : trouve;
@@ -176,6 +177,9 @@ export const niveau = medias => Math.min(medias, 3);
 export const compterMedias = articles => new Set(articles.map(a => a.source === 'RFI' ? 'France 24' : a.source)).size;
 export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.niveau - a.niveau || b.medias - a.medias;
 
+// Rouge : un fait grave rapporté par au moins deux médias, ou dont le bilan atteint dix morts.
+export const gravite = (couleur, medias, morts) => couleur === 'rouge' && medias < 2 && morts < 10 ? 'jaune' : couleur;
+
 export function alertes(articles) {
   const groupes = new Map();
   for (const a of articles.filter(a => !estRappel(a.titre ?? '') && !estAnecdote(a.titre ?? ''))) for (const id of a.lieux ?? a.pays) {
@@ -190,7 +194,8 @@ export function alertes(articles) {
     let n = niveau(medias);
     // Au moins dix morts annoncés : repère complet même avec une seule source.
     if (t.couleur === 'rouge' && liste.some(a => (a.lieux ?? a.pays).length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
-    (parPays[id] ??= []).push({ theme: t.nom, couleur: t.couleur, niveau: n, medias });
+    const couleur = gravite(t.couleur, medias, Math.max(0, ...liste.map(a => bilan(a.titre ?? ''))));
+    (parPays[id] ??= []).push({ theme: t.nom, couleur, niveau: couleur === t.couleur ? n : 1, medias });
   }
   // Le repère du pays montre le plus prioritaire ; les autres restent listés dans sa fiche.
   return Object.fromEntries(Object.entries(parPays).map(([id, l]) => {

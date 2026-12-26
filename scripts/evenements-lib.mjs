@@ -1,5 +1,5 @@
 // Regroupe les titres d'un même événement et tient la mémoire des 30 derniers jours.
-import { PRIORITE, estRappel, estAnecdote, bilan, compterMedias } from './actus-lib.mjs';
+import { PRIORITE, estRappel, estAnecdote, bilan, compterMedias, gravite } from './actus-lib.mjs';
 
 const VIDES = new Set(('apres avant entre contre depuis pendant selon leurs cette comme leur plus moins dans pour avec sans sous chez ' +
   'after before about against their there which would could should says said from with over into more than have been will ' +
@@ -52,9 +52,9 @@ export function evenements(articles, themes, ignorer) {
     for (const a of g) for (const p of a.pays) compte.set(p, (compte.get(p) ?? 0) + 1);
     // Un pays cité par un seul titre d'un long dossier n'est pas au cœur de l'événement.
     const pays = [...compte].filter(([, n]) => n >= Math.max(1, Math.floor(g.length / 3))).sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    return { titre: tete.titre, theme: tete.theme, couleur: couleurs.get(tete.theme), pays,
-      medias: compterMedias(g), date: g[0].date, liens: g.map(a => a.lien),
-      morts: Math.max(...g.map(a => bilan(a.titre))) };
+    const medias = compterMedias(g), morts = Math.max(...g.map(a => bilan(a.titre)));
+    return { titre: tete.titre, theme: tete.theme, couleur: gravite(couleurs.get(tete.theme), medias, morts), pays,
+      medias, date: g[0].date, liens: g.map(a => a.lien), morts };
   }).sort((a, b) => importance(b) - importance(a) || b.date - a.date);
 }
 

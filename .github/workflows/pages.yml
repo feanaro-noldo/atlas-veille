@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,27,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,8 @@ jobs:
         with:
           path: site/data/dynamique.json
           key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/manual/dirigeants.json', 'site/data/pays.json') }}
+          # À défaut, la dernière collecte sert de point de départ : une panne ne fait rien perdre.
+          restore-keys: dynamique-
       # Une source en panne ne doit pas bloquer la publication des actualités.
       - id: donnees
         if: steps.cache.outputs.cache-hit != 'true'

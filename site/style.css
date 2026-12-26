@@ -12,7 +12,7 @@ header{font-variant-numeric:tabular-nums;position:fixed;top:0;left:0;right:0;dis
 .titre span{color:var(--doux)}
 #etat{color:var(--doux);text-align:right}
 #etat.vieux{color:var(--ambre)}
-#legende{position:fixed;top:calc(36px + env(safe-area-inset-top));left:12px;right:12px;max-width:360px;padding:6px 8px;background:var(--panneau);border:1px solid var(--bord);font:500 12px var(--ui);z-index:2;pointer-events:none}
+#legende{pointer-events:auto;position:fixed;top:calc(36px + env(safe-area-inset-top));left:12px;right:12px;max-width:360px;padding:6px 8px;background:var(--panneau);border:1px solid var(--bord);font:500 12px var(--ui);z-index:2}
 #legende strong{display:block;margin-bottom:3px}
 #legende .degrade{height:8px;margin:4px 0 2px}
 #legende .bornes{display:flex;justify-content:space-between;color:var(--doux)}
@@ -166,3 +166,8 @@ details.contexte[open]{padding-bottom:10px}
 .grille.g3{grid-template-columns:repeat(3,1fr)}
 .grille .puce{border-radius:10px;padding:4px 8px;line-height:1.25}
 .grille .puce[data-calque]:not([data-calque=""])[aria-pressed=true]::after{content:" ✕";font-weight:700}
+/* Légende repliable et continents */
+#legende{padding:0 10px}
+#legende[open]{padding-bottom:8px}
+#legende summary{color:var(--texte);font-weight:700}
+.continent>summary{font-size:13px;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--bord)}

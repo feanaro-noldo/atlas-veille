@@ -56,11 +56,11 @@ c('iran', 'Iran contre États-Unis et Israël ; détroit d’Ormuz', 'IRN USA IS
   [['juin 2025', 'Guerre des douze jours'], ['28 février 2026', 'Frappes américaines et israéliennes ; l’Iran bloque le détroit d’Ormuz'], ['13 avril 2026', 'Blocus naval américain des ports iraniens'], ['17 juin 2026', 'Accord pour mettre fin à la guerre et aux blocus'], ['8 juillet 2026', 'La trêve s’effondre après des attaques iraniennes contre des navires']],
   "Début novembre 2026, l'Iran refusait de rouvrir le détroit tant que le blocus n'est pas levé et des réparations payées. Avant la guerre, environ un quart du pétrole et un cinquième du gaz liquéfié transportés par mer y passaient.")
 
-c('cuba', 'Cuba et les États-Unis', 'CUB USA', 'Cuba–United_States_relations',
+c('cuba', 'Cuba et les États-Unis', 'CUB USA', 'Cuba–United_States_relations 2026_United_States_fuel_blockade_on_Cuba',
   [['États-Unis', 'sous Donald Trump, politique de « pression maximale »'], ['Cuba', 'régime à parti unique, présidé par Miguel Díaz-Canel']],
   "La révolution de 1959 puis la nationalisation des biens américains mènent à la rupture de 1961 et à l'embargo. Washington reproche à La Havane son régime et sa politique étrangère ; Cuba dénonce une volonté de domination.",
   [['1961', 'Rupture, débarquement manqué de la baie des Cochons'], ['1962', 'Crise des missiles soviétiques'], ['2015', 'Rétablissement des relations sous Barack Obama'], ['29 janvier 2026', 'Décret menaçant de droits de douane les pays qui livrent du pétrole à Cuba'], ['13 mars 2026', 'La Havane confirme des discussions']],
-  "Le blocage du pétrole provoque pénuries et grandes coupures d'électricité. Washington a ajouté des sanctions en mai et juillet 2026 et visé Raúl Castro par une procédure pénale.")
+  "Le blocage du pétrole provoque pénuries et grandes coupures d'électricité. En décembre 2026, selon la presse américaine, Washington pressait les dirigeants cubains de s'exiler, sous la menace du sort de Nicolás Maduro, capturé au Venezuela, et préparait des renforts à sa base de Guantánamo. Un responsable américain n'évoquait pas d'action imminente.")
 
 c('chine', 'Chine et États-Unis, avec la question de Taïwan', 'CHN USA TWN', 'China–United_States_relations Cross-Strait_relations',
   [['Chine', 'dirigée par Xi Jinping, considère Taïwan comme une partie de son territoire'], ['États-Unis', 'reconnaissent Pékin mais gardent des liens non officiels avec Taipei et lui vendent des armes'], ['Taïwan', 'île gouvernée séparément depuis 1949']],

@@ -73,7 +73,8 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
     const magnitude = champ('eventtype') === 'EQ' && i.titre.match(/Magnitude ([\d.]+)/i)?.[1];
     const titre = type ? `${type}${magnitude ? ` de magnitude ${magnitude.replace('.', ',').replace(/M$/, '')}` : ''} : alerte ${couleur === 'Red' ? 'rouge' : 'orange'} GDACS (${pays[id].nom})` : i.titre;
     articles.push({ titre, lien: i.lien, source: 'GDACS', date: i.date || maintenant, pays: [id] });
-    const n = couleur === 'Red' ? 3 : 2;
+    if (couleur !== 'Red') continue;
+    const n = 3;
     const gdacs = { theme: 'Catastrophe naturelle', couleur: 'rouge', niveau: n, medias: 1 };
     const l = [gdacs, ...niveaux[id] ? [niveaux[id], ...niveaux[id].autres] : []].sort(classer)
       .filter((x, k, t) => t.findIndex(y => y.theme === x.theme) === k).map(({ autres, ...x }) => x);
