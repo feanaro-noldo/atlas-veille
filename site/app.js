@@ -48,7 +48,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire, partis] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
@@ -56,6 +56,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     json('data/contextes.json').catch(() => []),
     json('data/zones.geojson').catch(() => ({ type: 'FeatureCollection', features: [] })),
     json('data/nucleaire.json').catch(() => null),
+    json('data/partis.json').catch(() => ({})),
   ]);
   actus = await chargerActus();
   const NOMS_FR = { 'Leo XIV': 'Léon XIV' };
@@ -544,7 +545,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       const l = [elu(x) && `élection en ${elu(x)}`, x.depuis && x.depuis !== elu(x) && `au pouvoir depuis ${x.depuis}`].filter(Boolean);
       return l.map(t => `<br><small>${esc(t)}</small>`).join('');
     };
-    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>${dates(x)}`;
+    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti && (partis[x.parti] ? `${x.parti} (${partis[x.parti]})` : x.parti)].filter(Boolean).join(' · '))}</small>${dates(x)}`;
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const precision = sys?.[2] ?? POUVOIRS[id];
@@ -581,7 +582,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
   }
   // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
   function cadrer(ll, zoom = map.getZoom(), duree = 700) {
