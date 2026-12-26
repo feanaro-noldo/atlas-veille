@@ -157,3 +157,14 @@ test('RFI et France 24 : un seul média ; acteurs lisibles', () => {
     new RegExp(mots, 'u');
   }
 });
+
+test('fausses alertes écartées, faits manqués reconnus', () => {
+  const nom = t => theme(t)?.nom;
+  assert.equal(nom('Rwanda: des zones humides rénovées pour limiter les inondations à Kigali'), undefined);
+  assert.equal(nom('Le Soudan en guerre lance une vaste campagne de vaccination contre la polio'), 'Science, climat et culture');
+  assert.equal(nom('Arabia Saudí sufre la mayor sacudida económica en un lustro por Ormuz y los ataques hutíes'), 'Économie');
+  assert.equal(nom('RDC: enquête sur des accusations de détentions arbitraires et de tortures'), 'Libertés et presse');
+  assert.equal(nom('Burkina Faso: un influent pasteur enlevé à Ouagadougou'), 'Attentat et violences');
+  assert.equal(nom('Côte d’Ivoire: les activités du PDCI-RDA provisoirement suspendues par la justice'), 'Crise politique');
+  assert.equal(nom('Les inondations meurtrières à Kinshasa'), 'Catastrophe naturelle');
+});

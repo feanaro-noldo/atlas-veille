@@ -33,6 +33,20 @@ const capitales = JSON.parse(fs.readFileSync('scripts/manual/capitales.json'));
 const fetes = JSON.parse(fs.readFileSync('scripts/manual/fetes.json'));
 const histoires = new Map(fs.readFileSync('scripts/manual/histoire.txt', 'utf8').trim().split('\n').map(l => l.split('|')));
 const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
+// Wikipédia fait référence : un champ qu'elle ne confirme pas n'est pas affiché.
+const references = JSON.parse(fs.readFileSync('scripts/manual/references.json')).pays;
+const majuscule = t => t && t[0].toUpperCase() + t.slice(1);
+// La date de fête n'est gardée que si la liste la donne aussi ; le texte historique, que si son année y figure.
+function verifier(id, p) {
+  const r = references[id] ?? {}, dates = (r.fetes ?? []).filter(f => f.date === p.fete);
+  const annees = p.histoire?.match(/\b\d{4}\b/g) ?? [];
+  p.religions = majuscule(r.religions?.join(', ')) ?? '';
+  p.statut = r.officielle ? `Religion officielle : ${r.officielle}` : r.laique ? 'État laïc' : '';
+  p.forme = r.forme;
+  delete p.officielle;
+  if (!dates.length) delete p.fete;
+  if (!annees.length || !dates.some(f => annees.some(a => f.texte.includes(a)))) delete p.histoire;
+}
 const systemes = Object.fromEntries(fs.readFileSync('scripts/manual/systemes.txt', 'utf8').split('\n')
   .filter(l => l && !l.startsWith('#')).map(l => l.split('|')));
 const pays = {};
@@ -56,6 +70,7 @@ for (const c of world) {
     note: notes[c.cca3], fete: fetes[c.cca3], histoire: fetes[c.cca3] && histoires.get(c.cca3), onu: c.unMember || undefined, ...manual.get(c.cca3),
   };
 }
+for (const [id, p] of Object.entries(pays)) verifier(id, p);
 fs.writeFileSync('site/data/pays.json', JSON.stringify(pays));
 fs.writeFileSync('scripts/noms.json', JSON.stringify(world.filter(c => pays[c.cca3]).map(c => ({ cca3: c.cca3,
   name: { common: c.name.common }, translations: { fra: c.translations.fra, spa: c.translations.spa }, demonyms: c.demonyms }))));

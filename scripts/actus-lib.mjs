@@ -68,23 +68,33 @@ export const THEMES = [
   ['Mouvement social', 'jaune', 'greves?|huelgas?|(?:workers?|rail|doctors?|teachers?|nurses?|general) strikes?|strike action'],
   ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique|espace aerien|airspace|espacio aereo'],
   ['Cyberattaque', 'jaune', 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?|piratage|piratees?|hack(?:ed|ers?)?'],
-  ['Libertés et presse', 'jaune', 'liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
+  ['Libertés et presse', 'jaune', 'tortures?|detentions? (?:arbitraires?|clandestines?)|liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
   ['Conflit armé', 'rouge', 'guerre(?! froide)|misil(?:es)?|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
   ['Catastrophe naturelle', 'rouge', 'intemperies|seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
   ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
   ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
-  ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
+  ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|enlev(?:e|ee|es|ement)|kidnapp?\\w*|secuestr\\w*|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
   ['Mouvement social', 'jaune', 'emeutes?|manifestations?|manifestent|manifestants?|manifestantes|demonstrat\\w*|mobilisation|protests?|riots?|protestas|disturbios'],
-  ['Crise politique', 'jaune', "coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
-  ['Élections', 'bleu', 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
+  ['Crise politique', 'jaune', "suspendue?s? par la justice|coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
+  ['Élections', 'bleu', 'elections?|second tour|premier tour|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
   ['Loi et institutions', 'bleu', 'projet de loi|proposition de loi|loi|reforme|constitution|parlement adopte|law|bill|reform|ley|reforma|decret|decree'],
-  ['Accord et diplomatie', 'bleu', 'accord|traite|sommet|deal|talks|treaty|summit|agreement|acuerdo|tratado|cumbre|visite d\'etat|state visit'],
+  ['Accord et diplomatie', 'bleu', 'accord|cooperation militaire|military cooperation|traite|sommet|deal|talks|treaty|summit|agreement|acuerdo|tratado|cumbre|visite d\'etat|state visit'],
   ['Économie', 'bleu', 'recession|inflation|pib|gdp|banque centrale|central bank|banco central|budget|dette|debt|deuda|presupuesto'],
   ['Science, climat et culture', 'vert', 'prix nobel|nobel prize|premio nobel|decouverte|discovery|vaccin|vaccine|vacuna|mission spatiale|space mission|unesco|patrimoine mondial|world heritage|climat|climate|cop\\d+|biodiversite'],
 ].map(([nom, couleur, mots]) => ({ nom, couleur, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
 
 export const PRIORITE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
-export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
+// Tournures qui emploient un mot grave sans décrire un drame : on les traite avant les thèmes.
+const PREVENTION = /(?:pour (?:limiter|prevenir|eviter|reduire|lutter contre)|to (?:prevent|limit|reduce)) (?:les |des |the )?(?:risques? d['’])?(?:inondations?|floods?|seismes?|incendies?|feux de foret|epidemies?)/g;
+const PRIORITAIRES = [
+  [/campagne de vaccination|vaccination campaign|campana de vacunacion/, 'Science, climat et culture'],
+  [/sacudida economica|choc economique|economic shock/, 'Économie'],
+];
+export function theme(titre) {
+  const t = sansAccents(titre).toLowerCase().replace(PREVENTION, ' ');
+  const force = PRIORITAIRES.find(([re]) => re.test(t));
+  return force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
+}
 
 // Titres légers (fêtes, réseaux sociaux, sport-spectacle) : écartés quand aucun thème ne les retient.
 export function estLeger(titre) {

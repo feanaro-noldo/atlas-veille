@@ -1,0 +1,2806 @@
+{
+ "releve": "2026-12-26",
+ "pays": {
+  "AFG": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "08-19",
+     "texte": "|19 August\n|[[Afghan Independence Day|Independence Day]]||Independence from the United Kingdom and its control over Afghan foreign affairs in 1919."
+    }
+   ],
+   "forme": "République"
+  },
+  "ALB": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-28",
+     "texte": "|28 November\n|[[Independence Day (Albania)|Independence Day]]||It commemorates the raising of the Albanian flag in [[Vlorë]] to announce the [[Albanian Declaration of Independence]] in 1912."
+    }
+   ],
+   "forme": "République"
+  },
+  "DZA": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "07-05",
+     "texte": "|5 July\n|[[Independence Day (Algeria)|Independence Day]]||Independence from France in 1962."
+    },
+    {
+     "date": "11-01",
+     "texte": "|1 November\n|[[Revolution Day]]||Beginning of the [[Algerian War]] in 1954."
+    }
+   ],
+   "forme": "République"
+  },
+  "AGO": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-11",
+     "texte": "|11 November\n|[[Independence Day (Angola)|Independence Day]]||Independence from Portugal in 1975."
+    }
+   ],
+   "forme": "République"
+  },
+  "ARG": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-25",
+     "texte": "|25 May\n|[[May Revolution|May Revolution Day]]||It commemorates the [[May Revolution]] and creation of the First National Government in 1810."
+    },
+    {
+     "date": "07-09",
+     "texte": "|9 July\n|[[Independence Day (Argentina)|Independence Day]]||Anniversary of the [[Argentine Declaration of Independence|Declaration of Independence]] from Spain in 1816."
+    }
+   ],
+   "forme": "République"
+  },
+  "ARM": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-28",
+     "texte": "|28 May\n|[[Republic Day (Armenia)|Republic Day]]||Independence from the [[Transcaucasian Democratic Federative Republic]] and establishment of the [[First Republic of Armenia]] in 1918."
+    },
+    {
+     "date": "09-21",
+     "texte": "|21 September\n|[[Independence Day (Armenia)|Independence Day]]||Independence from the [[Soviet Union]] recognised in 1991."
+    }
+   ],
+   "forme": "République"
+  },
+  "ABW": {
+   "religions": [
+    "christianisme"
+   ]
+  },
+  "AUS": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-26",
+     "texte": "|26 January\n|[[Australia Day]]||It commemorates the establishment of a British prison settlement at [[Port Jackson]] in New Holland by Captain [[Arthur Phillip]] in 1788."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "AUT": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-26",
+     "texte": "|26 October\n|[[Public holidays in Austria|Austrian National Day]]||It commemorates the enactment of the [[Declaration of Neutrality|Austrian Declaration of Neutrality]] in 1955."
+    }
+   ],
+   "forme": "République"
+  },
+  "AZE": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-28",
+     "texte": "|28 May\n|[[Independence Day (Azerbaijan)|Independence Day]]||Independence from the [[Transcaucasian Democratic Federative Republic]] in 1918."
+    }
+   ],
+   "forme": "République"
+  },
+  "BHS": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-10",
+     "texte": "|10 July\n|[[Independence Day (Bahamas)|Independence Day]]||Independence from the United Kingdom in 1973."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BHR": {
+   "religions": [
+    "islam",
+    "christianisme",
+    "hindouisme"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "12-16",
+     "texte": "|16 December\n|National Day||It commemorates the coronation of [[Isa bin Salman Al Khalifa]], the first [[Emir of Bahrain]], in 1961."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BGD": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "03-26",
+     "texte": "|26 March\n|[[Independence Day (Bangladesh)|Independence Day]]||Anniversary of the [[Proclamation of Bangladeshi Independence|Declaration of Independence]] from [[Pakistan]] in 1971."
+    },
+    {
+     "date": "12-16",
+     "texte": "|16 December\n|[[Victory Day (Bangladesh)|Victory Day]]||It commemorates the [[Pakistani Instrument of Surrender|Surrender of Pakistan]], ending the [[Bangladesh Liberation War]], in 1971."
+    }
+   ],
+   "forme": "République"
+  },
+  "BRB": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-30",
+     "texte": "|30 November\n|[[Independence Day (Barbados)|Independence Day]]||Independence from the United Kingdom in 1966. As well is the anniversary of the formal proclamation of Barbados as a Republic within the [[Commonwealth of Nations|Commonwealth]] in 2021."
+    }
+   ],
+   "forme": "République"
+  },
+  "BLR": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-03",
+     "texte": "|3 July\n|[[Independence Day (Belarus)|Independence Day]]||It commemorates the [[Minsk Offensive|liberation]] of [[Minsk]] from German occupation by [[Soviet Union|Soviet]] troops in 1944."
+    }
+   ],
+   "forme": "République"
+  },
+  "BEL": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-21",
+     "texte": "|21 July\n|[[Belgian National Day|National Day]]||It commemorates when [[Leopold I of Belgium|Leopold of Saxe-Coburg-Saalfeld]] takes the oath as the first [[List of Belgian monarchs|King of the Belgians]] in 1831."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BLZ": {
+   "religions": [
+    "christianisme",
+    "sans religion",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-21",
+     "texte": "|21 September\n|[[Independence Day (Belize)|Independence Day]]||Independence from the United Kingdom in 1981."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BEN": {
+   "religions": [
+    "christianisme",
+    "islam",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-01",
+     "texte": "|1 August\n|[[Independence Day (Benin)|Independence Day]]||Independence from France in 1960."
+    }
+   ],
+   "forme": "République"
+  },
+  "BTN": {
+   "religions": [
+    "bouddhisme",
+    "hindouisme"
+   ],
+   "fetes": [
+    {
+     "date": "12-17",
+     "texte": "|17 December\n|[[National Day (Bhutan)|National Day]]||It commemorates when [[Ugyen Wangchuck]] was elected and enthroned as the first hereditary [[King of Bhutan]] in 1907."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BOL": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-06",
+     "texte": "|6 August\n|[[Independence Day (Bolivia)|Independence Day]]|| Anniversary of the [[Bolivian Declaration of Independence|Declaration of Independence]] from Spain in 1825."
+    }
+   ],
+   "forme": "République"
+  },
+  "BIH": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "BWA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-30",
+     "texte": "|30 September\n|[[Independence Day (Botswana)|Independence Day]]||Independence from the United Kingdom in 1966."
+    }
+   ],
+   "forme": "République"
+  },
+  "BRA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-07",
+     "texte": "|7 September\n|[[Independence Day (Brazil)|Independence Day]]||Anniversary of the [[Independence of Brazil|Declaration of Independence]] from Portugal in 1822."
+    }
+   ],
+   "forme": "République"
+  },
+  "BRN": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "02-23",
+     "texte": "|23 February\n|[[National Day (Brunei)|National Day]]||It commemorates the independence from the United Kingdom in 1984, which actually occurred on 1 January."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "BGR": {
+   "religions": [
+    "christianisme",
+    "islam",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-03",
+     "texte": "|3 March\n|[[Liberation Day (Bulgaria)|Liberation Day]]||It commemorates the signing of the [[Treaty of San Stefano]], that provided [[Principality of Bulgaria|autonomy]] within Ottoman Empire in 1878."
+    }
+   ],
+   "forme": "République"
+  },
+  "BFA": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-11",
+     "texte": "|11 December\n|[[National Day (Burkina Faso)|National Day]]||It commemorates the establishment of a self-governing state within the [[French Community]] in 1958."
+    }
+   ]
+  },
+  "BDI": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-01",
+     "texte": "|1 July\n|[[Independence Day (Burundi)|Independence Day]]||Independence from Belgium in 1962."
+    }
+   ],
+   "forme": "République"
+  },
+  "KHM": {
+   "religions": [
+    "bouddhisme"
+   ],
+   "officielle": "bouddhisme",
+   "fetes": [
+    {
+     "date": "11-09",
+     "texte": "|9 November\n|[[Independence Day of Cambodia|Independence Day]]||Independence from France in 1953."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "CMR": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-20",
+     "texte": "|[[May 20|20 May]]\n|[[National Day (Cameroon)|National Day]]||It commemorates the creation of a unitary state in 1972."
+    }
+   ],
+   "forme": "République"
+  },
+  "CAN": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-01",
+     "texte": "|1 July\n|[[Canada Day]]||It commemorates the creation of [[Canadian Confederation]], the process by [[Province of Canada]], [[Nova Scotia]], and [[New Brunswick]] were united into one federation called the Dominion of Canada in 1867."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "CPV": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "fetes": [
+    {
+     "date": "07-05",
+     "texte": "|5 July\n|[[Independence Day (Cape Verde)|Independence Day]]||Independence from [[Portugal]] in 1975."
+    }
+   ],
+   "forme": "République"
+  },
+  "TCD": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-11",
+     "texte": "|11 August\n|[[Independence Day (Chad)|Independence Day]]||Independence from France in 1960."
+    }
+   ],
+   "forme": "République"
+  },
+  "CHL": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-18",
+     "texte": "|18 September\n|[[Independence Day (Chile)|Independence Day]]||It commemorates when the first [[Government Junta of Chile (1810)|Government Junta]] was created in 1810."
+    }
+   ],
+   "forme": "République"
+  },
+  "CHN": {
+   "religions": [
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-01",
+     "texte": " |1 October\n|[[National Day of the People's Republic of China|National Day]]||It commemorates the founding of the People's Republic of China in 1949."
+    }
+   ],
+   "forme": "République"
+  },
+  "COL": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-20",
+     "texte": "|20 July\n|[[Independence Day (Colombia)|Independence Day]]||Anniversary of the [[Colombian Declaration of Independence|Declaration of Independence]] from Spain in 1810."
+    }
+   ],
+   "forme": "République"
+  },
+  "COM": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-06",
+     "texte": "|6 July\n|National Day||Independence from France in 1975."
+    }
+   ],
+   "forme": "République"
+  },
+  "CRI": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "officielle": "catholicisme",
+   "fetes": [
+    {
+     "date": "09-15",
+     "texte": "|15 September\n|[[Independence Day (Costa Rica)|Independence Day]]|| [[Act of Independence of Central America|Independence]] from the [[Kingdom of Spain]] in 1821."
+    }
+   ],
+   "forme": "République"
+  },
+  "HRV": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-30",
+     "texte": "|30 May\n|[[Statehood Day (Croatia)|National Day]]||It commemorates when the multi-party [[Croatian Parliament|Parliament]] was constituted in 1990."
+    }
+   ],
+   "forme": "République"
+  },
+  "CUB": {
+   "religions": [
+    "christianisme",
+    "sans religion",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-01",
+     "texte": "|1 January\n|[[Triumph of the Revolution|Liberation Day]]||It commemorates the [[Cuban Revolution]] and the overthrow of the Batista regime in 1959."
+    },
+    {
+     "date": "10-10",
+     "texte": "|10 October\n|[[Independence Day (Cuba)|Independence Day]]||Independence from the [[Spanish Empire]] in 1868."
+    }
+   ],
+   "forme": "République"
+  },
+  "CYP": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-01",
+     "texte": "|1 October\n|[[Independence Day (Cyprus)|Independence Day]]||Independence from the United Kingdom in 1960."
+    }
+   ],
+   "forme": "République"
+  },
+  "CZE": {
+   "religions": [
+    "sans religion",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-28",
+     "texte": "|28 October\n|Independent Czechoslovak State Day||Independence from [[Austria-Hungary]] and [[Origins of Czechoslovakia|creation]] of [[Czechoslovakia]] in 1918."
+    }
+   ],
+   "forme": "République"
+  },
+  "COD": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "DNK": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "officielle": "luthéranisme",
+   "fetes": [
+    {
+     "date": "06-05",
+     "texte": "|5 June\n|[[Constitution Day (Denmark)|Constitution Day]]||Constitution Day is the unofficial national holiday of Denmark, which has no official National Day. It commemorates the signing as both the first [[Constitution of Denmark|Constitution]] in 1849 and the current constitution in 1953."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "DJI": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "06-27",
+     "texte": "|27 June\n|[[Independence Day (Djibouti)|Independence Day]]||Independence from France in 1977."
+    }
+   ],
+   "forme": "République"
+  },
+  "DOM": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-27",
+     "texte": "|27 February\n|[[Independence Day (Dominican Republic)|Independence Day]]|| [[Dominican War of Independence|Independence]] from [[Haiti]] in 1844."
+    }
+   ],
+   "forme": "République"
+  },
+  "ECU": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-10",
+     "texte": "|10 August\n|[[Independence Day (Ecuador)|Independence Day]]||[[Quito Revolution (1809-1812)#First Autonomous Junta of Quito (10 August - October 1809)|Proclamation of independence]] from Spain in 1809"
+    }
+   ],
+   "forme": "République"
+  },
+  "EGY": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "07-23",
+     "texte": "|23 July\n|[[Revolution Day (Egypt)|Revolution Day]]||Commemorating the [[1952 Egyptian revolution|revolution of 1952]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "SLV": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-15",
+     "texte": "|15 September\n|[[Independence Day (El Salvador)|Independence Day]]||[[Act of Independence of Central America|Independence]] from the [[Kingdom of Spain]] in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "GNQ": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-12",
+     "texte": "|12 October\n|[[Independence Day (Equatorial Guinea)|Independence Day]]||Independence from Spain in 1968"
+    }
+   ],
+   "forme": "République"
+  },
+  "ERI": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-24",
+     "texte": "|24 May\n|[[Independence Day (Eritrea)|Independence Day]]||[[Eritrean People's Liberation Front]] (EPLF) fighters enter Asmara in 1991 and Eritrea becomes a de facto independent state; United Nations recognizes Eritrea's independence from [[Ethiopia]] in 1993 after a UN-supervised referendum on nationhood."
+    }
+   ]
+  },
+  "EST": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-24",
+     "texte": "|24 February\n|[[Independence Day (Estonia)|Independence Day]]||Anniversary of the Republic of Estonia on the date of its [[Estonian Declaration of Independence|declaration of independence]] from [[Russian Soviet Federative Socialist Republic|Russia]] in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "SWZ": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-06",
+     "texte": "|6 September\n|[[Independence Day (Swaziland)|Independence Day]]||Independence from the United Kingdom in 1968"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "ETH": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-28",
+     "texte": "|28 May\n|[[Downfall of the Derg Day]]||The Derg regime is defeated in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "FSM": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-03",
+     "texte": "|3 November\n|Independence Day||Independence from the US-administered [[Trust Territory of the Pacific Islands|UN Trusteeship]] in 1979"
+    }
+   ],
+   "forme": "République"
+  },
+  "FJI": {
+   "religions": [
+    "christianisme",
+    "hindouisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-10",
+     "texte": "|10 October\n|[[Fiji Week|Fiji Day]]||Independence from the United Kingdom in 1970"
+    }
+   ],
+   "forme": "République"
+  },
+  "FIN": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-06",
+     "texte": "|6 December\n|[[Independence Day (Finland)|Independence Day]]||Declaration of independence from [[Russian Soviet Federative Socialist Republic|Russia]] in 1917"
+    }
+   ],
+   "forme": "République"
+  },
+  "FRA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-14",
+     "texte": "|14 July\n|[[Bastille Day]]||Bastille Day (known as ''la Fête Nationale'' in France), commemorating the [[storming of the Bastille]] on 14 July 1789<ref name=\"FranceOfficialWebsite\">{{cite web|title=Bastille Day – 14th July|url=http://www.france.fr/en/celebrations-and-festivals/bastille-day-14th-july.html|website=Official Website of France|quote=Commemorating the storming of the Bastille on 14th July 1789, Bastille Day takes place on the same date each year. The main event is a grand military parade along the Champs-Élysées, attended by the President of the Republic and other political leaders. It is accompanied by fireworks and publics [sic] dances in towns throughout the whole of France.|url-status=dead|archive-url=https://web.archive.org/web/20140715082859/http://www.france.fr/en/celebrations-and-festivals/bastille-day-14th-july.html|archive-date=15 July 2014}}</ref>"
+    }
+   ],
+   "forme": "République"
+  },
+  "GUF": {
+   "religions": [
+    "christianisme",
+    "autres religions"
+   ]
+  },
+  "PYF": {
+   "religions": [
+    "christianisme"
+   ]
+  },
+  "GAB": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-17",
+     "texte": "|17 August\n|[[Independence Day (Gabon)|Independence Day]]||Independence from France in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "GMB": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-18",
+     "texte": " |18 February\n|[[Independence Day (Gambia)|Independence Day]] ||Independence from the United Kingdom in 1965"
+    }
+   ],
+   "forme": "République"
+  },
+  "GEO": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-26",
+     "texte": "|26 May\n|Day of First Republic||Declaration of independence from Russia in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "DEU": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-03",
+     "texte": "|3 October\n|[[German Unity Day]]||Unification of [[West Germany]] and [[East Germany]] in 1990"
+    }
+   ],
+   "forme": "République"
+  },
+  "GHA": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-06",
+     "texte": "|6 March\n|[[Independence Day (Ghana)|Independence Day]]||Independence from the United Kingdom in 1957"
+    }
+   ],
+   "forme": "République"
+  },
+  "GRC": {
+   "religions": [
+    "christianisme"
+   ],
+   "officielle": "orthodoxie",
+   "fetes": [
+    {
+     "date": "03-25",
+     "texte": "|25 March\n|[[Greek Independence Day|Independence Day]]||Start of the [[Greek Revolution]] against the [[Ottoman Empire]] in 1821"
+    },
+    {
+     "date": "10-28",
+     "texte": "|28 October\n|[[Ohi Day]]||Refusal to the surrender the country on the [[Fascist Italy (1922–1943)|Italian troops]], and honour at the dead during the [[Greco-Italian War]] and the [[Greek Resistance]] against the [[Axis powers|Axis]] in 1940–1944 "
+    }
+   ],
+   "forme": "République"
+  },
+  "GRD": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-07",
+     "texte": "|7 February\n|[[Independence Day (Grenada)|Independence Day]]||Independence from United Kingdom in 1974"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "GLP": {
+   "religions": [
+    "christianisme"
+   ]
+  },
+  "GUM": {
+   "religions": [
+    "christianisme"
+   ]
+  },
+  "GTM": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-15",
+     "texte": "|15 September\n|[[Independence Day (Guatemala)|Independence Day]]||[[Act of Independence of Central America|Independence]] from the [[Kingdom of Spain]] in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "GIN": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-02",
+     "texte": "|2 October\n|[[Independence Day (Guinea)|Independence Day]]||Independence from France in 1958"
+    }
+   ],
+   "forme": "République"
+  },
+  "GNB": {
+   "religions": [
+    "islam",
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-24",
+     "texte": "|24 September\n|[[Independence Day (Guinea-Bissau)|Independence Day]]||Declaration of independence from Portugal in 1973"
+    }
+   ],
+   "forme": "République"
+  },
+  "GUY": {
+   "religions": [
+    "christianisme",
+    "hindouisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-23",
+     "texte": "|23 February\n|[[Mashramani]]||Declaration of the Republic in 1970"
+    },
+    {
+     "date": "05-26",
+     "texte": "|26 May\n|Independence Day||Declaration of independence from the United Kingdom in 1966"
+    }
+   ],
+   "forme": "République"
+  },
+  "HTI": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-01",
+     "texte": "|1 January\n|[[Independence Day (Haiti)|Independence Day]]||[[Haitian Declaration of Independence|Declaration of independence]] from France in 1804"
+    }
+   ],
+   "forme": "République"
+  },
+  "HND": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-15",
+     "texte": "|15 September\n|[[Independence Day (Honduras)|Independence Day]]||[[Act of Independence of Central America|Independence]] from the [[Kingdom of Spain]] in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "HKG": {
+   "religions": [
+    "sans religion",
+    "christianisme"
+   ],
+   "forme": "République"
+  },
+  "HUN": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-15",
+     "texte": "|15 March\n|1848 Revolution Memorial Day||Commemorating the [[Hungarian Revolution of 1848|1848 Revolution]]"
+    },
+    {
+     "date": "08-20",
+     "texte": "|20 August\n|[[Saint Stephen's Day (Hungary)|Saint Stephen's Day]]||Feast day of [[Stephen I of Hungary|Saint Stephen]], patron saint of Hungary and first King of Hungary, crowned in 1000 and canonized in 1083"
+    },
+    {
+     "date": "10-23",
+     "texte": "|23 October\n|1956 Revolution Memorial Day||Commemorating the [[Hungarian Revolution of 1956|1956 Revolution]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "ISL": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "officielle": "luthéranisme",
+   "fetes": [
+    {
+     "date": "06-17",
+     "texte": "|17 June\n|[[Icelandic National Day|National Day]]||Founding of the Republic and dissolution of the personal union with [[Denmark]] in 1944"
+    }
+   ],
+   "forme": "République"
+  },
+  "IND": {
+   "religions": [
+    "hindouisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-26",
+     "texte": "|26 January\n|[[Republic Day (India)|Republic Day]]||Adoption of the [[Constitution of India]]<ref name=\"india_republic_day\">{{cite web|url= https://www.news.com.au/world/breaking-news/india-celebrates-republic-day/news-story/97f256c5fe4dd83ae3d2e69251ae47f1|title= India celebrates Republic Day|publisher= news.com.au|date= 26 January 2014|access-date= 25 May 2014|archive-date= 17 July 2014|archive-url= https://web.archive.org/web/20140717183724/http://www.news.com.au/world/breaking-news/india-celebrates-republic-day/story-e6frfkui-1226810770409|url-status= live}}</ref> in 1950"
+    },
+    {
+     "date": "08-15",
+     "texte": "|15 August\n|[[Independence Day (India)|Independence Day]]||Independence from the [[British Empire]] in [[Indian Independence Act 1947|1947]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "IDN": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-17",
+     "texte": "|17 August\n|[[Independence Day (Indonesia)|Independence Day]]||[[Indonesian Declaration of Independence|Proclamation of Independence]] (''Hari Proklamasi Kemerdekaan R.I.'') from the [[kingdom of the Netherlands]] in 1945"
+    }
+   ],
+   "forme": "République"
+  },
+  "IRN": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "02-11",
+     "texte": "|11 February\n|Islamic Revolution's Victory Day ([[Fajr decade]])||Victory of the [[Islamic Revolution]] in 1979"
+    },
+    {
+     "date": "04-01",
+     "texte": "|1 April\n|[[Iranian Islamic Republic Day]]<ref>{{cite web |title=Iran Islamic Republic Day |url=http://encyclopedia2.thefreedictionary.com/Iran+Islamic+Republic+Day |url-status=live |archive-url=https://web.archive.org/web/20190331092617/http://encyclopedia2.thefreedictionary.com/Iran+Islamic+Republic+Day |archive-date=31 March 2019 |accessdate=1 March 2016 |work=AnnivHol-2000 |pages=55}}</ref>||Announcement of the successful results of the [[1979 Iranian Islamic Republic referendum|referendum to abolish the Iranian monarchy]] in 1979"
+    }
+   ],
+   "forme": "République"
+  },
+  "IRQ": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "10-03",
+     "texte": "|3 October\n|Independence Day||Independence from the United Kingdom in 1932"
+    }
+   ],
+   "forme": "République"
+  },
+  "IRL": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-17",
+     "texte": "|17 March\n|[[Saint Patrick's Day]]||Feast day of [[Saint Patrick]], the patron saint of Ireland"
+    }
+   ],
+   "forme": "République"
+  },
+  "ISR": {
+   "religions": [
+    "judaïsme",
+    "islam"
+   ],
+   "fetes": [
+    {
+     "date": "05-14",
+     "texte": "<!--Updated for 2023-->|14 May\n|[[Independence Day (Israel)|Independence Day]]||Proclamation of independence from the [[Mandate for Palestine|British Mandate of Palestine]] in 1948<br />(date varies according to Jewish calendar on 5 [[Iyar]].)"
+    }
+   ],
+   "forme": "République"
+  },
+  "ITA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-02",
+     "texte": "|2 June\n|[[Republic Day (Italy)|Republic Day]]||It is the Italian [[National Day]] and [[Republic Day]], which is celebrated on [[2 June]] each year, with the main celebration taking place in [[Rome]]. It is one of the [[national symbols of Italy]]. The day commemorates the [[1946 Italian institutional referendum]] held by [[universal suffrage]], in which the [[Italians|Italian people]] were called to the polls to decide on the form of government following the [[Second World War]] and [[Fall of Fascism|the fall]] of [[Italian Fascism|Fascism]]. The ceremony of the event, organized in Rome, includes the deposition of a [[laurel wreath]] as a tribute to the [[Tomb of the Unknown Soldier (Italy)|Italian Unknown Soldier]] at the [[Altare della Patria]] by the [[President of the Italian Republic]] and a [[military parade]] along [[Via dei Fori Imperiali]] in Rome."
+    }
+   ],
+   "forme": "République"
+  },
+  "CIV": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-07",
+     "texte": "|7 August\n|[[Public holidays in Ivory Coast|Independence Day]]||Independence from France in 1960."
+    }
+   ],
+   "forme": "République"
+  },
+  "JAM": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-06",
+     "texte": "|6 August\n|[[Independence Day (Jamaica)|Independence Day]]||Independence from the United Kingdom in 1962"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "JPN": {
+   "religions": [
+    "sans religion",
+    "bouddhisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-11",
+     "texte": "|11 February\n|[[National Foundation Day (Japan)|National Foundation Day]]||[[Emperor Jimmu|Jimmu]], the first emperor, is crowned in 660 BC"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "JOR": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "05-25",
+     "texte": "|25 May\n|[[Independence Day (Jordan)|Independence Day]]||Independence from the United Kingdom in 1946"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "KAZ": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "KEN": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-12",
+     "texte": "|12 December\n|[[Jamhuri Day]]||Independence from the United Kingdom in 1963; made a republic in 1964"
+    }
+   ],
+   "forme": "République"
+  },
+  "KIR": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-12",
+     "texte": "|12 July\n|Independence Day||Independence from the United Kingdom in 1979<ref>{{cite web |title=Kiribati National Day in Kiribati in 2021 |url=https://www.officeholidays.com/holidays/kiribati/kiribati-national-day#:~:text=National%20Day%20is%20a%20public,week%2C%20July%2012th%20falls%20on. |website=Office Holidays |access-date=7 February 2021 |language=en |archive-date=26 January 2021 |archive-url=https://web.archive.org/web/20210126115545/https://www.officeholidays.com/holidays/kiribati/kiribati-national-day#:~:text=National%20Day%20is%20a%20public,week%2C%20July%2012th%20falls%20on. |url-status=live }}</ref>"
+    }
+   ],
+   "forme": "République"
+  },
+  "UNK": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "KWT": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "02-25",
+     "texte": "|25 February\n| ||National Day, anniversary of the 1950 coronation of [[Abdullah Al-Salim Al-Sabah]], who won Kuwait's independence from the [[British Empire]] eleven years later"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "KGZ": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-31",
+     "texte": "|31 August\n|Independence Day||Independence Day, declaration of independence from the Soviet Union in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "LAO": {
+   "religions": [
+    "bouddhisme",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-02",
+     "texte": "|2 December\n| ||National Day, declaration of the People's Republic in 1975"
+    }
+   ],
+   "forme": "République"
+  },
+  "LVA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-18",
+     "texte": "|18 November\n| ||[[Proclamation Day of the Republic of Latvia]], independence from the [[Russian Empire]] in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "LBN": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "fetes": [
+    {
+     "date": "11-22",
+     "texte": "|22 November\n|[[Lebanese Independence Day|Independence Day]]||Independence from France in 1943"
+    }
+   ],
+   "forme": "République"
+  },
+  "LSO": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-04",
+     "texte": "|4 October\n|Independence Day||Independence from the United Kingdom in 1966"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "LBR": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-26",
+     "texte": "|26 July\n| ||Proclamation of the Republic: independence from the [[United States]] in 1847"
+    }
+   ],
+   "forme": "République"
+  },
+  "LBY": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "12-24",
+     "texte": "|24 December\n|Independence Day||Anniversary of [[Kingdom of Libya|Libyan independence]] in 1951"
+    }
+   ]
+  },
+  "LTU": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-16",
+     "texte": "|16 February\n| ||[[Act of Independence of Lithuania|Lithuanian State Reestablishment Day]], declaration of independence from the [[Russian Empire|Russian]] and [[German Empire]]s in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "LUX": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-23",
+     "texte": "|23 June\n| ||[[Grand Duke's Official Birthday]]"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "MAC": {
+   "religions": [
+    "sans religion",
+    "bouddhisme",
+    "christianisme"
+   ],
+   "forme": "République"
+  },
+  "MDG": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-26",
+     "texte": "|26 June\n|Independence Day||Independence from France in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "MWI": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-06",
+     "texte": "|6 July\n|Independence Day||Independence from the United Kingdom in 1964; declaration of the Republic in 1966"
+    }
+   ],
+   "forme": "République"
+  },
+  "MYS": {
+   "religions": [
+    "islam",
+    "bouddhisme"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "08-31",
+     "texte": "|31 August\n| ||[[Independence Day (Malaysia)|Hari Kebangsaan]], independence from the United Kingdom (as Malaya) in 1957. Also known as Hari Kebangsaan (National Day) in Malay."
+    },
+    {
+     "date": "09-16",
+     "texte": "|16 September\n| ||[[Malaysia Day]], formation of Malaysia by uniting Malaya, Sabah, Sarawak, and Singapore into a single country in 1963. Proposed to be the second national day after Hari Merdeka."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "MDV": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "09-27",
+     "texte": "|26 July\n|[[Independence of the Maldives|Independence Day]]||Independence from the [[British Empire]] in 1965"
+    }
+   ],
+   "forme": "République"
+  },
+  "MLI": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-22",
+     "texte": "|22 September\n|Independence Day||Independence from the [[Mali Federation]] in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "MLT": {
+   "religions": [
+    "christianisme"
+   ],
+   "officielle": "catholicisme",
+   "fetes": [
+    {
+     "date": "03-31",
+     "texte": "|31 March\n|Freedom Day||[[Freedom Day (Malta)|Freedom Day]], withdrawal of the last British troops from Malta in 1979"
+    },
+    {
+     "date": "06-07",
+     "texte": "|7 June\n|Sette Giugno||[[Sette Giugno]], bread riot of 1919 in which 4 Maltese men died"
+    },
+    {
+     "date": "09-08",
+     "texte": "|8 September\n|Victory Day||[[Victory Day (Malta)|Victory Day]], celebrating the victory of the Knights of St. John over the Ottoman Empire in the [[Great Siege of Malta]] in 1565, the end of the French occupation in 1800, and the surrender of Italy to the Allies in 1943"
+    },
+    {
+     "date": "09-21",
+     "texte": "|21 September\n|Independence Day||[[Independence Day (Malta)|Independence Day]], independence from the United Kingdom in 1964"
+    },
+    {
+     "date": "12-13",
+     "texte": "|13 December\n|Republic Day||[[Republic Day (Malta)|Republic Day]], adoption of the republican constitution of 1974"
+    }
+   ],
+   "forme": "République"
+  },
+  "MTQ": {
+   "religions": [
+    "christianisme"
+   ]
+  },
+  "MRT": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "11-28",
+     "texte": "|28 November\n| ||Independence from France in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "MUS": {
+   "religions": [
+    "hindouisme",
+    "christianisme",
+    "islam"
+   ],
+   "fetes": [
+    {
+     "date": "03-12",
+     "texte": "|12 March\n|Independence Day||[[History of Mauritius#Independence (1968)|Independence Day]] - Independence from the United Kingdom in 1968; formation of the Republic in 1992"
+    }
+   ],
+   "forme": "République"
+  },
+  "MYT": {
+   "religions": [
+    "islam"
+   ]
+  },
+  "MEX": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-16",
+     "texte": "|16 September\n|[[Independence Day (Mexico)|Independence Day]]||[[Cry of Dolores|Grito de Dolores]], beginning of the War of Independence from Spain in 1810"
+    }
+   ],
+   "forme": "République"
+  },
+  "MDA": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-27",
+     "texte": "|27 August\n| ||[[Independence Day (Republic of Moldova)|Independence Day]], [[Moldovan Declaration of Independence|declaration of independence]] from the [[Soviet Union]] in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "MNG": {
+   "religions": [
+    "bouddhisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-26",
+     "texte": "|26 November\n| ||Republic Day, proclamation of the [[Mongolian People's Republic]] in 1924"
+    },
+    {
+     "date": "12-29",
+     "texte": "|29 December\n|Independence Day||[[Independence Day (Mongolia)|Independence Day]], this day commemorates the independence from China in 1911."
+    }
+   ],
+   "forme": "République"
+  },
+  "MNE": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "fetes": [
+    {
+     "date": "05-21",
+     "texte": "|21 May\n| ||Independence from [[Serbia and Montenegro]] in 2006"
+    },
+    {
+     "date": "07-13",
+     "texte": "|13 July\n| ||recognised as independent at the [[Congress of Berlin]] in 1878"
+    }
+   ],
+   "forme": "République"
+  },
+  "MAR": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "11-18",
+     "texte": "|18 November\n| ||Accession of [[Muhammad V of Morocco|Muhammad V]] to the throne in 1927"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "MOZ": {
+   "religions": [
+    "christianisme",
+    "islam",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-25",
+     "texte": "|25 June\n|Independence Day||Independence from Portugal in 1975"
+    }
+   ],
+   "forme": "République"
+  },
+  "MMR": {
+   "religions": [
+    "bouddhisme"
+   ],
+   "fetes": [
+    {
+     "date": "01-04",
+     "texte": "|10th day of [[Tazaungmon]]\n| ||Commemorates the anniversary of the first university student strike at [[University of Yangon|Rangoon University]] in 1920\nNote: Not to be confused with [[Independence Day (Myanmar)]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "NAM": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-21",
+     "texte": "|21 March\n| ||Independence from [[South Africa]] in 1990"
+    }
+   ],
+   "forme": "République"
+  },
+  "NPL": {
+   "religions": [
+    "hindouisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-19",
+     "texte": "|19 September\n| ||Constitution Day, commemorating the adoption of the Constitution in 2015"
+    }
+   ],
+   "forme": "République"
+  },
+  "NLD": {
+   "religions": [
+    "sans religion",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-27",
+     "texte": "|27 April\n| ||[[Koningsdag|King's Day]], [[Willem-Alexander of the Netherlands|King Willem-Alexander]]'s birthday in 1967"
+    },
+    {
+     "date": "05-05",
+     "texte": "|5 May\n| ||[[Bevrijdingsdag|Liberation Day]], end of [[Nazi Germany|German]] occupation in 1945"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "NCL": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ]
+  },
+  "NZL": {
+   "religions": [
+    "sans religion",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-06",
+     "texte": "|6 February\n|[[Waitangi Day]]||Signing of the [[Treaty of Waitangi]] in 1840"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "NIC": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-15",
+     "texte": "|15 September\n|[[Independence Day (Nicaragua)|Independence Day]]||[[Act of Independence of Central America|Independence]] from the [[Kingdom of Spain]] in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "NER": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-18",
+     "texte": "|18 December\n| ||[[Republic Day (Niger)|Republic Day]], made an autonomous state within the [[French Community]] in 1958"
+    }
+   ],
+   "forme": "République"
+  },
+  "NGA": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-01",
+     "texte": "|1 October\n| ||[[Independence Day (Nigeria)|Independence]] from the United Kingdom in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "PRK": {
+   "religions": [
+    "sans religion",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-15",
+     "texte": "|15 August\n| ||Liberation from Japanese rule in 1945 ([[National Liberation Day of Korea|Chogukhaebangŭi nal]])"
+    },
+    {
+     "date": "09-09",
+     "texte": "|9 September\n| ||[[Day of the Foundation of the Republic (North Korea)|Day of the Foundation of the Republic]] in 1948<ref>{{cite book|last=Hunter|first=Helen-Louise|chapter=The Society and Its Environment|title=North Korea: A Country Study|editor-last=Worden|editor-first=Robert L.|chapter-url=https://www.loc.gov/item/2008028547/|edition=Fifth|date=2008|location=Washington|publisher=Federal Research Division of the Library of Congress|isbn=978-0-8444-1188-0|page=[https://archive.org/details/northkoreacountr0000unse/page/85 85]|url=https://archive.org/details/northkoreacountr0000unse/page/85}}</ref>"
+    },
+    {
+     "date": "10-10",
+     "texte": "|10 October\n| ||[[Party Foundation Day]] in 1945"
+    }
+   ],
+   "forme": "République"
+  },
+  "MKD": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "fetes": [
+    {
+     "date": "08-02",
+     "texte": "|2 August\n| || [[Republic Day (North Macedonia)|Republic Day]], proclamation of statehood in 1944 and proclamation of Kruševo Republic in 1903 during the [[Ilinden Uprising]]"
+    },
+    {
+     "date": "09-08",
+     "texte": "|8 September\n| ||Independence Day ([[Den na nezavisnosta]]), declaration of independence from [[Socialist Federal Republic of Yugoslavia|Yugoslavia]] in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "NOR": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-17",
+     "texte": "|17 May\n| ||[[Norwegian Constitution Day|Constitution Day]], the signing of the [[Norwegian Constitution]] in [[Eidsvoll]] 1814"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "OMN": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "11-20",
+     "texte": "|20 November\n| ||[[National Day of Oman]], Day of Al Busaid family ruling Oman in 1744"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "PAK": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "03-23",
+     "texte": "|23 March\n| ||[[Pakistan Day]], the [[Lahore Resolution|Pakistan Resolution]] passed in [[Lahore]] in 1940. [[Pakistan]] became a Republic in 1956 with the [[1956 Constitution of Pakistan]]."
+    },
+    {
+     "date": "08-14",
+     "texte": "|14 August\n| ||[[Independence Day (Pakistan)|Independence Day]], independence from the [[British Empire]] in [[Indian Independence Act 1947|1947]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "PSE": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "11-15",
+     "texte": "|15 November\n|[[Independence Day (Palestine)|Independence Day]]||[[Palestinian Declaration of Independence|Declaration of independence]] in 1988"
+    }
+   ]
+  },
+  "PAN": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-03",
+     "texte": "|3 November\n|[[Separation Day (Panama)|Separation Day]]||[[Separation of Panama from Colombia|Independence]] from [[Colombia]] in 1903"
+    },
+    {
+     "date": "11-28",
+     "texte": "|28 November\n|[[Independence Day (Panama)|Independence Day]]||[[Independence Act of Panama|Independence]] from the [[Kingdom of Spain]] in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "PNG": {
+   "religions": [
+    "christianisme"
+   ],
+   "officielle": "christianisme",
+   "fetes": [
+    {
+     "date": "09-16",
+     "texte": "|16 September\n| ||Independence from Australia in 1975"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "PRY": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-14",
+     "texte": "|14 May\n|[[Independence Day (Paraguay)|Independence Day]]||[[Independence of Paraguay|Declaration of independence]] from Spain in 1811"
+    }
+   ],
+   "forme": "République"
+  },
+  "PER": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-28",
+     "texte": "|28 July\n|[[Independence Day (Peru)|Independence Day]]||[[:es:Declaración de Independencia del Perú|Declaration of independence]] from Spain in 1821"
+    }
+   ],
+   "forme": "République"
+  },
+  "PHL": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-12",
+     "texte": "|12 June\n| [[Independence Day (Philippines)|Independence Day]] || Commemorates the [[Philippine Declaration of Independence|declaration of independence]] from Spain in 1898, officially known as ''Araw ng Kasarinlan'' but more commonly called as ''Araw ng Kalayaan''."
+    }
+   ],
+   "forme": "République"
+  },
+  "POL": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-03",
+     "texte": "|3 May\n| [[3 May Constitution Day|Constitution Day]]||Celebrates the declaration of the [[Constitution of 3 May 1791]], first constitution of its kind in Europe"
+    },
+    {
+     "date": "11-11",
+     "texte": "|11 November\n| [[National Independence Day (Poland)|Independence Day]]||Restoration of independence from [[Austria-Hungary]], [[German Empire|Germany]], and [[Russian Empire|Russia]] in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "PRT": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-10",
+     "texte": "|10 June\n|[[Portugal Day]]||Officially the Day of Portugal, Camões, and the Portuguese Communities, commemorates the death of national poet [[Luís de Camões]] in 1580"
+    }
+   ],
+   "forme": "République"
+  },
+  "PRI": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ]
+  },
+  "QAT": {
+   "religions": [
+    "islam",
+    "christianisme",
+    "hindouisme"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "12-18",
+     "texte": "|18 December\n| ||[[Qatar National Day]], the assumption of power by [[List of emirs of Qatar|Emir]] [[Jassim bin Mohammed Al Thani]] in 1878"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "COG": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "ROU": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-01",
+     "texte": "|1 December\n| ||[[Great Union Day]], unification with [[Union of Transylvania with Romania|Transylvania]] and achievement of the [[Great Union]] in 1918"
+    }
+   ],
+   "forme": "République"
+  },
+  "RUS": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-12",
+     "texte": "|12 June\n| ||[[Russia Day]], [[Declaration of State Sovereignty of the Russian Soviet Federative Socialist Republic|Declaration of State Sovereignty]] in 1990"
+    },
+    {
+     "date": "11-04",
+     "texte": "|4 November\n| ||[[Unity Day (Russia)|Unity Day]], celebrates the end of [[Time of Troubles]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "RWA": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-01",
+     "texte": "|1 July\n| ||Independence from Belgium in 1962"
+    }
+   ],
+   "forme": "République"
+  },
+  "WSM": {
+   "religions": [
+    "christianisme"
+   ],
+   "officielle": "christianisme",
+   "fetes": [
+    {
+     "date": "06-01",
+     "texte": "|1 June\n|Independence Day||[[Independence Day]], independence from [[New Zealand]] in 1962"
+    }
+   ],
+   "forme": "République"
+  },
+  "STP": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-12",
+     "texte": "|12 July\n| ||Independence from Portugal in 1975"
+    }
+   ],
+   "forme": "République"
+  },
+  "SAU": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "09-23",
+     "texte": "|23 September\n|[[Saudi National Day]]||[[Proclamation of the Kingdom of Saudi Arabia|Renaming and proclamation]] of the [[Third Saudi state#Kingdom of Hejaz and Nejd|Kingdom of Hejaz and Nejd and Its Dependencies]] as the [[Saudi Arabia|Kingdom of Saudi Arabia]] on 23 September 1932."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "SEN": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-04",
+     "texte": "|4 April\n| ||Independence from France in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "SRB": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-15",
+     "texte": "|15 February\n| ||[[National Day (Serbia)|National Day]], start of the [[Serbian Revolution]] against [[Ottoman Empire]] in 1804; [[Constitution Day]], adoption of the [[1835 Constitution of Serbia|first Constitution in 1835]]<ref>{{cite web|url=http://aglobalworld.com/holidays-around-the-world/serbia-constitution-day/|title=Serbia Observes Constitution Day – Constitution Day in Serbia: February 15th|website=aglobalworld.com|access-date=October 5, 2018|archive-date=23 January 2020|archive-url=https://web.archive.org/web/20200123055945/http://aglobalworld.com/holidays-around-the-world/serbia-constitution-day/|url-status=live}}</ref>"
+    }
+   ],
+   "forme": "République"
+  },
+  "SYC": {
+   "religions": [
+    "christianisme"
+   ],
+   "fetes": [
+    {
+     "date": "06-18",
+     "texte": "|18 June\n| || Constitution Day, adoption of a multi-party democratic constitution in 1993."
+    },
+    {
+     "date": "06-29",
+     "texte": "|29 June\n| || National Day, marks the date when Seychelles gained independence from the [[United Kingdom]] in 1976."
+    }
+   ],
+   "forme": "République"
+  },
+  "SLE": {
+   "religions": [
+    "islam",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-27",
+     "texte": "|27 April\n| ||Republic Day, independence from the United Kingdom in 1961"
+    }
+   ],
+   "forme": "République"
+  },
+  "SGP": {
+   "religions": [
+    "bouddhisme",
+    "sans religion",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-09",
+     "texte": "|9 August\n| ||[[National Day (Singapore)|National Day]], independence from [[Malaysia]] in 1965"
+    }
+   ],
+   "forme": "République"
+  },
+  "SVK": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-29",
+     "texte": "|29 August\n| ||[[Slovak National Uprising Anniversary]], this day commemorates when Slovakia in 1944 rose up against Nazi Germany"
+    }
+   ],
+   "forme": "République"
+  },
+  "SVN": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-25",
+     "texte": "|25 June\n| ||[[Statehood Day (Slovenia)|Statehood Day]], declaration of independence from Yugoslavia in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "SLB": {
+   "religions": [
+    "christianisme"
+   ],
+   "fetes": [
+    {
+     "date": "07-07",
+     "texte": "|7 July\n|Independence Day||Independence Day, independence from the United Kingdom in 1978"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "SOM": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "07-01",
+     "texte": "|1 July\n|Independence Day||Independence from Italy and unification with [[Somaliland]] in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "ZAF": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-27",
+     "texte": "|27 April\n| ||[[Freedom Day (South Africa)|Freedom Day]], first democratic [[South African general election, 1994|general election]] in 1994"
+    }
+   ],
+   "forme": "République"
+  },
+  "KOR": {
+   "religions": [
+    "sans religion",
+    "christianisme",
+    "bouddhisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-01",
+     "texte": "|1 March\n| ||[[Korean Declaration of Independence|Declaration of independence]] from the [[Empire of Japan]] in 1919"
+    },
+    {
+     "date": "08-15",
+     "texte": "|15 August\n| ||Liberation from [[Korea under Japanese rule|Japanese rule]] in 1945 ([[National Liberation Day of Korea|Gwangbokjeol]]); declaration of the Republic in 1948"
+    },
+    {
+     "date": "10-03",
+     "texte": "|3 October\n| ||[[Gaecheonjeol]], [[Old Chosŏn|ancient Korea]] founded in 2333 BC"
+    }
+   ],
+   "forme": "République"
+  },
+  "SSD": {
+   "religions": [
+    "christianisme",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-09",
+     "texte": "|9 July\n| ||Independence Day, independence from Sudan in 2011"
+    }
+   ],
+   "forme": "République"
+  },
+  "ESP": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-12",
+     "texte": "|12 October\n|[[National Day of Spain|National Day]]||Commemorates Christopher Columbus' discovery of the Americas in 1492"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "LKA": {
+   "religions": [
+    "bouddhisme",
+    "hindouisme",
+    "islam"
+   ],
+   "fetes": [
+    {
+     "date": "02-04",
+     "texte": "|4 February\n| ||[[Independence Day (Sri Lanka)|Independence Day]], independence from the United Kingdom in 1948 under the name of [[Ceylon]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "LCA": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "02-22",
+     "texte": "|22 February\n|Independence Day||Independence Day, independence from the United Kingdom in 1979"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "VCT": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-27",
+     "texte": "|27 October\n|Independence Day||Independence Day, independence from the United Kingdom in 1979"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "SDN": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-01",
+     "texte": "|1 January\n| ||Independence from the United Kingdom in 1956"
+    }
+   ],
+   "forme": "République"
+  },
+  "SUR": {
+   "religions": [
+    "christianisme",
+    "hindouisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-25",
+     "texte": "|25 November\n| ||Independence Day, independence from the [[Netherlands]] in 1975"
+    }
+   ],
+   "forme": "République"
+  },
+  "SWE": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "06-06",
+     "texte": "|6 June\n| ||[[National Day of Sweden|National Day]]: election of [[Gustav Vasa]] as King of [[Sweden]] in 1523; adoption of the constitutions of 1809 and 1974"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "CHE": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-01",
+     "texte": "|1 August\n| [[Swiss National Day|National Day]] ||[[Swiss National Day|National Day]], alliance between Uri, Schwyz and Unterwalden against the [[Holy Roman Empire]] in 1291"
+    }
+   ]
+  },
+  "SYR": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-17",
+     "texte": "|17 April\n||[[Evacuation Day (Syria)|Evacuation Day]]||End of French colonial rule in 1946"
+    },
+    {
+     "date": "11-01",
+     "texte": "|8 December\n|[[Syrian National Day (Liberation Day)]]||It commemorates the [[fall of the Assad regime]] in 2024"
+    }
+   ],
+   "forme": "République"
+  },
+  "TWN": {
+   "religions": [
+    "autres religions",
+    "sans religion",
+    "bouddhisme"
+   ],
+   "laique": true,
+   "forme": "République"
+  },
+  "TJK": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-09",
+     "texte": "|9 September\n| ||Independence Day, declaration of independence from the [[Soviet Union]] in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "TZA": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-09",
+     "texte": "|9 December\n| ||Independence Day, independence from British rule in 1961"
+    }
+   ],
+   "forme": "République"
+  },
+  "THA": {
+   "religions": [
+    "bouddhisme"
+   ],
+   "fetes": [
+    {
+     "date": "12-05",
+     "texte": "|5 December\n|[[National Day (Thailand)|National Day]]\n|Birthday of Late King [[Bhumibol Adulyadej]] in 1927. Commonly celebrated as National Day and Father's Day.<!-- Thailand did not change the national day after the death of the late king. [http://www.bangkokbiznews.com/news/detail/740094] -->"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "TLS": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-20",
+     "texte": "|20 May\n|[[Independence Day (Timor-Leste)|Independence Day]]||Independence from [[Indonesia]] in 2002"
+    }
+   ],
+   "forme": "République"
+  },
+  "TGO": {
+   "religions": [
+    "christianisme",
+    "autres religions",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-27",
+     "texte": "|27 April\n| ||Independence from the [[France|French]]-administered [[United Nations Trust Territories|UN trusteeship]] in 1960"
+    }
+   ],
+   "forme": "République"
+  },
+  "TON": {
+   "religions": [
+    "christianisme"
+   ],
+   "fetes": [
+    {
+     "date": "06-04",
+     "texte": "|4 June\n| ||[[Emancipation Day#Tonga|Emancipation Day]] abolition of serfdom 1862; independence from the United Kingdom in 1970"
+    },
+    {
+     "date": "11-04",
+     "texte": "|4 November\n| ||Promulgation of the [[Constitution of Tonga|constitution]] in 1875"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "TTO": {
+   "religions": [
+    "christianisme",
+    "hindouisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-31",
+     "texte": "|31 August\n| ||Independence Day, independence from the United Kingdom in 1962"
+    }
+   ],
+   "forme": "République"
+  },
+  "TUN": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "03-20",
+     "texte": "|20 March\n| ||Declaration of independence from France in 1956"
+    }
+   ],
+   "forme": "République"
+  },
+  "TUR": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-29",
+     "texte": "|29 October\n| ||[[Republic Day (Turkey)|Republic Day]] ({{lang|tr|Cumhuriyet Bayramı}}), adoption of a republican constitution in 1923"
+    }
+   ],
+   "forme": "République"
+  },
+  "TKM": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-27",
+     "texte": "|27 September\n| ||[[Independence Day (Turkmenistan)|Independence Day]], declaration of independence from the [[Soviet Union]] in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "UGA": {
+   "religions": [
+    "christianisme",
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "10-09",
+     "texte": "|9 October\n| ||Independence from the United Kingdom in 1962"
+    }
+   ],
+   "forme": "République"
+  },
+  "UKR": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-15",
+     "texte": "|15 July\n| ||[[Statehood Day (Ukraine)|Statehood Day]], commemoration of the [[Christianization of Kievan Rus']]"
+    },
+    {
+     "date": "08-24",
+     "texte": "|24 August\n| ||Independence from the [[Soviet Union]] in 1991. See [[Independence Day of Ukraine]]"
+    }
+   ],
+   "forme": "République"
+  },
+  "GBR": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "fetes": [
+    {
+     "date": "06-17",
+     "texte": "<!--Updated for 2023-->|3rd Saturday in June (unofficial)\n|[[King's Official Birthday]]||Does not have a recognized national day (see proposed [[British National Day]]), although the [[King's Official Birthday]] (King Charles III's was announced as being the third Saturday in June) is sometimes considered as such, for example, in British diplomatic institutions overseas"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "USA": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-04",
+     "texte": "|4 July\n|[[Independence Day (United States)|Independence Day]]||First 13 states declare independence from the [[Kingdom of Great Britain]] in 1776."
+    }
+   ],
+   "forme": "République"
+  },
+  "URY": {
+   "religions": [
+    "sans religion",
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "08-25",
+     "texte": " |25 August\n|[[Independence Day (Uruguay)|Independence Day]]||[[History of Uruguay|Declaration of independence]] from Brazil in 1825"
+    }
+   ],
+   "forme": "République"
+  },
+  "UZB": {
+   "religions": [
+    "islam"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-01",
+     "texte": "|1 September\n|[[Independence Day (Uzbekistan)|Independence Day]]||Declaration of independence from the [[Soviet Union]] in 1991"
+    }
+   ],
+   "forme": "République"
+  },
+  "VUT": {
+   "religions": [
+    "christianisme",
+    "autres religions"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-30",
+     "texte": "|30 July\n| ||Independence Day, independence from the United Kingdom and France in 1980"
+    }
+   ],
+   "forme": "République"
+  },
+  "VEN": {
+   "religions": [
+    "christianisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-05",
+     "texte": "|5 July\n|[[Independence Day (Venezuela)|Independence Day]]||[[Venezuelan Declaration of Independence|Declaration of independence]] from Spain in 1811"
+    }
+   ],
+   "forme": "République"
+  },
+  "VNM": {
+   "religions": [
+    "sans religion",
+    "bouddhisme"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-02",
+     "texte": "|2 September\n|[[National Day (Vietnam)|National Day]] ||National Day, declaration of independence from France and Japan in 1945"
+    }
+   ],
+   "forme": "République"
+  },
+  "ESH": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "forme": "République"
+  },
+  "YEM": {
+   "religions": [
+    "islam"
+   ],
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "05-22",
+     "texte": "|22 May\n| ||[[Unity Day (Yemen)|Unity Day]], [[Yemen Arab Republic|North]] and [[South Yemen]] are unified as the [[Republic of Yemen]] in 1990"
+    }
+   ],
+   "forme": "République"
+  },
+  "ZMB": {
+   "religions": [
+    "christianisme"
+   ],
+   "officielle": "christianisme",
+   "fetes": [
+    {
+     "date": "10-24",
+     "texte": "|24 October\n| ||Independence Day, declaration of independence from the United Kingdom in 1964"
+    }
+   ],
+   "forme": "République"
+  },
+  "ZWE": {
+   "religions": [
+    "christianisme",
+    "sans religion"
+   ],
+   "laique": true,
+   "fetes": [
+    {
+     "date": "04-18",
+     "texte": "|18 April\n| ||Granting of independence by the United Kingdom in 1980; it had previously [[Rhodesia's Unilateral Declaration of Independence|declared independence]] as [[Rhodesia]] on 11 November 1965\n|}\n\n"
+    }
+   ],
+   "forme": "République"
+  },
+  "AND": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-08",
+     "texte": "|8 September\n|[[Our Lady of Meritxell|Our Lady of Meritxell Day]]||[[Calendar of saints|Feast day]] of [[Our Lady of Meritxell]], patron saint of Andorra. As well is the date of the signing of the first [[Paréage of Andorra 1278|Paréage of Andorra]] in 1278."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "ARE": {
+   "officielle": "islam",
+   "fetes": [
+    {
+     "date": "12-02",
+     "texte": "|2 December\n| ||[[National Day (United Arab Emirates)|National Day]], formation of the federation of seven emirates on independence from the United Kingdom in 1971"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "ATG": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-01",
+     "texte": "|1 November\n|[[Independence Day (Antigua and Barbuda)|Independence Day]]||Independence from the United Kingdom in 1981."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "CAF": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "12-01",
+     "texte": "|1 December\n|National Day||It commemorates the anniversary of becoming an autonomous territory within the [[French Community]] in 1958."
+    }
+   ],
+   "forme": "République"
+  },
+  "DMA": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "11-03",
+     "texte": "|3 November\n|[[Independence Day (Dominica)|Independence Day]]||Independence from the United Kingdom in 1978. As well is the date when the island was discovered by [[Christopher Columbus]] in 1493."
+    }
+   ],
+   "forme": "République"
+  },
+  "GGY": {
+   "officielle": "protestantisme"
+  },
+  "IMN": {
+   "officielle": "protestantisme"
+  },
+  "JEY": {
+   "officielle": "protestantisme"
+  },
+  "KNA": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "09-19",
+     "texte": "|19 September\n| ||Independence from the United Kingdom in 1983"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "LIE": {
+   "officielle": "catholicisme",
+   "fetes": [
+    {
+     "date": "08-15",
+     "texte": "|15 August\n| ||[[Liechtenstein National Day]], [[Feast of the Assumption]] and birth of [[Franz Joseph II, Prince of Liechtenstein|Prince Franz Joseph II]] in 1906"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "MCO": {
+   "officielle": "catholicisme",
+   "fetes": [
+    {
+     "date": "11-19",
+     "texte": "|19 November\n|[[National Day of Monaco|National Day]]||H.S.H. the Sovereign Prince's Day in 2005"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "MHL": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "05-01",
+     "texte": "|1 May\n| ||[[Constitution Day]], adoption of the [[Compact of Free Association]] in 1979"
+    }
+   ],
+   "forme": "République"
+  },
+  "NRU": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "01-31",
+     "texte": "|31 January\n| ||Independence from the Australia, NZ, and UK-administered UN trusteeship 1968"
+    }
+   ],
+   "forme": "République"
+  },
+  "PLW": {
+   "laique": true,
+   "fetes": [
+    {
+     "date": "07-09",
+     "texte": "|9 July\n| ||[[Constitution Day]], adoption of the Constitution in 1980"
+    }
+   ],
+   "forme": "République"
+  },
+  "TUV": {
+   "officielle": "protestantisme",
+   "fetes": [
+    {
+     "date": "10-01",
+     "texte": "|1 October\n| ||Tuvalu Day, independence from the Gilbert Islands ([[Kiribati]]) in 1975 and from the United Kingdom in 1978"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "VAT": {
+   "officielle": "catholicisme",
+   "fetes": [
+    {
+     "date": "02-11",
+     "texte": "|11 February\n|[[Lateran Treaty Day]]||Foundation of Vatican City, signing of the [[Lateran Treaty]] in 1929"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "COK": {
+   "fetes": [
+    {
+     "date": "08-04",
+     "texte": "|4 August\n|[[Constitution Day (Cook Islands)|Constitution Day]]||It commemorates the self-government in free association with [[New Zealand]] in 1965."
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "NIU": {
+   "fetes": [
+    {
+     "date": "10-19",
+     "texte": "|19 October\n| ||Self-government in free association with [[New Zealand]] in 1974"
+    }
+   ],
+   "forme": "Monarchie"
+  },
+  "SMR": {
+   "fetes": [
+    {
+     "date": "09-03",
+     "texte": "|3 September\n| ||Foundation of the city by [[Saint Marinus|Marinus]] in year 301 (traditional date); also is the St. Marinus Day."
+    }
+   ],
+   "forme": "République"
+  }
+ }
+}

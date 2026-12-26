@@ -366,7 +366,7 @@ function nuit(date = new Date()) {
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const lignes = [['Système', sys ? `${sys[1]}<br><small>${sys[2]}</small>` : ''],
-      ['Forme', esc(p.regime ?? '')]];
+      ['Forme', esc((p.onu ? p.forme : p.regime) ?? '')]];
     const { etat: e, gouvernement: g } = d;
     if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
     else {
@@ -385,7 +385,7 @@ function nuit(date = new Date()) {
     ].filter(Boolean).join('');
     const suite = [];
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
-    suite.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
+    suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions)].filter(Boolean).join('<br>')]);
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
@@ -393,7 +393,7 @@ function nuit(date = new Date()) {
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme de l'État, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Définitions des acteurs : saisie indicative. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();

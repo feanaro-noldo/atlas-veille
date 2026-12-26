@@ -52,6 +52,13 @@ L'onglet « Hors radar » liste par continent les pays peu présents dans la pre
 `site/app.js`). « Les acteurs » réunit les organisations citées (`site/data/acteurs.json`, saisie manuelle) et les
 responsables des pays concernés. RFI et France 24 comptent pour un seul média.
 
+## Fiabilité des fiches
+
+Wikipédia fait référence pour le système et la forme de l'État, la religion officielle ou la laïcité, les courants
+religieux (Pew Research 2020, à partir de 10 %) et les fêtes nationales. `node scripts/fetch-references.mjs` refait le
+relevé (`scripts/manual/references.json`). Une fête n'est affichée que si la saisie et la liste concordent ; un champ
+non confirmé reste absent.
+
 ## Événements et mémoire
 
 Pour les conflits, les catastrophes naturelles et la presse, les titres d'un même thème sur les mêmes pays forment un
