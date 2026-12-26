@@ -24,7 +24,7 @@ export function lireFlux(xml) {
   })).filter(a => a.titre && /^https?:\/\//.test(a.lien));
 }
 
-const sansAccents = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'");
+export const sansAccents = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/’/g, "'");
 const echappe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Expressions qui contiennent un nom de pays sans le désigner.
 const PIEGES = /New Mexico|New England|New Jersey|Nouveau-Mexique|Nueva York/g;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
-import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
+import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
@@ -229,4 +229,18 @@ test('rouge réservé aux faits graves confirmés ou lourds', () => {
   assert.equal(alertes([une('Tchad : au moins 56 soldats tués', 'RFI')]).TCD.couleur, 'rouge');
   assert.equal(alertes([une('Tchad : attaque meurtrière', 'RFI'), une('Attack in Chad', 'BBC News')]).TCD.couleur, 'rouge');
   assert.equal(theme('Cuba : un navire militaire américain a été aperçu au large de l’île').nom, 'Crise diplomatique');
+});
+
+test('fil d’une crise : pays, paire ou mot-clé, sur trente jours', () => {
+  const C = lire('site/data/contextes.json'), maintenant = Date.parse('2026-12-27T00:00:00Z');
+  const a = (titre, pays, jours = 1) => ({ titre, pays, source: 'RFI', lien: `https://x.test/${titre.length}-${jours}`, date: maintenant - jours * 864e5 });
+  const f = filsDeCrise([a('Alger et Rabat se répondent', ['DZA', 'MAR']), a('Au Maroc, un séisme', ['MAR']),
+    a('Le Polisario réagit', ['MAR']), a('Khartoum frappée par des drones', ['SDN'])], C,
+    { soudan: [a('Titre trop ancien sur le Soudan', ['SDN'], 31), a('Il y a dix jours au Darfour', ['SDN'], 10)] }, maintenant);
+  assert.deepEqual(f.maghreb.map(x => x.titre).sort(), ['Alger et Rabat se répondent', 'Le Polisario réagit']);
+  assert.deepEqual(f.soudan.map(x => x.titre), ['Khartoum frappée par des drones', 'Il y a dix jours au Darfour']);
+  assert.equal(f.ukraine, undefined);
+  const g = filsDeCrise([a('Cuba : un navire militaire américain aperçu au large', ['CUB']),
+    { ...a('Navire militaire américain repéré au large de Cuba', ['CUB'], 2), source: 'France 24' }], C, {}, maintenant, new Set());
+  assert.equal(g.cuba.filter(x => !x.repris).length, 1);
 });

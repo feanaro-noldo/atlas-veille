@@ -1,7 +1,7 @@
 // Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
+import { filsDeCrise, evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
 import { THEMES, lireFlux, dictionnaire, reperer, situer, theme, alertes, estRappel, estLeger, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
@@ -92,6 +92,7 @@ const noms = racinesDesNoms(world.flatMap(c => [c.name.common, c.translations.fr
 const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms);
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
   evenements: liste, historique: memoriser(publie.historique, liste, maintenant),
+  fils: filsDeCrise(propres.filter(a => a.source !== 'GDACS'), lire('site/data/contextes.json'), publie.fils, maintenant, noms),
   maj: maintenant, sources: etat, alertes: niveaux, articles: propres.map(({ lieux: _, ...a }) => a), analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
 }));
 console.log(`${liste.length} événements, ${articles.length} articles, ${analyses.length} analyses collectées (${publie.analyses?.length ?? 0} déjà publiées), ${reprises.length} titres repris, ${Object.keys(niveaux).length} pays en alerte`);

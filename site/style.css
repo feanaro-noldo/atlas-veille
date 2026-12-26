@@ -171,3 +171,4 @@ details.contexte[open]{padding-bottom:10px}
 #legende[open]{padding-bottom:8px}
 #legende summary{color:var(--texte);font-weight:700}
 .continent>summary{font-size:13px;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--bord)}
+details.contexte .source a{color:inherit}

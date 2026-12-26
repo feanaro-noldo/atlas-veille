@@ -1,5 +1,5 @@
 // Regroupe les titres d'un même événement et tient la mémoire des 30 derniers jours.
-import { PRIORITE, estRappel, estAnecdote, bilan, compterMedias, gravite } from './actus-lib.mjs';
+import { PRIORITE, estRappel, estAnecdote, bilan, compterMedias, gravite, sansAccents } from './actus-lib.mjs';
 
 const VIDES = new Set(('apres avant entre contre depuis pendant selon leurs cette comme leur plus moins dans pour avec sans sous chez ' +
   'after before about against their there which would could should says said from with over into more than have been will ' +
@@ -72,4 +72,31 @@ export function memoriser(ancien, liste, maintenant) {
   }
   const limite = jour(maintenant - 30 * 864e5);
   return Object.fromEntries(Object.entries(h).filter(([j]) => j >= limite).sort());
+}
+
+// Le fil d'une crise : les titres qui la concernent, gardés trente jours.
+export function concerne(a, c) {
+  const { seul, paire, mots } = c.fil ?? {};
+  if (seul && a.pays.includes(seul)) return true;
+  if (paire && paire.split(' ').every(id => a.pays.includes(id))) return true;
+  return !!mots && a.pays.some(id => c.pays.includes(id)) && new RegExp(`(?<![a-z])(?:${mots})`).test(sansAccents(a.titre).toLowerCase());
+}
+const HORS_SUJET = /(?<![a-z])(?:netflix|serie|film|cinema)(?![a-z])/;
+export function filsDeCrise(articles, contextes, anciens, maintenant, ignorer, { jours = 30, maximum = 60 } = {}) {
+  return Object.fromEntries(contextes.map(c => {
+    const vus = new Map();
+    for (const a of [...anciens?.[c.id] ?? [], ...articles])
+      if (/^https?:\/\//.test(a?.lien) && typeof a.titre === 'string' && Array.isArray(a.pays) && maintenant - a.date < jours * 864e5
+        && concerne(a, c) && !estRappel(a.titre) && !estAnecdote(a.titre) && !HORS_SUJET.test(sansAccents(a.titre).toLowerCase()))
+        vus.set(a.lien, { titre: a.titre, lien: a.lien, source: a.source, date: Math.min(a.date, vus.get(a.lien)?.date ?? a.date), pays: a.pays });
+    const liste = [...vus.values()].sort((a, b) => b.date - a.date).slice(0, maximum);
+    // La même nouvelle chez plusieurs médias ne fait qu'une ligne : on marque les reprises, le français passant en tête.
+    const tetes = [];
+    for (const a of [...liste].sort((x, y) => FRANCAIS.includes(y.source) - FRANCAIS.includes(x.source))) {
+      const r = racines(a.titre, ignorer);
+      const tete = tetes.find(t => Math.abs(t.a.date - a.date) < 48 * 3600e3 && (t.a.titre === a.titre || communs(r, t.r) >= 3));
+      if (tete) a.repris = tete.a.lien; else tetes.push({ a, r });
+    }
+    return [c.id, liste];
+  }).filter(([, l]) => l.length));
 }

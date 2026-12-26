@@ -338,7 +338,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
 
   const sur = a => /^https?:\/\//.test(a?.lien);
   const LANGUES = { 'BBC News': 'en anglais', 'El País': 'en espagnol' };
-  const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)}${LANGUES[a.source] ? ' · ' + LANGUES[a.source] : ''} · ${quand(a.date)} ↗</small></a></li>`;
+  const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)}${LANGUES[a.source] ? ' · ' + LANGUES[a.source] : ''}${a.aussi ? ' · aussi ' + esc(a.aussi.join(', ')) : ''} · ${quand(a.date)} ↗</small></a></li>`;
   const liste = (titres, n = 3, [un, plusieurs] = ['autre titre', 'autres titres'], l = [...titres].sort((a, b) => !!LANGUES[a.source] - !!LANGUES[b.source])) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
     ? `<details><summary>Voir ${l.length - n} ${l.length - n > 1 ? plusieurs : un}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
   const analysesDe = id => uniques((actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a))).slice(0, 12);
@@ -362,10 +362,22 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const contexte = new Map(contextes.map(c => [c.id, c]));
   const contextesDe = id => contextes.filter(c => c.pays.includes(id));
   const lienSource = t => `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer">${esc(t.replace(/_/g, ' '))} ↗</a>`;
+  // Le fil : ce que la presse en dit depuis trente jours, du plus récent au plus ancien.
+  function filDe(c) {
+    const tout = (actus?.fils?.[c.id] ?? []).filter(sur), l = tout.filter(a => !a.repris);
+    const ligne_ = a => {
+      const autres = [...new Set(tout.filter(x => x.repris === a.lien).map(x => x.source))].filter(x => x !== a.source);
+      return article(autres.length ? { ...a, source: a.source, aussi: autres } : a);
+    };
+    if (!l.length) return '<h4>Le fil</h4><p class="source">Aucun titre récent sur ce sujet.</p>';
+    const bloc_ = x => `<ul class="articles">${x.map(ligne_).join('')}</ul>`;
+    return `<h4>Le fil · ${l.length} information${l.length > 1 ? 's' : ''} sur 30 jours</h4>${bloc_(l.slice(0, 3))}${l.length > 3
+      ? `<details><summary>Voir la suite (${l.length - 3})</summary>${bloc_(l.slice(3))}</details>` : ''}`;
+  }
   function detail(c) {
     const liste = (titre, l) => l.length ? `<h4>${titre}</h4><dl>${l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
     const texte = (titre, t) => t ? `<h4>${titre}</h4><p>${esc(t)}</p>` : '';
-    return liste(c.zone ? 'Situation' : 'Qui', c.qui) + texte(c.zone ? 'Histoire' : 'Pourquoi', c.pourquoi) + liste('Les étapes', c.reperes) + texte('Où on en est', c.maintenant) +
+    return liste(c.zone ? 'Situation' : 'Qui', c.qui) + texte(c.zone ? 'Histoire' : 'Pourquoi', c.pourquoi) + liste('Les étapes', c.reperes) + texte('Où on en est', c.maintenant) + filDe(c) +
       `<p class="source">État au ${new Date(c.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. D'après Wikipédia (en anglais) : ${c.sources.map(lienSource).join(', ')}.</p>`;
   }
   const bloc = c => `<details class="contexte"><summary>Contexte · ${esc(c.titre)}</summary>${detail(c)}</details>`;

@@ -151,5 +151,24 @@ z('abkhazie', 'Abkhazie', 'GEO RUS', 'Abkhazia', ['Abkhazia'], 'Les autorités s
 z('ossetie', 'Ossétie du Sud', 'GEO RUS', 'South_Ossetia', ['South Ossetia'], 'Les autorités séparatistes, avec la présence militaire russe', 'La Géorgie',
   "Contrôle consolidé après la guerre russo-géorgienne d'août 2008. Reconnue par la Russie, le Venezuela, le Nicaragua et la Syrie seulement.")
 
+# « seul » : tout titre situé dans ce pays ; « paire » : titre citant les deux ; « mots » : sans accents, en minuscules,
+# dans un titre rattaché à l'un des pays de la fiche.
+FILS = {
+  'ukraine': {'seul': 'UKR', 'mots': 'ukrain|ucrani'}, 'gaza': {'seul': 'PSE', 'mots': 'gaza|hamas'}, 'soudan': {'seul': 'SDN'},
+  'rdc-rwanda': {'paire': 'COD RWA', 'mots': 'm23|goma|bukavu|kivu'}, 'birmanie': {'seul': 'MMR'},
+  'sahel': {'mots': 'jnim|djihadis|jihadis|yihadis|africa corps|azawad|touareg|tuareg|sahel|kidal'},
+  'iran': {'seul': 'IRN', 'mots': 'ormuz|hormuz'}, 'cuba': {'seul': 'CUB'}, 'chine': {'paire': 'CHN USA', 'mots': 'taiwan|taipei|taipei'},
+  'coree': {'seul': 'PRK', 'paire': 'PRK KOR'}, 'maghreb': {'paire': 'DZA MAR', 'mots': 'sahara occidental|western sahara|polisario'},
+  'inde-pakistan': {'paire': 'IND PAK', 'mots': 'cachemire|kashmir|cachemira'}, 'inde-chine': {'paire': 'IND CHN', 'mots': 'arunachal|ladakh'},
+  'armenie-azerbaidjan': {'paire': 'ARM AZE'}, 'serbie-kosovo': {'seul': 'UNK', 'paire': 'SRB UNK'},
+  'essequibo': {'paire': 'VEN GUY', 'mots': 'essequibo|esequibo'}, 'ethiopie-erythree': {'paire': 'ETH ERI'},
+  'afghanistan-pakistan': {'paire': 'AFG PAK'}, 'israel-liban': {'paire': 'ISR LBN', 'mots': 'hezbollah|hizbul'},
+  'sahara': {'mots': 'sahara occidental|western sahara|sahara occidental|polisario'}, 'cachemire': {'mots': 'cachemire|kashmir|cachemira'},
+  'arunachal': {'mots': 'arunachal'}, 'golan': {'mots': 'golan'}, 'crimee': {'mots': 'crimee|crimea'},
+  'chypre-nord': {'mots': 'chypre du nord|nord de chypre|northern cyprus|norte de chipre'}, 'somaliland': {'mots': 'somaliland|somalilandia'},
+  'abkhazie': {'mots': 'abkhaz|abjas'}, 'ossetie': {'mots': 'ossetie|ossetia|osetia'},
+}
+for x in C: x['fil'] = FILS[x['id']]
+
 json.dump(C, open('site/data/contextes.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(C), 'contextes')
