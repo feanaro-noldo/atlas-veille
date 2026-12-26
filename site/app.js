@@ -254,7 +254,24 @@ function nuit(date = new Date()) {
       vie: degrade('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`),
     },
   };
-  const groupes = Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, categories(n, [[n, '#e0c060', l.split(' ')]])]));
+  // Nom complet et rôle en une ligne : la légende d'une alliance.
+  const PRESENTATION = {
+    'UE': ['Union européenne', 'Union politique et économique, avec un marché unique.'],
+    'OTAN': ['Organisation du traité de l’Atlantique nord', 'Alliance militaire : une attaque contre un membre vaut contre tous.'],
+    'G7': ['Groupe des sept', 'Concertation de grandes économies démocratiques.'],
+    'G20': ['Groupe des vingt', 'Forum économique des principales puissances, avec aussi l’UE et l’Union africaine.'],
+    'BRICS+': ['Brésil, Russie, Inde, Chine, Afrique du Sud et nouveaux membres', 'Forum de grands pays émergents.'],
+    'Union africaine': ['Union africaine', 'Organisation du continent : paix et intégration.'],
+    'ASEAN': ['Association des nations de l’Asie du Sud-Est', 'Coopération économique et politique régionale.'],
+    'OCS': ['Organisation de coopération de Shanghai', 'Sécurité et économie, autour de la Chine et de la Russie.'],
+    'Mercosur': ['Marché commun du Sud', 'Marché commun sud-américain.'],
+  };
+  const alliance = (n, ids) => {
+    const [nom, role] = PRESENTATION[n] ?? [n, ''];
+    return { titre: nom, dire: id => ids.includes(id) ? 'membre' : 'non membre',
+      peindre: () => ({ couleurs: ids.map(id => [id, '#e0c060']), html: `<span class="cle"><i style="background:#e0c060"></i>${ids.length} États membres</span><br><small>${esc(role)}</small>` }) };
+  };
+  const groupes = Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, alliance(n, l.split(' '))]));
   const CALQUES = Object.assign({}, ...Object.values(ANGLES), groupes);
   function peindre() {
     const c = CALQUES[calque], legende = $('#legende');

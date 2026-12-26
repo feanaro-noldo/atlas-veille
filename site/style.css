@@ -12,7 +12,7 @@ header{font-variant-numeric:tabular-nums;position:fixed;top:0;left:0;right:0;dis
 .titre span{color:var(--doux)}
 #etat{color:var(--doux);text-align:right}
 #etat.vieux{color:var(--ambre)}
-#legende{position:fixed;top:calc(30px + env(safe-area-inset-top));left:12px;right:12px;max-width:360px;padding:6px 8px;background:var(--panneau);border:1px solid var(--bord);font:500 12px var(--ui);z-index:2;pointer-events:none}
+#legende{position:fixed;top:calc(36px + env(safe-area-inset-top));left:12px;right:12px;max-width:360px;padding:6px 8px;background:var(--panneau);border:1px solid var(--bord);font:500 12px var(--ui);z-index:2;pointer-events:none}
 #legende strong{display:block;margin-bottom:3px}
 #legende .degrade{height:8px;margin:4px 0 2px}
 #legende .bornes{display:flex;justify-content:space-between;color:var(--doux)}
@@ -139,7 +139,7 @@ details.contexte>summary{color:#ffc46b}
 .contexte p.source{margin-top:14px;font-size:12px}
 .choix.tension{border-left:2px solid #ff9f1c}
 /* Titre lisible même quand la carte passe dessous */
-header{padding-bottom:16px;background:linear-gradient(rgba(3,9,19,.96) 55%,rgba(3,9,19,0))}
+header{padding-bottom:14px;background:linear-gradient(var(--fond) calc(100% - 14px),transparent)}
 #barre button{letter-spacing:.05em}
 #compte{font-size:11px}
 /* Ce qui se déplie le montre */
