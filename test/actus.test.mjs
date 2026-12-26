@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
-import { lireFlux, dictionnaire, reperer, theme, alertes } from '../scripts/actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, bilan } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
 
@@ -39,6 +39,9 @@ test('thèmes et bilans', () => {
 });
 
 test('niveaux d’alerte', () => {
+  assert.equal(bilan('Ebola : plus de 7 000 morts'), 7000);
+  assert.equal(theme('La France pendant la guerre froide'), undefined);
+  assert.deepEqual(alertes([{ source: 'a', pays: ['FRA', 'TCD'], theme: theme('56 morts'), titre: '56 morts' }]).FRA.niveau, 1);
   assert.equal(theme('Huit morts après des inondations').nom, 'Catastrophe');
   const art = (source, titre) => ({ source, pays: ['JPN'], theme: theme(titre) });
   assert.equal(alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto')]).JPN.niveau, 3);
