@@ -415,7 +415,7 @@ function nuit(date = new Date()) {
     liees.forEach(a => placees.add(a.lien));
     const medias = new Set(titres.map(a => a.source)).size;
     return `<article class="evt dossier ${evts.some(e => e.couleur === 'rouge') ? 'rouge' : 'jaune'}"><div class="meta"><span>◆ ${esc(d.nom)}</span><span>${titres.length} titre${titres.length > 1 ? 's' : ''} · ${medias} média${medias > 1 ? 's' : ''} en 48 h</span></div>
-      <p class="depuis">${esc(d.depuis)}</p>${contexte.has(d.contexte) ? bloc(contexte.get(d.contexte)) : ''}<p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
+      ${contexte.has(d.contexte) ? bloc(contexte.get(d.contexte)) : `<p class="depuis">${esc(d.depuis)}</p>`}<p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
   }
   function frise(id) {
     const h = actus?.historique ?? {};
@@ -502,7 +502,7 @@ function nuit(date = new Date()) {
     const p = pays[id];
     ouvrir(id);
     const zoom = p.superficie < 3000 ? 6 : p.superficie < 100000 ? 4.5 : p.superficie < 2e6 ? 3 : 2;
-    map.easeTo({ center: point(id), zoom, duration: mouvement ? 900 : 0, offset: [0, mobile() ? -innerHeight * .2 : 0] });
+    map.easeTo({ center: point(id), zoom, duration: mouvement ? 900 : 0, offset: [0, mobile() ? -innerHeight * .3 : 0] });
   }
   const depuisAdresse = () => {
     const id = location.hash.slice(1);
@@ -624,6 +624,11 @@ function nuit(date = new Date()) {
     actif(vue);
   });
   actif('globe');
+
+  // La légende du globe : ce que veulent dire les points, les traits et les zones.
+  $('#cle-liste').innerHTML = [...Object.values(COULEURS).map(([c, n]) => `<div><i style="--c:${c}"></i>${esc(n)}</div>`),
+    '<div><i style="--c:#cdeff7"></i>Autre titre (en zoomant)</div>', '<div><i class="lien"></i>Un même événement</div>',
+    '<div><i class="fete">★</i>Fête nationale</div>', '<div><i class="trait"></i>Relation sous tension</div>', '<div><i class="zone"></i>Territoire disputé</div>'].join('');
 
   map.on('load', () => {
     map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none');
