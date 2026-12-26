@@ -293,7 +293,7 @@ function nuit(date = new Date()) {
   const liste = (l, n = 3, [un, plusieurs] = ['autre titre', 'autres titres']) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
     ? `<details><summary>Voir ${l.length - n} ${l.length - n > 1 ? plusieurs : un}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
   const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a)).slice(0, 12);
-  const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4><ul class="articles">${l.map(article).join('')}</ul></div>` : '';
+  const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4>${liste(l, 2, ['autre analyse', 'autres analyses'])}</div>` : '';
   const parLien = () => new Map((actus?.articles ?? []).filter(sur).map(a => [a.lien, a]));
   const puces = (ids, sauf) => `<div class="puces">${ids.filter(id => pays[id] && id !== sauf).map(id => `<button type="button" class="puce" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}</div>`;
 
@@ -324,15 +324,11 @@ function nuit(date = new Date()) {
     const reste = [...index.values()].filter(a => a.pays.includes(id) && !pris.has(a.lien));
     const rappels = reste.filter(a => a.theme === 'Rappels et histoire'), autres = reste.filter(a => a.theme !== 'Rappels et histoire');
     const cartes = evts.map(e => carte(e, index, placees, e.pays.length > 1, id)).join('');
-    const restantes = analysesDe(id).filter(a => !placees.has(a.lien)).slice(0, placees.size ? 1 : 2);
+    const restantes = analysesDe(id).filter(a => !placees.has(a.lien));
     return [cartes, autres.length ? `<h3>Autres titres</h3>${liste(autres, 2)}` : '',
       rappels.length ? `<h3>Rappels et histoire</h3>${liste(rappels, 1)}` : '', fond(restantes),
       !cartes && !reste.length ? `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>` : '', frise(id)].join('');
   }
-  const vueAnalyses = id => {
-    const l = analysesDe(id);
-    return l.length ? liste(l, 8, ['autre analyse', 'autres analyses']) : '<p class="source">Aucune analyse sur ce pays pour le moment. Elles s’accumulent au fil des collectes.</p>';
-  };
   function vuePays(id) {
     const p = pays[id], d = dyn.pays[id] ?? {};
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
@@ -380,7 +376,7 @@ function nuit(date = new Date()) {
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
-      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], [`Comprendre${analysesDe(id).length ? ' ' + analysesDe(id).length : ''}`, vueAnalyses(id)]], a || fete ? 0 : 1);
+      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)]], a || fete || analysesDe(id).length ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];
@@ -484,7 +480,9 @@ function nuit(date = new Date()) {
   actif('globe');
 
   map.on('load', () => {
-    document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    const credit = document.querySelector('.maplibregl-ctrl-attrib');
+    credit?.classList.remove('maplibregl-compact-show');
+    credit?.removeAttribute('open');
     map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none');
     peindre();
     dessiner();

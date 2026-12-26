@@ -4,7 +4,7 @@ Globe 3D pour apprendre à situer et connaître les pays, pensé pour le télép
 
 ## État
 
-- Globe, fiches à trois onglets (Actus, Pays, Comprendre), recherche, calques d'alliances.
+- Globe, fiches à deux onglets (Actus avec ses analyses « Pour comprendre », Pays), recherche, calques thématiques.
 - Alertes sur le globe, fêtes nationales, Parlement et parti des dirigeants, consultation hors ligne.
 - Non couvert : majorités parlementaires (pas de source fiable), fêtes à date mobile.
 
