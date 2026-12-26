@@ -216,7 +216,7 @@ function nuit(date = new Date()) {
   /* ---------- Calques de données ---------- */
   const historique = () => Object.entries(actus?.historique ?? {});
   const tension = id => historique().reduce((n, [, h]) => n + (h[id]?.couleur === 'rouge' ? 2 : h[id]?.couleur === 'jaune' ? 1 : 0), 0);
-  const degrade = (titre, valeur, format, couleurs = ['#12324a', '#1f7a8c', '#4fe3f2', '#f4f7a1']) => ({ titre, peindre() {
+  const degrade = (titre, valeur, format, couleurs = ['#12324a', '#1f7a8c', '#4fe3f2', '#f4f7a1']) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
     const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null && x[1] !== 0);
     if (!v.length) return { couleurs: [], html: 'Pas encore de données : ce calque se remplit au fil des jours.' };
     const tries = v.map(x => x[1]).sort((a, b) => a - b);
@@ -225,13 +225,22 @@ function nuit(date = new Date()) {
     return { couleurs: v.map(([id, x]) => [id, teinte(x)]), html: `<div class="degrade" style="background:linear-gradient(90deg,${couleurs})"></div>
       <div class="bornes"><span>${format(tries[0])}</span><span>médiane ${format(tries[tries.length >> 1])}</span><span>${format(tries.at(-1))}</span></div>` };
   } });
-  const categories = (titre, liste) => ({ titre, peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
-    html: liste.map(([n, c]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)}</span>`).join('') }) });
+  const categories = (titre, liste) => ({ titre, dire: id => liste.find(([, , ids]) => ids.includes(id))?.[0] ?? (liste.length > 1 ? 'pas de donnée' : 'non membre'),
+    peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
+      html: liste.filter(x => x[2].length).map(([n, c, ids]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)} <small>${ids.length}</small></span>`).join('') }) });
+  // Le calque politique distingue chaque cas, au lieu de les réunir sous une même couleur.
+  const CAS = [['Monarque qui gouverne', '#ffb02e'], ['Monarchie absolue', '#c2660c'], ['Parti unique', '#e879f9'], ['Autorité religieuse au sommet', '#a78bfa'],
+    ['Junte militaire', '#ff6b6b'], ['Gouvernement provisoire', '#fca5a5']];
+  const casDe = id => POUVOIRS[id] === 'Monarchie élective religieuse' ? 'Monarchie absolue' : POUVOIRS[id];
+  const ids = garde => Object.keys(pays).filter(id => pays[id].onu || id === 'VAT').filter(garde);
+  const modeles = Object.entries(SYSTEMES).flatMap(([k, [c, nom]]) => {
+    const reste = ids(id => pays[id].systeme === k && !casDe(id));
+    return k === 'C' || k === 'T' ? [[nom, c, reste]] : [[nom, c, ids(id => pays[id].systeme === k)]];
+  }).concat(CAS.map(([nom, c]) => [nom, c, ids(id => casDe(id) === nom)]));
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
-    'Géopolitique': { tension: degrade('Tension sur 30 jours', tension, x => `${x} pt`, ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
-    'Institutions': { systeme: categories('Modèle politique',
-      Object.entries(SYSTEMES).map(([k, [c, nom]]) => [nom, c, Object.keys(pays).filter(id => pays[id].systeme === k)])) },
+    'Géopolitique': { tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
+    'Institutions': { systeme: categories('Modèle politique', modeles) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
       dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
@@ -250,7 +259,8 @@ function nuit(date = new Date()) {
     const rendu = c?.peindre();
     map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), '#132c40'] : '#17455f');
     legende.hidden = !rendu;
-    if (rendu) legende.innerHTML = `<strong>${esc(c.titre)}</strong>${rendu.html}`;
+    const ici = choisi && c?.dire ? `<p><b>${esc(pays[choisi.id].nom)}</b> : ${esc(c.dire(choisi.id))}</p>` : '';
+    if (rendu) legende.innerHTML = `<strong>${esc(c.titre)}</strong>${rendu.html}${ici}`;
   }
 
   /* ---------- Fenêtre ---------- */
@@ -267,6 +277,7 @@ function nuit(date = new Date()) {
   function deselectionner() {
     reticule.hidden = true;
     choisi = null;
+    peindre();
     map.setFilter('choisi', RIEN);
     map.setFilter('voisins', RIEN);
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -416,6 +427,7 @@ function nuit(date = new Date()) {
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
     choisi = { id, ll: ll ?? point(id) };
+    peindre();
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
     map.setFilter('voisins', dans(p.voisins ?? []));
     reticule.hidden = true;

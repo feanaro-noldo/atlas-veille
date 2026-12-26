@@ -126,3 +126,5 @@ h3{margin:16px 0 8px;font-weight:600}
 .acteurs small{font-size:11px}
 #onglets{overflow-x:auto;scrollbar-width:none}
 #onglets button{flex:1 0 auto;padding:0 8px;letter-spacing:.02em}
+#legende p{margin:5px 0 0;color:var(--texte)}
+#legende span.cle small{color:var(--doux)}
