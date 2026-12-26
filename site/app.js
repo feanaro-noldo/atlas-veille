@@ -497,8 +497,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const p = pays[id], d = dyn.pays[id] ?? {};
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
     // Chaque dirigeant dit qui le confirme, ou signale que l'ONU en indique un autre.
-    const verification = x => x.onu ? `<br><small class="ecart">${x.dit ? 'L’ONU et France Diplomatie indiquent' : 'La liste de l’ONU indique'} : ${esc(x.onu)}</small>` : x.conf ? `<br><small class="confirme">✓ ${esc(x.conf)}</small>` : '';
-    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>${verification(x)}`;
+    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const precision = sys?.[2] ?? POUVOIRS[id];
@@ -510,6 +509,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       if (e || p.onu) lignes.push(["Chef de l'État", chef(e) || '<small>donnée manquante</small>']);
       if (g || p.onu) lignes.push(['Chef du gouv.', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
     }
+    if (d.premier) lignes.push(['Premier ministre', esc(d.premier)]);
     if (d.parlement && !/^parlement\b/i.test(d.parlement)) lignes.push(['Parlement', esc(d.parlement)]);
     const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
     const fiabilite = x => `${x.recoupe ? '<br>confirmé FMI' : '<br>non recoupé'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
@@ -535,7 +535,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dirigeants : Wikipédia, vérifiés avec la liste du Protocole de l\'ONU${dyn.onu ? ' du ' + new Date(dyn.onu).toLocaleDateString('fr-FR') : ''} et, en cas de désaccord, les fiches de France Diplomatie. Ces listes officielles retardent parfois sur les faits : en cas de désaccord, le nom n\'est pas remplacé et les deux sont montrés. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
   }
   // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
   function cadrer(ll, zoom = map.getZoom(), duree = 700) {
@@ -559,8 +559,10 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const badges = [a && `<span class="badge ${a.couleur}">${esc(a.theme)}</span>`,
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
+    const crises = contextesDe(id);
+    const dossier = crises.length === 1 ? bloc(crises[0]).replace('<details', '<details open') : crises.map(bloc).join('');
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
-      [['Actus', bandeau + contextesDe(id).map(bloc).join('') + vueActus(id)], ['Pays', contextesDe(id).map(bloc).join('') + vuePays(id)]], a || fete || analysesDe(id).length ? 0 : 1);
+      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ...(crises.length ? [['Contexte', dossier]] : [])], a || fete || analysesDe(id).length ? 0 : 1);
     history.replaceState(history.state, '', '#' + id); // l'adresse se partage
     if (mobile() || zoom) cadrer(choisi.ll, zoom, zoom ? 900 : 700);
   }

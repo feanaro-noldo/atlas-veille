@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
 import { execFileSync } from 'node:child_process';
-import { lireOnu, lireDiplomatie, recouperDirigeant } from './onu-lib.mjs';
+import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne } from './onu-lib.mjs';
 import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
@@ -127,6 +127,12 @@ async function officiel() {
       if (x.onu) console.log(`Désaccord ${id} ${r} : ${x.nom} / ONU${x.dit ? ' et France Diplomatie' : ''} : ${x.onu}`);
       f[r] = x;
     }
+    // Quand le président gouverne lui-même, l'ONU peut citer en plus un Premier ministre : on le montre.
+    delete f.premier;
+    const [premier] = o.gouvernement.noms;
+    // Le Gabon a supprimé le poste en 2025 ; la liste de l’ONU le mentionne encore.
+    if (premier && id !== 'GAB' && f.etat && f.etat.nom === f.gouvernement?.nom && !memePersonne(premier, f.etat.nom)
+      && !o.etat.noms.some(n => memePersonne(n, premier))) f.premier = premier;
   }
   data.onu = onu.date;
   console.log(`Dirigeants recoupés (liste ONU du ${onu.date}) : ${JSON.stringify(bilan)}`);

@@ -9,7 +9,7 @@ const ALIAS = { 'bolivia plurinational state of': 'BOL', 'brunei darussalam': 'B
   'united kingdom of great britain and northern ireland': 'GBR', 'united republic of tanzania': 'TZA', 'united states of america': 'USA',
   'venezuela bolivarian republic of': 'VEN', 'viet nam': 'VNM', 'holy see': 'VAT', 'state of palestine': 'PSE', 'eswatini': 'SWZ', 'naoero': 'NRU', 'saint vincent and the grenadines': 'VCT', 'timor leste': 'TLS' };
 const POLITESSE = /^(?:his|her|their|son|sa|su|the right|the most|vuestra)\b.*(?:excellency|excellencies|excellence|majest\w*|highness|altesse|alteza|holiness)|^excelent[ií]sim[oa]/i;
-const CIVILITE = /^(?:lord\s+|le roi|la reine|(?:le )?g[ée]n[ée]ral(?: de division)?\s+|first lt\.? general\s+|brigadier(?: \(ret'd\))?\s+|(?:his eminence\s*\+?\s*)?cardinal\s+|(?:mr|mrs|ms|dr|prof|sir|dame)\.?|monsieur|madame|monseigneur|se[ñn]ora?|don|do[ñn]a)\s+/i;
+const CIVILITE = /^(?:lord|le roi|la reine|(?:le )?g[ée]n[ée]ral(?: de division)?|first lt\.? general|brigadier(?: \(ret['’]d\))?|(?:his eminence\s*\+?\s*)?cardinal|(?:mr|mrs|ms|dr|prof|sir|dame)\.?|monsieur|madame|monseigneur|se[ñn]ora?|don|do[ñn]a)\s+/i;
 const VIDE = /^(?:\.\.\.|…|none|vacant|same as head of state|no prime minister|the emperor of japan|)$/i;
 
 function personnes(lignes) {
