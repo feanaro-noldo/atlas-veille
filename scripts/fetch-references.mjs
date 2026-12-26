@@ -19,7 +19,7 @@ const page = titre => (file = file.then(() => lirePage(titre)));
 async function lirePage(titre) {
   if (dossier && fs.existsSync(`${dossier}/${titre}.txt`)) return fs.readFileSync(`${dossier}/${titre}.txt`, 'utf8');
   await new Promise(suite => setTimeout(suite, 8000));
-  const r = await fetch(`https://en.wikipedia.org/w/index.php?title=${titre}&action=raw`, { headers: { 'User-Agent': 'atlas-veille/0.1' } });
+  const r = await fetch(`https://en.wikipedia.org/w/index.php?title=${titre}&action=raw`, { headers: { 'User-Agent': 'atlas-veille/0.1' }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`${titre} : HTTP ${r.status}`);
   return r.text();
 }

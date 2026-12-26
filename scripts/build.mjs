@@ -40,7 +40,7 @@ const majuscule = t => t && t[0].toUpperCase() + t.slice(1);
 const BRANCHE = { catholicisme: 'catholique', orthodoxie: 'orthodoxe', luthéranisme: 'protestant', protestantisme: 'protestant' };
 const avec = (nom, l) => l?.length ? `${nom} (${l.join(', ')})` : nom;
 const part = x => x.part >= .995 ? 'plus de 99\u00a0%' : `${Math.round(x.part * 100)}\u00a0%`;
-const chiffre = (texte, x) => x ? `${texte} ·\u00a0${part(x)}` : texte;
+const chiffre = (texte, x) => x ? `${texte}\u00a0·\u00a0${part(x)}` : texte;
 function cultes(r) {
   const officielle = r.officielle, branche = BRANCHE[officielle];
   const famille = branche ? 'christianisme' : officielle;
