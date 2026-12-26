@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { appliquer } from './diplomatie-lib.mjs';
 const require = createRequire(import.meta.url);
 const world = require('world-countries');
 
@@ -91,6 +92,7 @@ for (const c of world) {
   };
 }
 for (const [id, p] of Object.entries(pays)) verifier(id, p);
+appliquer(pays, JSON.parse(fs.readFileSync('scripts/manual/diplomatie.json')).pays);
 fs.writeFileSync('site/data/pays.json', JSON.stringify(pays));
 fs.writeFileSync('scripts/noms.json', JSON.stringify(world.filter(c => pays[c.cca3]).map(c => ({ cca3: c.cca3,
   name: { common: c.name.common }, translations: { fra: c.translations.fra, spa: c.translations.spa }, demonyms: c.demonyms }))));

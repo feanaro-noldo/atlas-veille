@@ -1,0 +1,1492 @@
+{
+ "releve": "2026-12-26",
+ "pays": {
+  "AFG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/afghanistan/presentation-de-l-afghanistan",
+   "capitale": "Kaboul (2,4 millions d’habitants).",
+   "fete": "19 août (fête de l’Indépendance de 1919).",
+   "jours": [
+    "08-19"
+   ]
+  },
+  "AGO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/angola/presentation-de-l-angola",
+   "capitale": "Luanda",
+   "fete": "11 novembre (indépendance en 1975)",
+   "jours": [
+    "11-11"
+   ]
+  },
+  "ALB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/albanie/presentation-de-l-albanie",
+   "capitale": "Tirana",
+   "fete": "28 novembre",
+   "jours": [
+    "11-28"
+   ]
+  },
+  "AND": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/andorre/presentation-d-andorre",
+   "capitale": "Andorre-la-Vieille",
+   "fete": "8 septembre, fête de la Vierge de Meritxell et 14 mars, jour de la Constitution.",
+   "jours": [
+    "09-08",
+    "03-14"
+   ]
+  },
+  "ARE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/emirats-arabes-unis/presentation-des-emirats-arabes-unis",
+   "capitale": "Abou Dabi (capitale fédérale)",
+   "fete": "2 décembre (création de la Fédération - 1971)",
+   "jours": [
+    "12-02"
+   ]
+  },
+  "ARG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/argentine/presentation-de-l-argentine",
+   "capitale": "Buenos Aires (3 millions d’habitants, 13 millions avec la grande banlieue)",
+   "fete": "25 mai (proclamation de l’indépendance le 25 mai 1810, définitivement acquise le 9 juillet 1816).",
+   "jours": [
+    "05-25",
+    "05-25",
+    "07-09"
+   ]
+  },
+  "ARM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/armenie/presentation-de-l-armenie",
+   "capitale": "Erevan",
+   "fete": "21 septembre (proclamation de l’indépendance en 1991)",
+   "jours": [
+    "09-21"
+   ]
+  },
+  "ATG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/antigua-et-barbuda/presentation-d-antigua-et-barbuda",
+   "capitale": "Saint John’s",
+   "fete": "1er novembre",
+   "jours": [
+    "11-01"
+   ]
+  },
+  "AUS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/australie/presentation-de-l-australie",
+   "capitale": "Canberra",
+   "fete": "26 janvier (arrivée de la première flotte européenne à Sydney Cove en 1788 et proclamation de la souveraineté britannique).",
+   "jours": [
+    "01-26"
+   ]
+  },
+  "AUT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/autriche/presentation-de-l-autriche",
+   "capitale": "Vienne",
+   "fete": "26 octobre",
+   "jours": [
+    "10-26"
+   ]
+  },
+  "AZE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/azerbaidjan/presentation-de-l-azerbaidjan",
+   "capitale": "Bakou",
+   "fete": "28 mai (déclaration d’Indépendance en 1918)",
+   "jours": [
+    "05-28"
+   ]
+  },
+  "BDI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/burundi/presentation-du-burundi",
+   "capitale": "Gitega (depuis le 21 décembre 2018)",
+   "fete": "1er juillet",
+   "jours": [
+    "07-01"
+   ]
+  },
+  "BEL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/belgique/presentation-de-la-belgique",
+   "capitale": "Bruxelles (198 000 hab.; la région Bruxelles Capitale : 1 219 970 hab.)",
+   "fete": "21 juillet (serment du 21 juillet 1831, prêté par le premier roi des Belges, Léopold Ier)",
+   "jours": [
+    "07-21",
+    "07-21"
+   ]
+  },
+  "BEN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/benin/presentation-du-benin",
+   "fete": "1er août (proclamation de l’indépendance en 1960)",
+   "jours": [
+    "08-01"
+   ]
+  },
+  "BFA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/burkina-faso/presentation-du-burkina-faso",
+   "capitale": "Ouagadougou",
+   "fete": "11 décembre (proclamation de la République)",
+   "jours": [
+    "12-11"
+   ]
+  },
+  "BGD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bangladesh/presentation-du-bangladesh",
+   "capitale": "Dacca (environ 14 M hab.)"
+  },
+  "BGR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bulgarie/presentation-de-la-bulgarie",
+   "capitale": "Sofia",
+   "fete": "3 mars",
+   "jours": [
+    "03-03"
+   ]
+  },
+  "BHR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bahrein/presentation-du-bahrein",
+   "capitale": "Manama",
+   "fete": "16 décembre",
+   "jours": [
+    "12-16"
+   ]
+  },
+  "BHS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bahamas/presentation-des-bahamas",
+   "capitale": "Nassau"
+  },
+  "BIH": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bosnie-herzegovine/presentation-de-la-bosnie-herzegovine",
+   "capitale": "Sarajevo",
+   "fete": "pas de consensus entre les trois « peuples constitutifs » sur le sujet"
+  },
+  "BLR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bielorussie/presentation-de-la-bielorussie",
+   "capitale": "Minsk",
+   "fete": "3 juillet",
+   "jours": [
+    "07-03"
+   ]
+  },
+  "BLZ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/belize/presentation-du-belize",
+   "capitale": "Belmopan",
+   "fete": "21 septembre",
+   "jours": [
+    "09-21"
+   ]
+  },
+  "BOL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bolivie/presentation-de-la-bolivie",
+   "fete": "6 août",
+   "jours": [
+    "08-06"
+   ]
+  },
+  "BRA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bresil/presentation-du-bresil",
+   "capitale": "Brasilia",
+   "fete": "7 septembre",
+   "jours": [
+    "09-07"
+   ]
+  },
+  "BRB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/barbade/presentation-de-la-barbade",
+   "capitale": "Bridgetown",
+   "fete": "30 novembre (fête de l’Indépendance, 1966)",
+   "jours": [
+    "11-30"
+   ]
+  },
+  "BRN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/brunei/presentation-du-brunei",
+   "capitale": "Bandar Seri Begawan (140 000 habitants)",
+   "fete": "23 février (anniversaire de l’indépendance)",
+   "jours": [
+    "02-23"
+   ]
+  },
+  "BTN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/bhoutan/presentation-du-bhoutan",
+   "capitale": "Thimphou",
+   "fete": "17 décembre (anniversaire du couronnement du 1er roi en 1907)",
+   "jours": [
+    "12-17"
+   ]
+  },
+  "BWA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/botswana/presentation-du-botswana",
+   "capitale": "Gaborone"
+  },
+  "CAF": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/republique-centrafricaine/presentation-de-la-republique-centrafricaine",
+   "capitale": "Bangui (889 000 habitants)",
+   "fete": "1er décembre",
+   "jours": [
+    "12-01"
+   ]
+  },
+  "CAN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/canada/presentation-du-quebec",
+   "capitale": "Québec",
+   "fete": "24 juin (Saint-Jean-Baptiste).",
+   "jours": [
+    "06-24"
+   ]
+  },
+  "CHE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/suisse/presentation-de-la-suisse",
+   "capitale": "Berne (133 900 hab.)",
+   "fete": "1er août",
+   "jours": [
+    "08-01"
+   ]
+  },
+  "CHL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/chili/presentation-du-chili",
+   "capitale": "Santiago du Chili",
+   "fete": "18 septembre",
+   "jours": [
+    "09-18"
+   ]
+  },
+  "CHN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/chine/presentation-de-macao",
+   "fete": "1er octobre (proclamation de la fondation de la République populaire de Chine)",
+   "jours": [
+    "10-01"
+   ]
+  },
+  "CIV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/cote-d-ivoire/presentation-de-la-cote-d-ivoire",
+   "capitale": "Yamoussoukro",
+   "fete": "7 août",
+   "jours": [
+    "08-07"
+   ]
+  },
+  "CMR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/cameroun/presentation-du-cameroun",
+   "capitale": "Yaoundé",
+   "fete": "20 mai",
+   "jours": [
+    "05-20"
+   ]
+  },
+  "COD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/republique-democratique-du-congo/presentation-de-la-republique-democratique-du-congo",
+   "capitale": "Kinshasa",
+   "fete": "30 juin.",
+   "jours": [
+    "06-30"
+   ]
+  },
+  "COG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/congo/presentation-du-congo",
+   "capitale": "Brazzaville",
+   "fete": "15 août (indépendance en 1960)",
+   "jours": [
+    "08-15"
+   ]
+  },
+  "COK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/iles-cook/presentation-des-iles-cook",
+   "capitale": "Avarua sur l’île de Rarotonga"
+  },
+  "COL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/colombie/presentation-de-la-colombie",
+   "capitale": "Bogota (7,1 M, recensement national 2018)",
+   "fete": "20 juillet, jour de l’indépendance",
+   "jours": [
+    "07-20"
+   ]
+  },
+  "COM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/comores/presentation-des-comores",
+   "capitale": "Moroni",
+   "fete": "6 juillet (indépendance en 1975)",
+   "jours": [
+    "07-06"
+   ]
+  },
+  "CPV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/cap-vert/presentation-du-cap-vert",
+   "capitale": "Praia",
+   "fete": "5 juillet (proclamation de l’indépendance en 1975)",
+   "jours": [
+    "07-05"
+   ]
+  },
+  "CRI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/costa-rica/presentation-du-costa-rica",
+   "capitale": "San Jose",
+   "fete": "15 septembre",
+   "jours": [
+    "09-15"
+   ]
+  },
+  "CUB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/cuba/presentation-de-cuba",
+   "capitale": "La Havane",
+   "fete": "1er janvier",
+   "jours": [
+    "01-01"
+   ]
+  },
+  "CYP": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/chypre/presentation-de-chypre",
+   "capitale": "Nicosie (310 350 habitants)",
+   "fete": "1er octobre (Fête de l’indépendance de Chypre)",
+   "jours": [
+    "10-01"
+   ]
+  },
+  "CZE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/republique-tcheque/presentation-de-la-republique-tcheque",
+   "capitale": "Prague",
+   "fete": "28 octobre (création de la Tchécoslovaquie en 1918)",
+   "jours": [
+    "10-28"
+   ]
+  },
+  "DEU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/allemagne/presentation-de-l-allemagne",
+   "capitale": "Berlin",
+   "fete": "3 octobre (jour de l’Unité allemande)",
+   "jours": [
+    "10-03"
+   ]
+  },
+  "DJI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/djibouti/presentation-de-djibouti",
+   "capitale": "Djibouti",
+   "fete": "27 juin (indépendance)",
+   "jours": [
+    "06-27"
+   ]
+  },
+  "DMA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/dominique/presentation-de-la-dominique",
+   "capitale": "Roseau",
+   "fete": "3 novembre (fête de l’indépendance, 1978)",
+   "jours": [
+    "11-03"
+   ]
+  },
+  "DNK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/danemark/presentation-du-danemark",
+   "capitale": "Copenhague (1,4 M hab.)",
+   "fete": "5 juin",
+   "jours": [
+    "06-05"
+   ]
+  },
+  "DOM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/republique-dominicaine/presentation-de-la-republique-dominicaine",
+   "capitale": "Saint-Domingue (agglomération de 4,2 millions d’habitants)",
+   "fete": "27 février (1844, indépendance et proclamation de la République à la fin de l’occupation haïtienne)",
+   "jours": [
+    "02-27"
+   ]
+  },
+  "DZA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/algerie/presentation-de-l-algerie",
+   "capitale": "Alger (4,4 millions d’habitants pour le Grand Alger)",
+   "fete": "5 juillet (fête de l’indépendance) ; 1er novembre (anniversaire de la révolution)",
+   "jours": [
+    "07-05",
+    "11-01"
+   ]
+  },
+  "ECU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/equateur/presentation-de-l-equateur",
+   "capitale": "Quito (1,7 M d’habitants –recensement 2023)",
+   "fete": "10 août",
+   "jours": [
+    "08-10"
+   ]
+  },
+  "EGY": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/egypte/presentation-de-l-egypte",
+   "capitale": "Le Caire (22,6 millions d’habitants)",
+   "fete": "23 juillet (en commémoration de la révolution des officiers libres du 23 juillet 1952)",
+   "jours": [
+    "07-23",
+    "07-23"
+   ]
+  },
+  "ERI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/erythree/presentation-de-l-erythree",
+   "capitale": "Asmara",
+   "fete": "24 mai (Jour de l’Indépendance en 1993)",
+   "jours": [
+    "05-24"
+   ]
+  },
+  "ESP": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/espagne/presentation-de-l-espagne",
+   "capitale": "Madrid (3,422 millions d’habitants)",
+   "fete": "12 octobre (Jour de l’hispanité - découverte de l’Amérique)",
+   "jours": [
+    "10-12"
+   ]
+  },
+  "EST": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/estonie/presentation-de-l-estonie",
+   "capitale": "Tallinn",
+   "fete": "24 février (indépendance de 1918)",
+   "jours": [
+    "02-24"
+   ]
+  },
+  "ETH": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/ethiopie/presentation-de-l-ethiopie",
+   "capitale": "Addis Abeba",
+   "fete": "28 mai",
+   "jours": [
+    "05-28"
+   ]
+  },
+  "FIN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/finlande/presentation-de-la-finlande",
+   "capitale": "Helsinki",
+   "fete": "6 décembre (Déclaration d’indépendance, 1917)",
+   "jours": [
+    "12-06"
+   ]
+  },
+  "FJI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/iles-fidji/presentation-des-iles-fidji",
+   "capitale": "Suva"
+  },
+  "FSM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/etats-federes-de-micronesie/presentation-des-etats-federes-de-micronesie",
+   "capitale": "Palikir",
+   "fete": "3 novembre, date de l’indépendance",
+   "jours": [
+    "11-03"
+   ]
+  },
+  "GAB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/gabon/presentation-du-gabon",
+   "capitale": "Libreville",
+   "fete": "17 août",
+   "jours": [
+    "08-17"
+   ]
+  },
+  "GBR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/royaume-uni/presentation-du-royaume-uni",
+   "capitale": "Londres"
+  },
+  "GEO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/georgie/presentation-de-la-georgie",
+   "capitale": "Tbilissi (1,25 million d’habitants)",
+   "fete": "26 mai (proclamation de l’indépendance le 26 mai 1918 vis-à-vis de la République démocratique fédérative de Transcaucasie, définitivement acquise le 9 avril 1991).",
+   "jours": [
+    "05-26",
+    "05-26",
+    "04-09"
+   ]
+  },
+  "GHA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/ghana/presentation-du-ghana",
+   "capitale": "Accra"
+  },
+  "GIN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee/presentation-de-la-guinee",
+   "capitale": "Conakry",
+   "fete": "2 octobre",
+   "jours": [
+    "10-02"
+   ]
+  },
+  "GMB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/gambie/presentation-de-la-gambie",
+   "capitale": "Banjul",
+   "fete": "18 février (proclamation de l’indépendance, en 1965)",
+   "jours": [
+    "02-18"
+   ]
+  },
+  "GNB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee-bissao/presentation-de-la-guinee-bissao",
+   "capitale": "Bissao",
+   "fete": "24 septembre",
+   "jours": [
+    "09-24"
+   ]
+  },
+  "GNQ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/guinee-equatoriale/presentation-de-la-guinee-equatoriale",
+   "capitale": "Ciudad de la Paz"
+  },
+  "GRC": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/grece/presentation-de-la-grece",
+   "capitale": "Athènes",
+   "fete": "25 mars (officielle ; début de la guerre d’Indépendance en 1821) ; le 28 octobre est une fête nationale officieuse, en souvenir du refus du général Metaxás de céder aux revendications italiennes lors de la Seconde guerre mondiale (1940).",
+   "jours": [
+    "03-25",
+    "10-28"
+   ]
+  },
+  "GRD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/grenade/presentation-de-la-grenade",
+   "capitale": "Saint-Georges (33 700 hab.)"
+  },
+  "GTM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/guatemala/presentation-du-guatemala",
+   "capitale": "Ciudad de Guatemala",
+   "fete": "15 septembre",
+   "jours": [
+    "09-15"
+   ]
+  },
+  "GUY": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/guyana/presentation-du-guyana",
+   "capitale": "Georgetown (235 000 habitants – World Population Review, 2025)",
+   "fete": "23 février, jour de la République. 26 mai, fête de l’Indépendance (1966)",
+   "jours": [
+    "02-23",
+    "05-26"
+   ]
+  },
+  "HND": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/honduras/presentation-du-honduras",
+   "capitale": "Tegucigalpa",
+   "fete": "15 septembre",
+   "jours": [
+    "09-15"
+   ]
+  },
+  "HRV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/croatie/presentation-de-la-croatie",
+   "capitale": "Zagreb",
+   "fete": "30 mai",
+   "jours": [
+    "05-30"
+   ]
+  },
+  "HTI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/haiti/presentation-d-haiti",
+   "capitale": "Port-au-Prince",
+   "fete": "le 1er janvier (Fête de l'Indépendance Nationale), le 2 janvier (Jour des Aïeux), le 1er mai (Fête de l'Agriculture et du Travail), le 18 mai (Fête du Drapeau et de l'Université) et le 18 novembre (Jour des Forces Armées, commémoration de la Bataille de Vertières).",
+   "jours": [
+    "01-01",
+    "01-02",
+    "05-01",
+    "05-18",
+    "11-18"
+   ]
+  },
+  "HUN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/hongrie/presentation-de-la-hongrie",
+   "capitale": "Budapest",
+   "fete": "20 août (Saint Etienne) ; 15 mars (révolution de 1848) ; 23 octobre (soulèvement de 1956)",
+   "jours": [
+    "08-20",
+    "03-15",
+    "10-23"
+   ]
+  },
+  "IDN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/indonesie/presentation-de-l-indonesie",
+   "capitale": "Jakarta (35 millions d’habitants)",
+   "fete": "17 août (anniversaire de l’indépendance)",
+   "jours": [
+    "08-17"
+   ]
+  },
+  "IND": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/inde/presentation-de-l-inde",
+   "capitale": "New Delhi.",
+   "fete": "il y en a trois - le jour de l’indépendance - Independence Day, le 15 août ; le jour de la République – Republic Day – le 26 janvier ; l’anniversaire de Gandhi - Gandhi Jayanti le 2 octobre.",
+   "jours": [
+    "08-15",
+    "01-26",
+    "10-02"
+   ]
+  },
+  "IRL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/irlande/presentation-de-l-irlande",
+   "capitale": "Dublin",
+   "fete": "17 mars (St Patrick)",
+   "jours": [
+    "03-17"
+   ]
+  },
+  "IRN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/iran/presentation-de-l-iran",
+   "capitale": "Téhéran",
+   "fete": "11 février (révolution islamique)",
+   "jours": [
+    "02-11"
+   ]
+  },
+  "IRQ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/irak/presentation-de-l-irak",
+   "capitale": "Bagdad"
+  },
+  "ISL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/islande/presentation-de-l-islande",
+   "capitale": "Reykjavík",
+   "fete": "17 juin (fondation de la République d’Islande en 1944)",
+   "jours": [
+    "06-17"
+   ]
+  },
+  "ITA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/italie/presentation-de-l-italie",
+   "capitale": "Rome (2 745 000 habitants en 2025)",
+   "fete": "2 juin (fête de la République, depuis 1946)",
+   "jours": [
+    "06-02"
+   ]
+  },
+  "JAM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/jamaique/presentation-de-la-jamaique",
+   "capitale": "Kingston, 937 700 habitants",
+   "fete": "6 août (fête de l’Indépendance, 1962)",
+   "jours": [
+    "08-06"
+   ]
+  },
+  "JOR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/jordanie/presentation-de-la-jordanie",
+   "capitale": "Amman",
+   "fete": "25 mai (Commémoration de la déclaration d’indépendance de 1946, au terme du mandat britannique)",
+   "jours": [
+    "05-25"
+   ]
+  },
+  "JPN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/japon/presentation-du-japon",
+   "capitale": "Tokyo",
+   "fete": "23 février (anniversaire de l’Empereur régnant)",
+   "jours": [
+    "02-23"
+   ]
+  },
+  "KAZ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/kazakhstan/presentation-du-kazakhstan",
+   "capitale": "Astana (1,5M habitants)",
+   "fete": "25 octobre (Fête de la République)",
+   "jours": [
+    "10-25"
+   ]
+  },
+  "KEN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/kenya/presentation-du-kenya",
+   "capitale": "Nairobi",
+   "fete": "12 décembre (« Jamhuri Day » : journée de l’indépendance)",
+   "jours": [
+    "12-12"
+   ]
+  },
+  "KGZ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/kirghizstan/presentation-du-kirghizstan",
+   "capitale": "Bichkek",
+   "fete": "31 août (jour de la déclaration d’indépendance vis-à-vis de l’URSS)",
+   "jours": [
+    "08-31"
+   ]
+  },
+  "KHM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/cambodge/presentation-du-cambodge",
+   "capitale": "Phnom Penh (2,3 millions d’habitants)",
+   "fete": "9 novembre (anniversaire de l’indépendance)",
+   "jours": [
+    "11-09"
+   ]
+  },
+  "KIR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/kiribati/presentation-de-kiribati",
+   "capitale": "Tarawa",
+   "fete": "12 juillet (anniversaire de l’indépendance)",
+   "jours": [
+    "07-12"
+   ]
+  },
+  "KNA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/saint-christophe-et-nieves/presentation-de-saint-christophe-et-nieves",
+   "capitale": "Basseterre",
+   "fete": "19 septembre (1983)",
+   "jours": [
+    "09-19"
+   ]
+  },
+  "KOR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/coree-du-sud/presentation-de-la-coree-du-sud",
+   "capitale": "Séoul",
+   "fete": "3 octobre (fondation du royaume de Joseon, en 2 333 av. J-C)",
+   "jours": [
+    "10-03"
+   ]
+  },
+  "KWT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/koweit/presentation-du-koweit",
+   "capitale": "Koweït (Kuwait-City)",
+   "fete": "25 et 26 février (indépendance acquise en 1961 et libération)",
+   "jours": [
+    "02-26"
+   ]
+  },
+  "LAO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/laos/presentation-du-laos",
+   "capitale": "Vientiane (756 000 habitants)"
+  },
+  "LBN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/liban/presentation-du-liban",
+   "capitale": "Beyrouth",
+   "fete": "fête de l’indépendance, 22 novembre",
+   "jours": [
+    "11-22"
+   ]
+  },
+  "LBR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/liberia/presentation-du-liberia",
+   "capitale": "Monrovia",
+   "fete": "26 juillet",
+   "jours": [
+    "07-26"
+   ]
+  },
+  "LBY": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/libye/presentation-de-la-libye",
+   "capitale": "Tripoli",
+   "fete": "Fête de l’indépendance le 24 juillet, anniversaire de la Révolution de 2011, le 17 février ; anniversaire de la proclamation de la libération de 2011, le 23 octobre.",
+   "jours": [
+    "07-24",
+    "02-17",
+    "10-23"
+   ]
+  },
+  "LCA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/sainte-lucie/presentation-de-sainte-lucie",
+   "capitale": "Castries",
+   "fete": "22 février (fête de l’Indépendance, 1979)",
+   "jours": [
+    "02-22"
+   ]
+  },
+  "LIE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/liechtenstein/presentation-du-liechtenstein",
+   "capitale": "Vaduz",
+   "fete": "15 août (commémore le jour de l’indépendance du Liechtenstein à la suite de la dissolution par Napoléon Iᵉʳ, en 1806, du Saint-Empire)",
+   "jours": [
+    "08-15"
+   ]
+  },
+  "LKA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/sri-lanka/presentation-du-sri-lanka",
+   "capitale": "Sri Jayewardenepura (Kotte), la capitale administrative, est située dans la banlieue de Colombo.",
+   "fete": "4 février (Fête de l’Indépendance, acquise en 1948).",
+   "jours": [
+    "02-04"
+   ]
+  },
+  "LSO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/lesotho/presentation-du-lesotho",
+   "capitale": "Maseru",
+   "fete": "4 octobre (indépendance du Royaume-Uni en 1966)",
+   "jours": [
+    "10-04"
+   ]
+  },
+  "LTU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/lituanie/presentation-de-la-lituanie",
+   "capitale": "Vilnius",
+   "fete": "16 février (indépendance de 1918), 11 mars (indépendance de 1990) et 6 juillet (Jour de l’État lituanien, couronnement du roi Mindaugas)",
+   "jours": [
+    "02-16",
+    "03-11",
+    "07-06"
+   ]
+  },
+  "LUX": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/luxembourg/presentation-du-luxembourg",
+   "capitale": "Luxembourg (136 000 hab.)",
+   "fete": "23 juin (anniversaire officiel du Grand-Duc)",
+   "jours": [
+    "06-23"
+   ]
+  },
+  "LVA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/lettonie/presentation-de-la-lettonie",
+   "capitale": "Riga",
+   "fete": "18 novembre (proclamation de l’indépendance en 1918), 4 mai (déclaration de restauration de l’indépendance en 1990)",
+   "jours": [
+    "11-18",
+    "05-04"
+   ]
+  },
+  "MAR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/maroc/presentation-du-maroc",
+   "capitale": "Rabat",
+   "fete": "30 juillet (Fête du Trône)",
+   "jours": [
+    "07-30"
+   ]
+  },
+  "MCO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/monaco/presentation-de-monaco",
+   "capitale": "Monaco (cité-État)",
+   "fete": "19 novembre, jour anniversaire de la cérémonie d’accession au trône du prince Rainier III (1923-2005)",
+   "jours": [
+    "11-19"
+   ]
+  },
+  "MDA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/moldavie/presentation-de-la-moldavie",
+   "capitale": "Chisinau (près de 820 000 habitants en 2017)",
+   "fete": "27 août (jour de l’indépendance, acquise en 1991)",
+   "jours": [
+    "08-27"
+   ]
+  },
+  "MDG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/madagascar/presentation-de-madagascar",
+   "capitale": "Tananarive",
+   "fete": "26 juin (indépendance en 1960)",
+   "jours": [
+    "06-26"
+   ]
+  },
+  "MDV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/maldives/presentation-des-maldives",
+   "capitale": "Malé.",
+   "fete": "26 juillet (Fête de l’Indépendance, acquise en 1965).",
+   "jours": [
+    "07-26"
+   ]
+  },
+  "MEX": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/mexique/presentation-du-mexique",
+   "capitale": "Mexico",
+   "fete": "16 septembre",
+   "jours": [
+    "09-16"
+   ]
+  },
+  "MHL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/iles-marshall/presentation-des-iles-marshall",
+   "capitale": "Majuro."
+  },
+  "MKD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/macedoine-du-nord/presentation-de-la-macedoine-du-nord",
+   "capitale": "Skopje",
+   "fete": "8 septembre",
+   "jours": [
+    "09-08"
+   ]
+  },
+  "MLI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/mali/presentation-du-mali",
+   "capitale": "Bamako (2 529 300 habitants)",
+   "fete": "22 septembre (indépendance en 1960)",
+   "jours": [
+    "09-22"
+   ]
+  },
+  "MLT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/malte/presentation-de-malte",
+   "capitale": "La Valette",
+   "fete": "la République n’a pas établi de jour précis, mais célèbre avec solennité plusieurs moments importants de son histoire : 8 septembre, jour de la Victoire ; 21 septembre, jour de l’Indépendance ; 13 décembre, jour de la République.",
+   "jours": [
+    "09-08",
+    "09-21",
+    "12-13"
+   ]
+  },
+  "MMR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/birmanie/presentation-de-la-birmanie",
+   "capitale": "Nay Pyi Taw (1,2 M d’habitants)",
+   "fete": "4 janvier (anniversaire de l’indépendance en 1947)",
+   "jours": [
+    "01-04"
+   ]
+  },
+  "MNE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/montenegro/presentation-du-montenegro",
+   "capitale": "Podgorica (environ 177 000 habitants)",
+   "fete": "13 juillet (Dan državnosti)",
+   "jours": [
+    "07-13"
+   ]
+  },
+  "MNG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/mongolie/presentation-de-la-mongolie",
+   "capitale": "Oulan-Bator",
+   "fete": "11 juillet (« Naadam »)",
+   "jours": [
+    "07-11"
+   ]
+  },
+  "MOZ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/mozambique/presentation-du-mozambique",
+   "capitale": "Maputo",
+   "fete": "25 juin (indépendance en 1975)",
+   "jours": [
+    "06-25"
+   ]
+  },
+  "MRT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/mauritanie/presentation-de-la-mauritanie",
+   "capitale": "Nouakchott"
+  },
+  "MUS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/maurice/presentation-de-maurice",
+   "capitale": "Port-Louis",
+   "fete": "12 mars (indépendance du Royaume-Uni en 1968)",
+   "jours": [
+    "03-12"
+   ]
+  },
+  "MWI": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/malawi/presentation-du-malawi",
+   "capitale": "Lilongwe",
+   "fete": "6 juillet (indépendance : 6 juillet 1964)",
+   "jours": [
+    "07-06",
+    "07-06"
+   ]
+  },
+  "MYS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/malaisie/presentation-de-la-malaisie",
+   "capitale": "Kuala Lumpur (capitale administrative : Putrajaya)",
+   "fete": "31 août (anniversaire de l’indépendance de 1957)",
+   "jours": [
+    "08-31"
+   ]
+  },
+  "NAM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/namibie/presentation-de-la-namibie",
+   "capitale": "Windhoek"
+  },
+  "NER": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/niger/presentation-du-niger",
+   "capitale": "Niamey",
+   "fete": "18 décembre (proclamation de la République)",
+   "jours": [
+    "12-18"
+   ]
+  },
+  "NGA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/nigeria/presentation-du-nigeria",
+   "capitale": "Abuja",
+   "fete": "1er octobre",
+   "jours": [
+    "10-01"
+   ]
+  },
+  "NIC": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/nicaragua/presentation-du-nicaragua",
+   "capitale": "Managua",
+   "fete": "15 septembre",
+   "jours": [
+    "09-15"
+   ]
+  },
+  "NIU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/niue/presentation-de-niue",
+   "capitale": "Alofi",
+   "fete": "6 février (Waitangi Day)",
+   "jours": [
+    "02-06"
+   ]
+  },
+  "NLD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/pays-bas/presentation-des-pays-bas",
+   "capitale": "Amsterdam (le gouvernement et les administrations centrales siègent à La Haye)",
+   "fete": "27 avril (Koningsdag, anniversaire du Roi)",
+   "jours": [
+    "04-27"
+   ]
+  },
+  "NOR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/norvege/presentation-de-la-norvege",
+   "capitale": "Oslo",
+   "fete": "17 mai (Jour de la Constitution)",
+   "jours": [
+    "05-17"
+   ]
+  },
+  "NPL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/nepal/presentation-du-nepal",
+   "capitale": "Katmandou",
+   "fete": "Constitution Day, 20 septembre",
+   "jours": [
+    "09-20"
+   ]
+  },
+  "NRU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/nauru/presentation-de-nauru",
+   "capitale": "Yaren"
+  },
+  "NZL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/nouvelle-zelande/presentation-de-la-nouvelle-zelande",
+   "capitale": "Wellington"
+  },
+  "OMN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/oman/presentation-d-oman",
+   "capitale": "Mascate",
+   "fete": "18 novembre",
+   "jours": [
+    "11-18"
+   ]
+  },
+  "PAK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/pakistan/presentation-du-pakistan",
+   "capitale": "Islamabad",
+   "fete": "23 mars (jour de la République)",
+   "jours": [
+    "03-23"
+   ]
+  },
+  "PAN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/panama/presentation-du-panama",
+   "capitale": "Panama",
+   "fete": "3 novembre (indépendance, séparation de la Colombie) et plus généralement le mois de novembre (fêtes patriotiques)",
+   "jours": [
+    "11-03"
+   ]
+  },
+  "PER": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/perou/presentation-du-perou",
+   "capitale": "Lima",
+   "fete": "28 juillet (indépendance le 28 juillet 1821)",
+   "jours": [
+    "07-28",
+    "07-28"
+   ]
+  },
+  "PHL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/philippines/presentation-des-philippines",
+   "capitale": "Manille (14,9 millions d’habitants, 2024)",
+   "fete": "12 juin",
+   "jours": [
+    "06-12"
+   ]
+  },
+  "PLW": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/palaos/presentation-des-palaos",
+   "capitale": "Melekeok"
+  },
+  "PNG": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/papouasie-nouvelle-guinee/presentation-de-la-papouasie-nouvelle-guinee",
+   "capitale": "Port Moresby"
+  },
+  "POL": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/pologne/presentation-de-la-pologne",
+   "capitale": "Varsovie (1,8 million d’hab.)",
+   "fete": "3 mai (fête de la Constitution de 1791), 11 novembre (fête de l’indépendance de 1918)",
+   "jours": [
+    "05-03",
+    "11-11"
+   ]
+  },
+  "PRK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/coree-du-nord/presentation-de-la-coree-du-nord",
+   "capitale": "Pyongyang",
+   "fete": "9 septembre (Jour de la proclamation de la RPDC, 1948)",
+   "jours": [
+    "09-09"
+   ]
+  },
+  "PRT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/portugal/presentation-du-portugal",
+   "capitale": "Lisbonne",
+   "fete": "10 juin",
+   "jours": [
+    "06-10"
+   ]
+  },
+  "PRY": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/paraguay/presentation-du-paraguay",
+   "capitale": "Assomption (464 180 habitants)",
+   "fete": "15 mai (jour de l’indépendance 15 mai 1811)",
+   "jours": [
+    "05-15",
+    "05-15"
+   ]
+  },
+  "QAT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/qatar/presentation-du-qatar",
+   "capitale": "Doha",
+   "fete": "18 décembre",
+   "jours": [
+    "12-18"
+   ]
+  },
+  "ROU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/roumanie/presentation-de-la-roumanie",
+   "capitale": "Bucarest",
+   "fete": "1er décembre",
+   "jours": [
+    "12-01"
+   ]
+  },
+  "RUS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/russie/presentation-de-la-russie",
+   "capitale": "Moscou (12,4 millions d’habitants)",
+   "fete": "12 juin",
+   "jours": [
+    "06-12"
+   ]
+  },
+  "RWA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/rwanda/presentation-du-rwanda",
+   "capitale": "Kigali",
+   "fete": "4 juillet",
+   "jours": [
+    "07-04"
+   ]
+  },
+  "SAU": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/arabie-saoudite/presentation-de-l-arabie-saoudite",
+   "capitale": "Riyad",
+   "fete": "23 septembre",
+   "jours": [
+    "09-23"
+   ]
+  },
+  "SDN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/soudan/presentation-du-soudan",
+   "capitale": "Khartoum",
+   "fete": "1er janvier (date de l’indépendance en 1956)",
+   "jours": [
+    "01-01"
+   ]
+  },
+  "SEN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/senegal/presentation-du-senegal",
+   "capitale": "Dakar",
+   "fete": "4 avril (indépendance)",
+   "jours": [
+    "04-04"
+   ]
+  },
+  "SGP": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/singapour/presentation-de-singapour",
+   "capitale": "Singapour",
+   "fete": "9 août",
+   "jours": [
+    "08-09"
+   ]
+  },
+  "SLB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/iles-salomon/presentation-des-iles-salomon",
+   "capitale": "Honiara",
+   "fete": "7 juillet (anniversaire de l’Indépendance du Royaume-Uni en 1978)",
+   "jours": [
+    "07-07"
+   ]
+  },
+  "SLE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/sierra-leone/presentation-de-la-sierra-leone",
+   "capitale": "Freetown",
+   "fete": "27 avril",
+   "jours": [
+    "04-27"
+   ]
+  },
+  "SLV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/salvador/presentation-du-salvador",
+   "capitale": "San Salvador",
+   "fete": "15 septembre",
+   "jours": [
+    "09-15"
+   ]
+  },
+  "SMR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/saint-marin/presentation-de-saint-marin",
+   "capitale": "Saint-Marin",
+   "fete": "3 septembre (anniversaire de la fondation de Saint Marin en 301)",
+   "jours": [
+    "09-03"
+   ]
+  },
+  "SOM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/somalie/presentation-de-la-somalie",
+   "capitale": "Mogadiscio",
+   "fete": "1er juillet (création de la République)",
+   "jours": [
+    "07-01"
+   ]
+  },
+  "SRB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/serbie/presentation-de-la-republique-de-serbie",
+   "capitale": "Belgrade"
+  },
+  "SSD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/soudan-du-sud/presentation-du-soudan-du-sud",
+   "capitale": "Djouba",
+   "fete": "9 juillet",
+   "jours": [
+    "07-09"
+   ]
+  },
+  "STP": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/sao-tome-et-principe/presentation-de-sao-tome-et-principe",
+   "capitale": "Sao Tomé",
+   "fete": "12 juillet",
+   "jours": [
+    "07-12"
+   ]
+  },
+  "SUR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/suriname/presentation-du-suriname",
+   "capitale": "Paramaribo",
+   "fete": "25 novembre (date de l’indépendance, en 1975)",
+   "jours": [
+    "11-25"
+   ]
+  },
+  "SVK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/slovaquie/presentation-de-la-slovaquie",
+   "capitale": "Bratislava (426 000 hab.)",
+   "fete": "1er septembre (fête de la Constitution)",
+   "jours": [
+    "09-01"
+   ]
+  },
+  "SVN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/slovenie/presentation-de-la-slovenie",
+   "capitale": "Ljubljana",
+   "fete": "25 juin",
+   "jours": [
+    "06-25"
+   ]
+  },
+  "SWE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/suede/presentation-de-la-suede",
+   "capitale": "Stockholm",
+   "fete": "6 juin",
+   "jours": [
+    "06-06"
+   ]
+  },
+  "SWZ": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/eswatini/presentation-de-l-eswatini",
+   "capitale": "Mbabané",
+   "fete": "6 septembre (date de l’indépendance en 1968)",
+   "jours": [
+    "09-06"
+   ]
+  },
+  "SYC": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/seychelles/presentation-des-seychelles",
+   "capitale": "Victoria",
+   "fete": "29 juin (indépendance du Royaume-Uni le 29 juin 1976)",
+   "jours": [
+    "06-29",
+    "06-29"
+   ]
+  },
+  "SYR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/syrie/presentation-de-la-syrie",
+   "capitale": "Damas"
+  },
+  "TCD": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tchad/presentation-du-tchad",
+   "capitale": "N’Djamena",
+   "fete": "11 août (proclamation de l’indépendance)",
+   "jours": [
+    "08-11"
+   ]
+  },
+  "TGO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/togo/presentation-du-togo",
+   "capitale": "Lomé",
+   "fete": "27 avril",
+   "jours": [
+    "04-27"
+   ]
+  },
+  "THA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/thailande/presentation-de-la-thailande",
+   "capitale": "Bangkok"
+  },
+  "TJK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tadjikistan/presentation-du-tadjikistan",
+   "capitale": "Douchanbé",
+   "fete": "9 septembre (jour de l’indépendance)",
+   "jours": [
+    "09-09"
+   ]
+  },
+  "TKM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/turkmenistan/presentation-du-turkmenistan",
+   "capitale": "Achgabat",
+   "fete": "27 septembre, fête de l’Indépendance",
+   "jours": [
+    "09-27"
+   ]
+  },
+  "TLS": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/timor-oriental/presentation-du-timor-oriental",
+   "capitale": "Dili",
+   "fete": "20 mai (date de l’indépendance)",
+   "jours": [
+    "05-20"
+   ]
+  },
+  "TON": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tonga/presentation-du-royaume-des-tonga",
+   "capitale": "Nuku’Alofa",
+   "fete": "4 novembre (Constitution Day)",
+   "jours": [
+    "11-04"
+   ]
+  },
+  "TTO": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/trinite-et-tobago/presentation-de-trinite-et-tobago",
+   "capitale": "Port-d’Espagne (43 396 habitants). L’agglomération en compte environ 400.000",
+   "fete": "31 août (1962, date de l’indépendance)",
+   "jours": [
+    "08-31"
+   ]
+  },
+  "TUN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tunisie/presentation-de-la-tunisie",
+   "fete": "20 mars (commémoration de l’indépendance en 1956)",
+   "jours": [
+    "03-20"
+   ]
+  },
+  "TUR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/turquie/presentation-de-la-turquie",
+   "capitale": "Ankara",
+   "fete": "29 octobre",
+   "jours": [
+    "10-29"
+   ]
+  },
+  "TUV": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tuvalu/presentation-des-tuvalu",
+   "capitale": "Funafuti"
+  },
+  "TZA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/tanzanie/presentation-de-la-tanzanie",
+   "capitale": "Dodoma (capitale officielle, siège du Parlement)",
+   "fete": "26 avril (Union du Tanganyika et de Zanzibar)",
+   "jours": [
+    "04-26"
+   ]
+  },
+  "UGA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/ouganda/presentation-de-l-ouganda",
+   "capitale": "Kampala",
+   "fete": "9 octobre",
+   "jours": [
+    "10-09"
+   ]
+  },
+  "UKR": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/ukraine/presentation-de-l-ukraine",
+   "capitale": "Kyïv.",
+   "fete": "24 août.",
+   "jours": [
+    "08-24"
+   ]
+  },
+  "UNK": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/kosovo/presentation-du-kosovo",
+   "capitale": "Pristina (216 900 habitants)",
+   "fete": "17 février",
+   "jours": [
+    "02-17"
+   ]
+  },
+  "URY": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/uruguay/presentation-de-l-uruguay",
+   "capitale": "Montevideo (1,745 M hab.)",
+   "fete": "25 août (déclaration d’indépendance du 25 août 1825)",
+   "jours": [
+    "08-25",
+    "08-25"
+   ]
+  },
+  "USA": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/etats-unis/presentation-des-etats-unis",
+   "capitale": "Washington, D.C. (0,7 million d’habitants en 2025)",
+   "fete": "4 juillet (Independence Day)",
+   "jours": [
+    "07-04"
+   ]
+  },
+  "UZB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/ouzbekistan/presentation-de-l-ouzbekistan",
+   "capitale": "Tachkent",
+   "fete": "1er septembre (jour de la déclaration d’indépendance vis-à-vis de l’URSS)",
+   "jours": [
+    "09-01"
+   ]
+  },
+  "VAT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/vatican-saint-siege/presentation-du-vatican",
+   "capitale": "Cité du Vatican"
+  },
+  "VCT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/saint-vincent-et-les-grenadines/presentation-de-saint-vincent-et-les-grenadines",
+   "capitale": "Kingstown",
+   "fete": "27 octobre (fête de l’Indépendance)",
+   "jours": [
+    "10-27"
+   ]
+  },
+  "VEN": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/venezuela/presentation-du-venezuela",
+   "capitale": "Caracas",
+   "fete": "5 juillet, jour de l’Indépendance (1811)",
+   "jours": [
+    "07-05"
+   ]
+  },
+  "VNM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/vietnam/presentation-du-vietnam",
+   "capitale": "Hanoï (8 718 000 habitants en 2024)",
+   "fete": "2 septembre",
+   "jours": [
+    "09-02"
+   ]
+  },
+  "VUT": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/vanuatu/presentation-du-vanuatu",
+   "capitale": "Port-Vila"
+  },
+  "WSM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/samoa/presentation-de-samoa",
+   "capitale": "Apia (île d’Upolu, 41 611 habitants en 2021) ; îles principales : Upolu et Savai’i",
+   "fete": "1er juin (Fête de l’Indépendance)",
+   "jours": [
+    "06-01"
+   ]
+  },
+  "YEM": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/yemen/presentation-du-yemen",
+   "capitale": "Sanaa (occupée par les Houthis depuis 2015) / Capitale provisoire : Aden",
+   "fete": "22 mai (22 mai 1990 – Réunification du Yémen du Nord et du Yémen du Sud)",
+   "jours": [
+    "05-22",
+    "05-22"
+   ]
+  },
+  "ZAF": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/afrique-du-sud/presentation-de-l-afrique-du-sud",
+   "capitale": "Administrative : Pretoria"
+  },
+  "ZMB": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/zambie/presentation-de-la-zambie",
+   "capitale": "Lusaka",
+   "fete": "24 octobre (Indépendance : 24 octobre 1964)",
+   "jours": [
+    "10-24",
+    "10-24"
+   ]
+  },
+  "ZWE": {
+   "url": "https://www.diplomatie.gouv.fr/fr/information-par-pays/zimbabwe/presentation-du-zimbabwe",
+   "capitale": "Hararé",
+   "fete": "18 avril (Indépendance : 18 avril 1980)",
+   "jours": [
+    "04-18",
+    "04-18"
+   ]
+  }
+ }
+}

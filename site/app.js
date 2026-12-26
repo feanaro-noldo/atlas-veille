@@ -30,6 +30,8 @@ const SYSTEMES = {
   T: ['#9f1239', 'Armée ou transition'],
   X: ['#8b95a1', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
 };
+// Là où aucun parti n'existe légalement, ou aucun parti tout court, la fiche le dit.
+const SANS_PARTIS = { ARE: 'partis interdits dans le pays', KWT: 'pas de partis légaux dans le pays', BHR: 'pas de partis légaux dans le pays', FSM: 'le pays n’a pas de partis' };
 // Sous « Pouvoir concentré » et « Armée ou transition », chaque fiche dit son cas (classement de Wikipédia).
 const POUVOIRS = Object.fromEntries([
   ['Monarque qui gouverne', 'ARE BHR BTN JOR KWT LIE MAR MCO QAT TON'], ['Monarchie absolue', 'BRN OMN SAU SWZ'],
@@ -471,6 +473,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const liste = (titre, l) => l.length ? `<h4>${titre}</h4><dl>${l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
     const texte = (titre, t) => t ? `<h4>${titre}</h4><p>${esc(t)}</p>` : '';
     return liste(c.zone ? 'Situation' : 'Qui', c.qui) + texte(c.zone ? 'Histoire' : 'Pourquoi', c.pourquoi) + liste('Les étapes', c.reperes) + texte('Où on en est', c.maintenant) + filDe(c) +
+      (Date.now() - new Date(c.maj) > 60 * 864e5 ? '<p class="note">Texte de plus de deux mois : à lire avec recul, le fil ci-dessus est plus récent.</p>' : '') +
       `<p class="source">État au ${new Date(c.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. D'après Wikipédia (en anglais) : ${c.sources.map(lienSource).join(', ')}.</p>`;
   }
   const bloc = (c, prefixe = 'Contexte · ') => `<details class="contexte"><summary>${prefixe}${esc(c.titre)}</summary>${detail(c)}</details>`;
@@ -573,6 +576,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       return t ? `<br><small>${esc(t)}</small>` : '';
     };
     const partiDe = x => {
+      if (!x.parti && SANS_PARTIS[id] && !/^(roi|prince|émir|sultan)/i.test(x.fonction ?? '')) return SANS_PARTIS[id];
       if (!x.parti) return /^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape|direction|renouvelés|Bosniaque)/i.test(x.fonction ?? '') ? null : 'parti non précisé par les sources';
       if (/^(indépendant|non-partisanisme)$/i.test(x.parti)) return 'sans parti';
       return `${x.parti} (${partis[x.parti] ?? 'orientation non classée'})`;
@@ -605,7 +609,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const suite = [];
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
     suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions).replace(/\n/g, '<br>')].filter(Boolean).join('<br>')]);
-    if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
+    if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}<br><small>Source : ${esc(p.feteSource ?? 'Wikipédia')}</small>`]);
     if (alliancesDe[id]) suite.push(['Alliances', esc(alliancesDe[id].join(', '))]);
     if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id))]);
     const n = nucleaire?.pays[id];
@@ -614,7 +618,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">${dyn.maj ? `Données des fiches relevées le ${new Date(dyn.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">${dyn.maj ? `Données des fiches relevées le ${new Date(dyn.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Système et forme de l\'État, religion officielle ou laïcité : Wikipédia. Fêtes nationales : France Diplomatie, à défaut Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
   }
   // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
   function cadrer(ll, zoom = map.getZoom(), duree = 700) {

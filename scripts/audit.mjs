@@ -8,9 +8,12 @@ const pays = lire('site/data/pays.json');
 const nom = id => pays[id]?.nom ?? id;
 const anomalies = [], infos = [];
 const section = (liste, titre, lignes) => lignes.length && liste.push(`### ${titre}\n${lignes.map(l => `- ${l}`).join('\n')}`);
-// Les contextes sont rédigés à la main : au-delà de trois mois, ils sont à relire.
-section(anomalies, 'Contextes à relire (plus de 3 mois)', lire('site/data/contextes.json')
-  .filter(c => Date.now() - new Date(c.maj) > 90 * 864e5).map(c => `${c.titre} (état au ${c.maj})`));
+// Les contextes sont rédigés à la main : au-delà de deux mois, ils sont à relire.
+section(anomalies, 'Contextes à relire (plus de 2 mois)', lire('site/data/contextes.json')
+  .filter(c => Date.now() - new Date(c.maj) > 60 * 864e5).map(c => `${c.titre} (état au ${c.maj})`));
+// Les fêtes et capitales de France Diplomatie sont relevées à la main.
+const diplo = lire('scripts/manual/diplomatie.json');
+if (Date.now() - new Date(diplo.releve) > 180 * 864e5) section(anomalies, 'Fiches France Diplomatie à relever', [`Dernier relevé le ${diplo.releve} : node scripts/fetch-diplomatie.mjs.`]);
 // Le SIPRI publie ses chiffres chaque mois de juin.
 const nucleaire = lire('site/data/nucleaire.json');
 if (Date.now() > Date.UTC(+nucleaire.date.slice(0, 4) + 1, 6, 1)) section(anomalies, 'Arme nucléaire', [`Les ogives datent de janvier ${nucleaire.date.slice(0, 4)} : un nouvel annuaire du SIPRI est paru.`]);

@@ -177,8 +177,8 @@ export const niveau = medias => Math.min(medias, 3);
 export const compterMedias = articles => new Set(articles.map(a => a.source === 'RFI' ? 'France 24' : a.source)).size;
 export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.niveau - a.niveau || b.medias - a.medias;
 
-// Rouge : un fait grave rapporté par au moins deux médias, ou dont le bilan atteint dix morts.
-export const gravite = (couleur, medias, morts) => couleur === 'rouge' && medias < 2 && morts < 10 ? 'jaune' : couleur;
+// Rouge : un fait grave rapporté par au moins trois médias, ou dont le bilan atteint dix morts.
+export const gravite = (couleur, medias, morts) => couleur === 'rouge' && medias < 3 && morts < 10 ? 'jaune' : couleur;
 
 export function alertes(articles) {
   const groupes = new Map();
