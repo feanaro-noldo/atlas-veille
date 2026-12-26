@@ -8,7 +8,7 @@ const mobile = () => innerWidth < 700;
 const ICONES = { Conflit: '✕', Catastrophe: '▲', 'Attentat ou violences': '!', 'Crise politique': '↯', 'Élections': '✓',
   Diplomatie: '⇄', 'Presse et libertés': '✎', Cyber: '#' };
 // Pays sans poste de chef de gouvernement distinct.
-const SANS_POSTE = ['VEN', 'SYR', 'SMR'];
+const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dateFete = f => new Date(2024, +f.slice(0, 2) - 1, +f.slice(3)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -231,7 +231,7 @@ const titreCourt = f => {
     if (groupes.length) lignes.push(['Alliances', esc(groupes.join(', '))]);
     return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants, partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = actus?.alertes?.[id];

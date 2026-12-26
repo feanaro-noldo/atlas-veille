@@ -1,6 +1,50 @@
 {
-"BEN":{"gouvernement":{"nom":"Romuald Wadagni","fonction":"président, chef du gouvernement"}},
-"IRN":{"etat":{"nom":"Mojtaba Khamenei","fonction":"Guide suprême"}},
-"SAU":{"gouvernement":{"nom":"Mohammed ben Salmane","fonction":"prince héritier et Premier ministre"}},
-"AND":{"etat":{"nom":"Emmanuel Macron et Josep-Lluís Serrano Pentinat","fonction":"coprinces"}}
+ "IRN": {
+  "etat": {
+   "nom": "Mojtaba Khamenei",
+   "fonction": "Guide suprême"
+  },
+  "gouvernement": {
+   "nom": "Masoud Pezeshkian",
+   "fonction": "président"
+  }
+ },
+ "CHE": {
+  "etat": {
+   "nom": "Conseil fédéral",
+   "fonction": "direction collégiale"
+  },
+  "gouvernement": {
+   "nom": "Conseil fédéral",
+   "fonction": "direction collégiale"
+  }
+ },
+ "SDN": {
+  "etat": {
+   "nom": "Abdel Fattah al-Burhan",
+   "fonction": "président du Conseil de souveraineté"
+  }
+ },
+ "NIC": {
+  "etat": {
+   "nom": "Daniel Ortega et Rosario Murillo",
+   "fonction": "coprésidents"
+  },
+  "gouvernement": {
+   "nom": "Daniel Ortega et Rosario Murillo",
+   "fonction": "coprésidents"
+  }
+ },
+ "BIH": {
+  "etat": {
+   "nom": "Présidence collégiale de trois membres",
+   "fonction": "Bosniaque, Croate et Serbe"
+  }
+ },
+ "SMR": {
+  "etat": {
+   "nom": "Deux capitaines-régents",
+   "fonction": "renouvelés tous les six mois"
+  }
+ }
 }

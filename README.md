@@ -30,6 +30,6 @@ de sources différentes sur le même pays en 48 h (dix morts annoncés suffisent
 ## Sources et conventions
 
 - Frontières : Natural Earth (domaine public), point de vue français.
-- Population, PIB : Banque mondiale. Dirigeants : Wikidata, corrigé par `scripts/manual/dirigeants.json`.
+- Population, PIB : Banque mondiale. Dirigeants : liste de Wikipédia en anglais, corrigée par `scripts/manual/dirigeants.json` ; noms français, partis et Parlements : Wikidata.
 - Noms et capitales : world-countries (ODbL). Drapeaux : flag-icons (MIT). Carte : MapLibre GL JS (BSD).
 - Régimes, religions, fêtes nationales et alliances : saisie manuelle indicative (`scripts/manual/`, `site/data/alliances.json`), à vérifier.

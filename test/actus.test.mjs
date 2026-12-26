@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lireFlux, dictionnaire, reperer, theme, alertes } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
@@ -43,4 +44,24 @@ test('niveaux d’alerte', () => {
   assert.equal(alertes([art('a', 'Séisme'), art('b', 'Earthquake'), art('c', 'Terremoto')]).JPN.niveau, 3);
   assert.equal(alertes([art('a', 'Séisme'), art('a', 'Séisme encore')]).JPN.niveau, 1);
   assert.deepEqual(alertes([art('a', 'La cuisine'), art('b', 'Food'), art('c', 'Cocina')]), {});
+});
+
+test('tableau des dirigeants', () => {
+  const t = `{|class="wikitable sortable"
+|-
+!scope="row" |{{flag|France}}
+|[[P|President]] – [[Emmanuel Macron]]
+|[[PM|Prime Minister]] – [[A|Alpha]]
+|-
+!scope="row" |{{flag|Brazil}}
+|colspan=2 {{success |[[P|President]] – [[Lula]]}}
+|-
+!rowspan=2 scope="row" |{{flag|Sudan}}
+|[[PM|Prime Minister]] – [[Kamil Idris]]
+|}`;
+  const r = lireTableau(t, lire('scripts/noms.json'));
+  assert.equal(r.FRA.gouvernement[0].nom, 'Alpha');
+  assert.equal(r.BRA.gouvernement[0].nom, 'Lula');
+  assert.equal(r.SDN.gouvernement[0].nom, 'Kamil Idris');
+  assert.equal(r.BRA.gouvernement.length, 1);
 });
