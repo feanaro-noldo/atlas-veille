@@ -30,10 +30,14 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: site/data/dynamique.json
-          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/manual/dirigeants.json', 'site/data/pays.json') }}
+          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/onu-lib.mjs', 'scripts/manual/dirigeants.json', 'site/data/pays.json') }}
           # À défaut, la dernière collecte sert de point de départ : une panne ne fait rien perdre.
           restore-keys: dynamique-
       # Une source en panne ne doit pas bloquer la publication des actualités.
+      # Sert à lire la liste des dirigeants publiée par l'ONU en PDF.
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+        continue-on-error: true
       - id: donnees
         if: steps.cache.outputs.cache-hit != 'true'
         run: node scripts/fetch-data.mjs

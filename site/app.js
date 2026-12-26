@@ -472,7 +472,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function vuePays(id) {
     const p = pays[id], d = dyn.pays[id] ?? {};
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
-    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
+    // Chaque dirigeant dit qui le confirme, ou signale que l'ONU en indique un autre.
+    const verification = x => x.onu ? `<br><small class="ecart">${x.dit ? 'L’ONU et France Diplomatie indiquent' : 'La liste de l’ONU indique'} : ${esc(x.onu)}</small>` : x.conf ? `<br><small class="confirme">✓ ${esc(x.conf)}</small>` : '';
+    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>${verification(x)}`;
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const precision = sys?.[2] ?? POUVOIRS[id];
@@ -507,7 +509,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia, vérifiés avec la liste du Protocole de l\'ONU${dyn.onu ? ' du ' + new Date(dyn.onu).toLocaleDateString('fr-FR') : ''} et, en cas de désaccord, les fiches de France Diplomatie. Ces listes officielles retardent parfois sur les faits : en cas de désaccord, le nom n\'est pas remplacé et les deux sont montrés. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();

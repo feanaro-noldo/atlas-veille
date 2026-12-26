@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
+import { recouperDirigeant, lireDiplomatie, memePersonne } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -243,4 +244,18 @@ test('fil d’une crise : pays, paire ou mot-clé, sur trente jours', () => {
   const g = filsDeCrise([a('Cuba : un navire militaire américain aperçu au large', ['CUB']),
     { ...a('Navire militaire américain repéré au large de Cuba', ['CUB'], 2), source: 'France 24' }], C, {}, maintenant, new Set());
   assert.equal(g.cuba.filter(x => !x.repris).length, 1);
+});
+
+test('dirigeants : ONU, puis France Diplomatie pour départager', () => {
+  const onu = (noms, titre = 'Prime Minister of X') => ({ noms, titre });
+  assert.equal(recouperDirigeant({ nom: 'Lee Jae-myung' }, onu(['Lee Jae Myung']), '').conf, 'ONU');
+  assert.equal(recouperDirigeant({ nom: 'Brice Oligui Nguema' }, onu(['Raymond Ndong Sima']), 'Brice Clotaire Oligui Nguema').conf, 'France Diplomatie');
+  const vucic = recouperDirigeant({ nom: 'Aleksandar Čupić', conf: 'ONU' }, onu(['Aleksandar Vučić']), 'M. Aleksandar Vučić');
+  assert.deepEqual(vucic, { nom: 'Aleksandar Čupić', onu: 'Aleksandar Vučić', dit: true });
+  assert.equal(recouperDirigeant({ nom: 'Min Aung Hlaing' }, onu(['Win Myint']), '').onu, 'Win Myint');
+  for (const [a, b] of [['Allamaye Halina', 'Allah-Maye Halina'], ['Sam Matekane', 'Samuel Ntsokoane Matekane'], ['Bongbong Marcos', 'Ferdinand Romualdez Marcos Jr.'], ['Duro Macut', 'Đuro Macut']]) assert.ok(memePersonne(a, b), a);
+  assert.ok(!memePersonne('Aleksandar Čupić', 'Aleksandar Vučić'));
+  const d = lireDiplomatie('<h2>Données générales</h2><p>Chef de l’État : M. Yoweri Museveni</p><p>Premier ministre : Mme Robinah Nabbanja</p><h2>Données géographiques</h2>');
+  assert.match(d.gouvernement, /Nabbanja/);
+  assert.doesNotMatch(d.gouvernement, /Museveni/);
 });

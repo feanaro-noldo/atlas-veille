@@ -2,6 +2,8 @@
 // noms français, partis et Parlements (Wikidata).
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
+import { execFileSync } from 'node:child_process';
+import { lireOnu, lireDiplomatie, recouperDirigeant } from './onu-lib.mjs';
 import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
@@ -76,6 +78,60 @@ async function partisEtParlements() {
   for (const [id, l] of Object.entries(parlements)) if (l.size <= 3) fiche(id).parlement = [...l].join(', ');
 }
 
+// Sources officielles : la liste du Protocole de l'ONU, puis les fiches de France Diplomatie pour départager.
+const ONU = 'https://www.un.org/dgacm/sites/www.un.org.dgacm/files/Documents_Protocol/hspmfmlist.pdf';
+const DIPLO = 'https://www.diplomatie.gouv.fr';
+async function page(url) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} ${new URL(url).host}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+const simple = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+// Adresses de France Diplomatie dont le nom diffère du nôtre.
+const FICHES = { 'republique democratique du congo': 'COD', 'republique du congo': 'COG', 'congo': 'COG', 'coree du nord': 'PRK', 'coree du sud': 'KOR', 'etats unis': 'USA', 'birmanie': 'MMR', 'republique centrafricaine': 'CAF', 'centrafrique': 'CAF' };
+async function fichesDiplomatie() {
+  const codes = new Map(Object.entries(pays).map(([id, p]) => [simple(p.nom), id]));
+  for (const [k, v] of Object.entries(FICHES)) codes.set(k, v);
+  const adresses = {};
+  for (const n of [1, 2])
+    for (const [, url, slug] of String(await page(`${DIPLO}/sitemap.xml?page=${n}`)).matchAll(/<loc>([^<]*\/fr\/information-par-pays\/([^/<]+)\/presentation-[^/<]+)<\/loc>/g)) {
+      const id = codes.get(simple(slug));
+      if (id) adresses[id] = url;
+    }
+  return adresses;
+}
+async function officiel() {
+  fs.mkdirSync('node_modules', { recursive: true });
+  fs.writeFileSync('node_modules/.onu.pdf', await page(ONU));
+  const onu = lireOnu(execFileSync('pdftotext', ['-bbox-layout', 'node_modules/.onu.pdf', '-'], { maxBuffer: 1 << 27 }).toString(), JSON.parse(fs.readFileSync('scripts/noms.json')));
+  if (Object.keys(onu.pays).length < 185) throw new Error(`ONU : ${Object.keys(onu.pays).length} pays seulement`);
+  let adresses = {};
+  try { adresses = await fichesDiplomatie(); } catch (e) { console.error(`France Diplomatie : ${e.message}`); }
+  const bilan = {}, roles = ['etat', 'gouvernement'];
+  for (const [id, o] of Object.entries(onu.pays)) {
+    const f = data.pays[id];
+    if (!f) continue;
+    // Pas de chef du gouvernement distinct dans la liste : le chef de l'État en tient lieu.
+    if (!o.gouvernement.noms.length && f.gouvernement && f.gouvernement.nom === f.etat?.nom) o.gouvernement = o.etat;
+    let diplo;
+    // La fiche française n'est lue que s'il y a un désaccord ou un silence de l'ONU.
+    if (adresses[id] && roles.some(r => f[r] && !recouperDirigeant(f[r], o[r], '').conf)) {
+      try { diplo = lireDiplomatie(String(await page(adresses[id]))); } catch (e) { console.error(`${id} : ${e.message}`); }
+      await new Promise(suite => setTimeout(suite, 1000));
+    }
+    for (const r of roles) {
+      const x = recouperDirigeant(f[r], o[r], diplo?.[r]);
+      if (!x) continue;
+      const etat = x.onu ? 'indécis' : x.conf ?? 'sans avis';
+      bilan[etat] = (bilan[etat] ?? 0) + 1;
+      if (x.onu) console.log(`Désaccord ${id} ${r} : ${x.nom} / ONU${x.dit ? ' et France Diplomatie' : ''} : ${x.onu}`);
+      f[r] = x;
+    }
+  }
+  data.onu = onu.date;
+  console.log(`Dirigeants recoupés (liste ONU du ${onu.date}) : ${JSON.stringify(bilan)}`);
+}
+
 // Inflation et chômage ne sont gardés que si le FMI ne les contredit pas.
 async function recoupement() {
   const an = new Date().getFullYear();
@@ -127,7 +183,8 @@ for (const tache of [
 // Corrections manuelles, prioritaires, appliquées même si une source a échoué.
 for (const [id, roles] of Object.entries(JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'))))
   for (const [role, v] of Object.entries(roles)) fiche(id)[role] = { parti: fiche(id)[role]?.nom === v.nom ? fiche(id)[role].parti : undefined, ...v };
-if (echecs < 9) {
+try { await officiel(); } catch (e) { echecs++; console.error(e.message); }
+if (echecs < 10) {
   data.maj = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(out, JSON.stringify(data));
 }

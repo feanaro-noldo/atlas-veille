@@ -174,3 +174,7 @@ details.contexte[open]{padding-bottom:10px}
 #legende summary{color:var(--texte);font-weight:700}
 .continent>summary{font-size:13px;text-transform:uppercase;letter-spacing:.08em;border-top:1px solid var(--bord)}
 details.contexte .source a{color:inherit}
+small.confirme{color:#4ade80}small.ecart{color:#ffd23f}
+/* iPhone, appli d'écran d'accueil : la page est calculée trop courte de la hauteur de la barre d'état. */
+html{background-color:#030913}
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){html{min-height:calc(100% + env(safe-area-inset-top))}}}

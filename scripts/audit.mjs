@@ -23,6 +23,9 @@ try {
   const dyn = lire('site/data/dynamique.json');
   section(infos, 'Chiffres écartés (les deux sources se contredisent)',
     (dyn.ecarts ?? []).map(e => `${nom(e.id)}, ${e.cle} ${e.an} : ${(e.banque ?? e.eurostat).toFixed(1)} % (${e.cle === 'dette' ? 'Eurostat' : 'Banque mondiale'}) contre ${e.fmi.toFixed(1)} % (FMI)`));
+  // Pour information : ces écarts sont montrés sur les fiches, ils ne font pas échouer l'audit.
+  section(infos, 'Dirigeants : la liste de l’ONU donne un autre nom', Object.entries(dyn.pays).flatMap(([id, f]) =>
+    [['etat', 'chef de l’État'], ['gouvernement', 'gouvernement']].filter(([r]) => f[r]?.onu).map(([r, titre]) => `${nom(id)}, ${titre} : ${f[r].nom} (affiché) / ${f[r].onu} (ONU)`)));
 } catch { section(anomalies, 'Chiffres', ['Aucune donnée lue.']); }
 
 // 2. Wikipédia a-t-il changé depuis le dernier relevé validé ?
