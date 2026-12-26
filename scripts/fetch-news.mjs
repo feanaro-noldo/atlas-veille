@@ -1,7 +1,8 @@
 // Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
+import { evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
+import { THEMES, lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -45,7 +46,11 @@ const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure
 let publie = {};
 try {
   publie = JSON.parse(await telecharger(`https://${proprietaire.toLowerCase()}.github.io/${depot}/data/actus.json?t=${maintenant}`));
-} catch (e) { console.log('Données précédentes indisponibles :', e.message); }
+} catch (e) {
+  // Site injoignable : la copie mise en cache par le flux précédent évite de perdre la mémoire.
+  console.log('Site précédent indisponible :', e.message);
+  try { publie = lire('site/data/actus.json'); } catch { console.log('Aucune copie locale.'); }
+}
 // Pays et thème sont recalculés depuis le titre, avec les règles du jour. GDACS est relu à chaque fois.
 const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typeof a.titre === 'string')
   .map(a => ({ ...a, pays: reperer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
@@ -74,7 +79,12 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
 
 console.table(etat);
 const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a }) => ({ ...a, theme: t?.nom }));
+const propres = nettoyer(articles);
+const noms = racinesDesNoms(world.flatMap(c => [c.name.common, c.translations.fra?.common, c.translations.spa?.common,
+  c.demonyms?.fra?.m, c.demonyms?.fra?.f, c.demonyms?.eng?.m, pays[c.cca3]?.capitale]));
+const liste = evenements(propres, THEMES, noms);
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
-  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
+  evenements: liste, historique: memoriser(publie.historique, liste, maintenant),
+  maj: maintenant, sources: etat, alertes: niveaux, articles: propres, analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
 }));
-console.log(`${articles.length} articles, ${analyses.length} analyses collectées (${publie.analyses?.length ?? 0} déjà publiées), ${reprises.length} titres repris, ${Object.keys(niveaux).length} pays en alerte`);
+console.log(`${liste.length} événements, ${articles.length} articles, ${analyses.length} analyses collectées (${publie.analyses?.length ?? 0} déjà publiées), ${reprises.length} titres repris, ${Object.keys(niveaux).length} pays en alerte`);

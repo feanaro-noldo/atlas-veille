@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: site/data/dynamique.json
-          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/manual/dirigeants.json') }}
+          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/manual/dirigeants.json', 'site/data/pays.json') }}
       # Une source en panne ne doit pas bloquer la publication des actualités.
       - id: donnees
         if: steps.cache.outputs.cache-hit != 'true'
@@ -42,8 +42,19 @@ jobs:
         with:
           path: site/data/dynamique.json
           key: ${{ steps.cache.outputs.cache-primary-key }}
+      # Copie de secours des actualités : la mémoire de 30 jours survit à une panne du site.
+      - uses: actions/cache/restore@v4
+        with:
+          path: site/data/actus.json
+          key: actus-${{ github.run_id }}
+          restore-keys: actus-
       - run: node scripts/fetch-news.mjs
         continue-on-error: true
+      - uses: actions/cache/save@v4
+        if: hashFiles('site/data/actus.json') != ''
+        with:
+          path: site/data/actus.json
+          key: actus-${{ github.run_id }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

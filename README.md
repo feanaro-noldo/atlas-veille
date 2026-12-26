@@ -45,3 +45,9 @@ leurs rubriques ou leur résumé, conservées 120 jours (12 au plus par pays) et
 - Population, PIB : Banque mondiale. Dirigeants : liste de Wikipédia en anglais, corrigée par `scripts/manual/dirigeants.json` ; noms français, partis et Parlements : Wikidata.
 - Noms et capitales : world-countries (ODbL). Drapeaux : flag-icons (MIT). Carte : MapLibre GL JS (BSD).
 - Régimes, religions, fêtes nationales et alliances : saisie manuelle indicative (`scripts/manual/`, `site/data/alliances.json`), à vérifier.
+
+## Événements et mémoire
+
+Les titres qui parlent du même fait (même thème, mêmes pays, mots communs hors noms de pays) sont réunis en un
+événement, classé par nombre de médias. Le regroupement est automatique : il peut séparer un même fait raconté
+dans deux langues ou réunir deux faits proches. Un événement marquant par pays et par jour est gardé 30 jours.

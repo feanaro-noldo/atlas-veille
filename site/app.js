@@ -2,25 +2,51 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1, notation: 'compact', compactDisplay: 'long' });
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const dec = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => innerWidth < 700;
 const ICONES = { 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accident ou catastrophe industrielle': '✱', 'Crise sanitaire': '✚',
   'Attentat et violences': '!', 'Mouvement social': '≋', 'Crise politique': '↯', 'Crise diplomatique': '≠', 'Cyberattaque': '#',
   'Libertés et presse': '✎', 'Élections': '✓', 'Loi et institutions': '§', 'Accord et diplomatie': '⇄', 'Économie': '€', 'Science, climat et culture': '✦' };
-const COULEURS = { rouge: ['#ff3b4e', 'Grave : morts, catastrophes'], jaune: ['#ffd23f', 'Tensions : crises, mouvements'],
-  bleu: ['#4d94ff', 'À connaître : élections, lois, accords'], vert: ['#4ade80', 'Science, climat, culture'] };
+const COULEURS = { rouge: ['#ff3b4e', 'Grave'], jaune: ['#ffd23f', 'Tensions'], bleu: ['#4d94ff', 'À connaître'], vert: ['#4ade80', 'Science et culture'] };
+const ORDRE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 // Pays sans poste de chef de gouvernement distinct.
 const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
+// Grandes familles de régimes, déduites de la saisie manuelle.
+const FAMILLES = [['Transition, armée ou guerre', '#ff6b6b', /militaire|transition|guerre civile|coup d|armée|pouvoir (divisé|disputé)/i],
+  ['Parti unique', '#c084fc', /parti unique/i], ['Monarchie', '#ffd23f', /monarch|émirat|coprincipauté/i],
+  ['Régime parlementaire', '#4ade80', /parlementaire|collégial/i], ['Régime semi-présidentiel', '#38bdf8', /semi-présidentiel/i],
+  ['Régime présidentiel', '#4d94ff', /présidentiel|présidentialiste|exécutif/i], ['Autre république', '#8fa3b0', /république/i]];
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const ilya = t => { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? 'à l’instant' : h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`; };
 const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dateFete = f => new Date(2024, +f.slice(0, 2) - 1, +f.slice(3)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
-// « président de la République française » devient « président », sans tronquer « président du gouvernement ».
 const titreCourt = f => {
   const t = f.replace(/^liste des Premiers ministres.*/i, 'Premier ministre').replace(/premier ou première ministre/i, 'Premier ministre').replace(' ou reine', '');
-  return t.match(/^(président du (gouvernement|conseil des ministres|conseil)|chef du gouvernement|chef de l['’]exécutif|président, chef du gouvernement|prince héritier et Premier ministre)/i)?.[0]
+  return t.match(/^(président du (gouvernement|conseil des ministres|conseil)|chef du gouvernement|chef de l['’](État|exécutif)|ministre d[’']État|président, chef du gouvernement|prince héritier et Premier ministre)/i)?.[0]
     ?? t.replace(/ (de la |de l'|de l’|des |du |de |d'|d’).*$/, '');
 };
+const reglage = (cle, defaut) => { try { return JSON.parse(localStorage.getItem('atlas.' + cle)) ?? defaut; } catch { return defaut; } };
+const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+
+// Zone de nuit : polygone sous le terminateur solaire.
+function nuit(date = new Date()) {
+  const rad = Math.PI / 180, j = (date - Date.UTC(date.getUTCFullYear(), 0, 0)) / 864e5;
+  let decl = -23.44 * Math.cos(rad * 360 / 365 * (j + 10));
+  if (Math.abs(decl) < .5) decl = .5;
+  const soleil = 15 * (12 - date.getUTCHours() - date.getUTCMinutes() / 60);
+  const bord = Array.from({ length: 73 }, (_, i) => {
+    const lng = -180 + i * 5;
+    return [lng, Math.atan(-Math.cos((lng - soleil) * rad) / Math.tan(decl * rad)) / rad];
+  });
+  const pole = decl > 0 ? -89.9 : 89.9;
+  // Découpé en tranches : un seul grand polygone se déforme sur le globe.
+  return { type: 'FeatureCollection', features: bord.slice(1).map((b, i) => {
+    const a = bord[i];
+    return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[a, b, [b[0], pole], [a[0], pole], a]] } };
+  }) };
+}
 
 (async () => {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
@@ -31,27 +57,25 @@ const titreCourt = f => {
     json('data/dynamique.json').catch(() => ({ pays: {} })),
   ]);
   actus = await chargerActus();
-  const charge = { t: Date.now() };
+  let chargeA = Date.now();
 
-  // Rangs mondiaux calculés parmi les États membres de l'ONU.
-  const rangs = valeur => {
-    const l = Object.keys(pays).filter(id => pays[id].onu).map(id => [id, valeur(dyn.pays[id] ?? {})]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
-    return new Map(l.map(([id], i) => [id, i + 1]));
-  };
   const parHab = d => d.pib && d.population ? d.pib.v / d.population.v : 0;
-  const rangPib = rangs(d => d.pib?.v), rangHab = rangs(parHab), rangPop = rangs(d => d.population?.v);
+  // Rangs mondiaux calculés parmi les États membres de l'ONU.
+  const rangs = valeur => new Map(Object.keys(pays).filter(id => pays[id].onu).map(id => [id, valeur(dyn.pays[id] ?? {})]).filter(x => x[1])
+    .sort((a, b) => b[1] - a[1]).map(([id], i) => [id, i + 1]));
+  const rangPib = rangs(d => d.pib?.v), rangHab = rangs(parHab), rangPop = rangs(d => d.population?.v), rangVie = rangs(d => d.esperance?.v);
 
   const reperes = new Map(geo.features.filter(f => pays[f.properties.id]).map(f => [f.properties.id, [f.properties.x, f.properties.y]]));
   const point = id => reperes.get(id) ?? [pays[id].lng, pays[id].lat];
   const collection = features => ({ type: 'FeatureCollection', features });
   const ligne = (coordinates, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'LineString', coordinates } });
   const pas = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
-  const grille = collection([
-    ...pas(-180, 160, 17).map(x => ligne(pas(-80, 80, 32).map(y => [x, y]))),
-    ...pas(-60, 60, 6).map(y => ligne(pas(-180, 180, 72).map(x => [x, y]))),
-  ]);
+  const grille = collection([...pas(-180, 160, 17).map(x => ligne(pas(-80, 80, 32).map(y => [x, y]))),
+    ...pas(-60, 60, 6).map(y => ligne(pas(-180, 180, 72).map(x => [x, y])))]);
   const petits = collection(Object.entries(pays).filter(([, p]) => p.superficie < 3000)
     .map(([id, p]) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })));
+  const RIEN = ['==', ['get', 'id'], '-'];
+  const dans = ids => ['in', ['get', 'id'], ['literal', ids]];
 
   const map = new maplibregl.Map({
     container: 'globe', center: [8, 28], zoom: mobile() ? 1.3 : 2, maxZoom: 9,
@@ -59,22 +83,39 @@ const titreCourt = f => {
     style: {
       version: 8, projection: { type: 'globe' },
       sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .9, 5, 0] },
-      sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits },
-        grille: { type: 'geojson', data: grille }, liens: { type: 'geojson', data: collection([]) } },
+      sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits }, grille: { type: 'geojson', data: grille },
+        liens: { type: 'geojson', data: collection([]) }, nuit: { type: 'geojson', data: nuit() } },
       layers: [
         { id: 'mer', type: 'background', paint: { 'background-color': '#041322' } },
         { id: 'grille', type: 'line', source: 'grille', paint: { 'line-color': '#4fe3f2', 'line-opacity': .13, 'line-width': .6 } },
         { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#17455f' } },
-        { id: 'teinte', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#ffb02e', 'fill-opacity': .3 } },
-        { id: 'membres', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#e0c060', 'fill-opacity': .6 } },
-        { id: 'choisi', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
+        { id: 'teinte', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#ffd23f', 'fill-opacity': .3 } },
+        { id: 'choisi', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
+        { id: 'nuit', type: 'fill', source: 'nuit', paint: { 'fill-color': '#000008', 'fill-opacity': .32, 'fill-antialias': false } },
         { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#4fe3f2', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
+        { id: 'voisins', type: 'line', source: 'pays', filter: RIEN, paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } },
         { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': ['get', 'couleur'], 'line-width': 1.5, 'line-dasharray': [2, 2] } },
         { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#17455f', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
       ],
     },
   });
   map.touchZoomRotate.disableRotation();
+
+  /* ---------- Réglages ---------- */
+  const masquees = new Set(reglage('masquees', []));
+  let calque = reglage('calque', null), muette = reglage('muette', false), jourNuit = reglage('nuit', true);
+
+  /* ---------- Actualités ---------- */
+  const notif = id => {
+    const a = actus?.alertes?.[id];
+    return a && [a, ...a.autres ?? []].find(x => !masquees.has(x.couleur));
+  };
+  const alertesTriees = () => Object.keys(actus?.alertes ?? {}).filter(id => pays[id] && notif(id)).map(id => [id, notif(id)])
+    .sort((a, b) => ORDRE[b[1].couleur] - ORDRE[a[1].couleur] || b[1].niveau - a[1].niveau || b[1].medias - a[1].medias);
+  const fetesDans = n => {
+    const jours = Array.from({ length: n }, (_, i) => jour(new Date(Date.now() + i * 864e5)));
+    return Object.keys(pays).filter(id => pays[id].onu && jours.includes(pays[id].fete)).sort((a, b) => jours.indexOf(pays[a].fete) - jours.indexOf(pays[b].fete));
+  };
 
   /* ---------- Repères et étiquettes ---------- */
   const etiquettes = geo.features.filter(f => pays[f.properties.id]).sort((a, b) => a.properties.z - b.properties.z).map(f => {
@@ -84,7 +125,6 @@ const titreCourt = f => {
     return { p: f.properties, el, m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat([f.properties.x, f.properties.y]) };
   });
   let marques = [];
-  const masquees = new Set();
   const devant = ll => map.getCenter().distanceTo(new maplibregl.LngLat(...ll)) < 8e6;
   const chevauche = (b, l) => l.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
   function placer() {
@@ -98,33 +138,19 @@ const titreCourt = f => {
       const b = r.el.querySelector('b');
       if (!b) continue;
       const l = b.textContent.length * 4, boite = [pt.x - l, pt.y + 12, pt.x + l, pt.y + 26];
-      b.hidden = chevauche(boite, nommes);
+      b.hidden = muette || chevauche(boite, nommes);
       if (!b.hidden) { nommes.push(boite); pris.push(boite); }
     }
     const marquesIds = new Set(marques.filter(r => r.niveau !== 1).map(r => r.id));
     for (const e of etiquettes) {
       const pt = map.project([e.p.x, e.p.y]), l = e.el.textContent.length * 4;
       const boite = [pt.x - l, pt.y - 8, pt.x + l, pt.y + 8];
-      const vu = e.p.z <= z + 1.3 && !marquesIds.has(e.p.id) && devant([e.p.x, e.p.y])
+      const vu = !muette && e.p.z <= z + 1.3 && !marquesIds.has(e.p.id) && devant([e.p.x, e.p.y])
         && pt.x > 0 && pt.y > 0 && pt.x < innerWidth && pt.y < innerHeight && !chevauche(boite, pris);
       if (vu) { pris.push(boite); e.m.addTo(map); } else e.m.remove();
     }
   }
   map.on('moveend', placer);
-
-  // Notification de chaque pays, après filtre des couleurs masquées.
-  const notif = id => {
-    const a = actus?.alertes?.[id];
-    return a && [a, ...a.autres ?? []].find(x => !masquees.has(x.couleur));
-  };
-  const ordre = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
-  const alertesTriees = () => Object.keys(actus?.alertes ?? {}).filter(id => pays[id] && notif(id)).map(id => [id, notif(id)])
-    .sort((a, b) => ordre[b[1].couleur] - ordre[a[1].couleur] || b[1].niveau - a[1].niveau || b[1].medias - a[1].medias);
-  const fetesDans = n => {
-    const jours = Array.from({ length: n }, (_, i) => jour(new Date(Date.now() + i * 864e5)));
-    return Object.keys(pays).filter(id => pays[id].onu && jours.includes(pays[id].fete))
-      .sort((a, b) => jours.indexOf(pays[a].fete) - jours.indexOf(pays[b].fete));
-  };
   function marquer(id, niveau, icone, classe, libelle, decalage = [0, 0]) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -134,37 +160,67 @@ const titreCourt = f => {
     el.onclick = e => { e.stopPropagation(); aller(id); };
     return { id, niveau, el, ll: point(id), m: new maplibregl.Marker({ element: el, offset: decalage, opacityWhenCovered: '0' }).setLngLat(point(id)) };
   }
-  // Fête nationale : confettis, à côté de la notification s'il y en a une.
   function confettis(id) {
     const r = marquer(id, 0, '★', 'fete', 'fête nationale', notif(id) ? [0, -34] : [0, 0]);
     r.el.insertAdjacentHTML('beforeend', Array.from({ length: 12 }, (_, i) =>
       `<u style="--a:${i * 30}deg;--t:${['#ff3b4e', '#ffd23f', '#4d94ff', '#4ade80', '#ff8ad8'][i % 5]};--d:${(i % 4) * .2}s"></u>`).join(''));
     return r;
   }
-  function dessinerAlertes() {
+  function dessiner() {
     marques.forEach(r => r.m.remove());
     const l = alertesTriees();
-    marques = [
-      ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)),
-      ...fetesDans(1).map(confettis),
-    ];
+    marques = [...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)), ...fetesDans(1).map(confettis)];
     const forts = l.filter(([, a]) => a.niveau > 1);
-    map.setFilter('teinte', ['in', ['get', 'id'], ['literal', forts.map(x => x[0])]]);
-    map.setPaintProperty('teinte', 'fill-color', forts.length
-      ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
-    // Deux pays liés par au moins deux titres communs sur le même thème.
+    map.setFilter('teinte', calque ? RIEN : dans(forts.map(x => x[0])));
+    map.setPaintProperty('teinte', 'fill-color', forts.length ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
     const liens = [];
-    forts.forEach(([a, x], i) => forts.slice(i + 1).forEach(([b, y]) => {
-      if (x.theme !== y.theme) return;
-      if (actus.articles.filter(t => t.theme === x.theme && t.pays.includes(a) && t.pays.includes(b)).length < 2) return;
+    for (const e of actus?.evenements ?? []) {
+      const [a, b] = e.pays.filter(id => pays[id]);
+      if (!b || e.medias < 2 || masquees.has(e.couleur)) continue;
       const [p, q] = [point(a), point(b)];
-      liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[x.couleur][0] }));
-    }));
+      liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[e.couleur][0] }));
+    }
     map.getSource('liens').setData(collection(liens));
-    $('#fil').textContent = `Alertes ${l.length}`;
+    $('#compte').textContent = l.filter(([, a]) => a.couleur === 'rouge' && a.niveau > 1).length || '';
+    const etat = $('#etat'), age = actus ? Date.now() - actus.maj : null;
+    etat.textContent = actus ? `collecte ${ilya(actus.maj)}` : 'actualités indisponibles';
+    etat.classList.toggle('vieux', !actus || age > 6 * 36e5);
     placer();
   }
-  map.on('load', dessinerAlertes);
+
+  /* ---------- Calques de données ---------- */
+  const historique = () => Object.entries(actus?.historique ?? {});
+  const tension = id => historique().reduce((n, [, h]) => n + (h[id]?.couleur === 'rouge' ? 2 : h[id]?.couleur === 'jaune' ? 1 : 0), 0);
+  const degrade = (titre, valeur, format, couleurs = ['#12324a', '#1f7a8c', '#4fe3f2', '#f4f7a1']) => ({ titre, peindre() {
+    const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null && x[1] !== 0);
+    if (!v.length) return { couleurs: [], html: 'Données indisponibles.' };
+    const tries = v.map(x => x[1]).sort((a, b) => a - b);
+    // Couleur selon le rang : un pays hors norme n'écrase pas les autres.
+    const teinte = x => couleurs[Math.min(couleurs.length - 1, Math.floor(tries.indexOf(x) / tries.length * couleurs.length))];
+    return { couleurs: v.map(([id, x]) => [id, teinte(x)]), html: `<div class="degrade" style="background:linear-gradient(90deg,${couleurs})"></div>
+      <div class="bornes"><span>${format(tries[0])}</span><span>médiane ${format(tries[tries.length >> 1])}</span><span>${format(tries.at(-1))}</span></div>` };
+  } });
+  const categories = (titre, liste) => ({ titre, peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
+    html: liste.map(([n, c]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)}</span>`).join('') }) });
+  const famille = id => FAMILLES.find(f => f[2].test(pays[id].regime ?? ''));
+  const CALQUES = {
+    pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
+    population: degrade('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x)),
+    vie: degrade('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`),
+    inflation: degrade('Inflation annuelle', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+    chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+    tension: degrade('Tension sur 30 jours', tension, x => `${x} pt`, ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']),
+    regime: categories('Régime politique', FAMILLES.map(f => [f[0], f[1], Object.keys(pays).filter(id => pays[id].onu && famille(id) === f)])),
+    ...Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, categories(n, [[n, '#e0c060', l.split(' ')]])])),
+  };
+  function peindre() {
+    const c = CALQUES[calque], legende = $('#legende');
+    if (!c) calque = null;
+    const rendu = c?.peindre();
+    map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), '#132c40'] : '#17455f');
+    legende.hidden = !rendu;
+    if (rendu) legende.innerHTML = `<strong>${esc(c.titre)}</strong>${rendu.html}`;
+  }
 
   /* ---------- Fenêtre ---------- */
   const fiche = $('#fiche'), entete = $('#entete'), onglets = $('#onglets'), corps = $('#corps'), reticule = $('#reticule');
@@ -176,14 +232,22 @@ const titreCourt = f => {
     reticule.style.top = pt.y + 'px';
   }
   map.on('move', suivreReticule);
-  function fermer() {
-    fiche.hidden = reticule.hidden = true;
-    fiche.classList.remove('plein');
+  const actif = vue => document.querySelectorAll('#barre button').forEach(b => b.setAttribute('aria-current', b.dataset.vue === vue));
+  function deselectionner() {
+    reticule.hidden = true;
     choisi = null;
-    map.setFilter('choisi', ['==', ['get', 'id'], '-']);
+    map.setFilter('choisi', RIEN);
+    map.setFilter('voisins', RIEN);
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  function fermer() {
+    fiche.hidden = true;
+    fiche.classList.remove('plein');
+    deselectionner();
+    actif('globe');
   }
   fiche.querySelector('.fermer').onclick = fermer;
-  // Tirer l'en-tête vers le haut agrandit, vers le bas réduit puis ferme.
+  addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
   let depart = null;
   fiche.querySelector('.tete').addEventListener('pointerdown', e => { if (!e.target.closest('button')) { e.preventDefault(); depart = e.clientY; } });
   addEventListener('pointercancel', () => { depart = null; });
@@ -194,7 +258,10 @@ const titreCourt = f => {
     if (d < -40) fiche.classList.add('plein');
     else if (d > 40) fiche.classList.contains('plein') ? fiche.classList.remove('plein') : fermer();
   });
-  function afficher(tete, vues, active) {
+  function brancher(zone) {
+    zone.querySelectorAll('[data-id]').forEach(b => b.onclick = () => aller(b.dataset.id));
+  }
+  function afficher(tete, vues, active = 0, apres) {
     entete.innerHTML = tete;
     onglets.hidden = vues.length < 2;
     onglets.innerHTML = vues.map(([n], i) => `<button type="button" role="tab" data-i="${i}">${n}</button>`).join('');
@@ -202,54 +269,64 @@ const titreCourt = f => {
       onglets.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === i));
       corps.innerHTML = vues[i][1];
       corps.scrollTop = 0;
-      corps.querySelectorAll('[data-id]').forEach(b => b.onclick = () => aller(b.dataset.id));
+      brancher(corps);
+      apres?.(i);
     };
     onglets.querySelectorAll('button').forEach(b => b.onclick = () => choisir(+b.dataset.i));
     choisir(active);
     fiche.hidden = false;
   }
 
-  const sur = a => /^https?:\/\//.test(a.lien);
+  const sur = a => /^https?:\/\//.test(a?.lien);
   const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)} · ${quand(a.date)} ↗</small></a></li>`;
-  const liste = (l, n = 3) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
-    ? `<details><summary>Voir ${l.length - n} autre${l.length - n > 1 ? 's' : ''} titre${l.length - n > 1 ? 's' : ''}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
+  const liste = (l, n = 3, [un, plusieurs] = ['autre titre', 'autres titres']) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
+    ? `<details><summary>Voir ${l.length - n} ${l.length - n > 1 ? plusieurs : un}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
   const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a)).slice(0, 12);
   const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4><ul class="articles">${l.map(article).join('')}</ul></div>` : '';
-  // Un titre par sujet, en français de préférence ; les autres se déplient.
-  const enFrancais = a => ['Le Monde', 'France 24', 'GDACS'].includes(a.source) ? 1 : 0;
+  const parLien = () => new Map((actus?.articles ?? []).filter(sur).map(a => [a.lien, a]));
+  const puces = (ids, sauf) => `<div class="puces">${ids.filter(id => pays[id] && id !== sauf).map(id => `<button type="button" class="puce" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}</div>`;
+
+  // Une carte par événement : un titre, les autres repliés, l'analyse liée en dessous.
+  function carte(e, index, placees, avecPays, ici) {
+    const titres = e.liens.map(l => index.get(l)).filter(Boolean);
+    if (!titres.length) return '';
+    titres.sort((a, b) => (b.titre === e.titre) - (a.titre === e.titre) || b.date - a.date);
+    const liees = (actus.analyses ?? []).filter(a => sur(a) && a.theme === e.theme && !placees.has(a.lien) && a.pays.some(p => e.pays.includes(p))).slice(0, 1);
+    liees.forEach(a => placees.add(a.lien));
+    return `<article class="evt ${e.couleur}"><div class="meta"><span>${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
+      ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${fond(liees)}</article>`;
+  }
+  function frise(id) {
+    const h = actus?.historique ?? {};
+    const jours = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+    const faits = jours.filter(j => h[j]?.[id]).reverse();
+    if (!faits.length) return '';
+    return `<h3>30 derniers jours</h3><div class="frise" role="img" aria-label="${faits.length} jour(s) signalé(s) sur 30">${jours.map(j => `<i${h[j]?.[id] ? ` class="${h[j][id].couleur}"` : ''}></i>`).join('')}</div>
+      <details><summary>Chronologie (${faits.length} j)</summary><ul class="articles">${faits.filter(j => sur(h[j][id])).map(j =>
+    `<li><a href="${esc(h[j][id].lien)}" target="_blank" rel="noopener noreferrer">${esc(h[j][id].titre)}<small>${new Date(j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} · ${esc(h[j][id].theme)} ↗</small></a></li>`).join('')}</ul></details>`;
+  }
   function vueActus(id) {
-    const l = (actus?.articles ?? []).filter(a => a.pays.includes(id) && sur(a));
-    const analyses = analysesDe(id), placees = new Set();
-    const a = actus?.alertes?.[id];
-    const themes = a ? [a, ...a.autres ?? []] : [];
-    const chaud = notif(id)?.theme;
-    const groupes = l.reduce((m, x) => m.set(x.theme ?? 'Autres titres', [...m.get(x.theme ?? 'Autres titres') ?? [], x]), new Map());
-    const rang = t => {
-      if (t === chaud) return 0;
-      if (t === 'Rappels et histoire') return 8;
-      const c = themes.find(x => x.theme === t)?.couleur;
-      return c ? 6 - ordre[c] : 7;
-    };
-    const blocs = [...groupes].sort((x, y) => rang(x[0]) - rang(y[0])).map(([t, g]) => {
-      const c = themes.find(x => x.theme === t)?.couleur;
-      const tries = [...g].sort((x, y) => enFrancais(y) - enFrancais(x) || y.date - x.date);
-      const liees = analyses.filter(x => x.theme === t && !placees.has(x.lien)).slice(0, 2);
-      liees.forEach(x => placees.add(x.lien));
-      const medias = new Set(g.map(x => x.source)).size;
-      return `<h3${c ? ` class="${c}"` : ''}>${esc(t)}${medias > 1 ? ` · ${medias} médias` : ''}</h3>${liste(tries, 1)}${fond(liees)}`;
-    });
-    if (!l.length) blocs.push(`<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>`);
-    blocs.push(fond(analyses.filter(x => !placees.has(x.lien)).slice(0, placees.size ? 1 : 2)));
-    return blocs.join('');
+    const index = parLien(), placees = new Set();
+    const evts = (actus?.evenements ?? []).filter(e => e.pays.includes(id))
+      .sort((a, b) => ORDRE[b.couleur] - ORDRE[a.couleur] || b.medias - a.medias || b.date - a.date);
+    const pris = new Set(evts.flatMap(e => e.liens));
+    const reste = [...index.values()].filter(a => a.pays.includes(id) && !pris.has(a.lien));
+    const rappels = reste.filter(a => a.theme === 'Rappels et histoire'), autres = reste.filter(a => a.theme !== 'Rappels et histoire');
+    const cartes = evts.map(e => carte(e, index, placees, e.pays.length > 1, id)).join('');
+    const restantes = analysesDe(id).filter(a => !placees.has(a.lien)).slice(0, placees.size ? 1 : 2);
+    return [cartes, autres.length ? `<h3>Autres titres</h3>${liste(autres, 2)}` : '',
+      rappels.length ? `<h3>Rappels et histoire</h3>${liste(rappels, 1)}` : '', fond(restantes),
+      !cartes && !reste.length ? `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>` : '', frise(id)].join('');
   }
-  function vueAnalyses(id) {
+  const vueAnalyses = id => {
     const l = analysesDe(id);
-    return l.length ? liste(l, 8) : '<p class="source">Aucune analyse sur ce pays pour le moment. Elles s’accumulent au fil des collectes.</p>';
-  }
+    return l.length ? liste(l, 8, ['autre analyse', 'autres analyses']) : '<p class="source">Aucune analyse sur ce pays pour le moment. Elles s’accumulent au fil des collectes.</p>';
+  };
   function vuePays(id) {
     const p = pays[id], d = dyn.pays[id] ?? {};
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
     const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
+    const an = x => `<small>(${esc(x.an)})</small>`;
     const lignes = [['Régime', esc(p.regime ?? '')]];
     const { etat: e, gouvernement: g } = d;
     if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
@@ -259,40 +336,51 @@ const titreCourt = f => {
     }
     if (d.parlement) lignes.push(['Parlement', esc(d.parlement)]);
     if (d.population) lignes.push(['Population', `${(d.population.v < 1e6 ? entier : nf).format(d.population.v)} <small>(${esc(d.population.an)})${rang(rangPop, 'rang')}</small>`]);
+    if (p.superficie > 0) lignes.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
     if (d.pib) lignes.push(['PIB', `${entier.format(d.pib.v / 1e9)} milliards $ <small>(${esc(d.pib.an)})${rang(rangPib, 'mondial')}</small>`]);
     if (parHab(d)) lignes.push(['PIB par hab.', `${entier.format(parHab(d))} $ <small>${rang(rangHab, 'mondial').slice(3)}</small>`]);
+    if (d.esperance) lignes.push(['Espérance de vie', `${dec.format(d.esperance.v)} ans <small>(${esc(d.esperance.an)})${rang(rangVie, 'mondial')}</small>`]);
+    if (d.inflation) lignes.push(['Inflation', `${dec.format(d.inflation.v)} % ${an(d.inflation)}`]);
+    if (d.chomage) lignes.push(['Chômage', `${dec.format(d.chomage.v)} % ${an(d.chomage)}`]);
     lignes.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
     if (p.fete) lignes.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) lignes.push(['Alliances', esc(groupes.join(', '))]);
     return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+      ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
     choisi = { id, ll: ll ?? point(id) };
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
+    map.setFilter('voisins', dans(p.voisins ?? []));
     reticule.hidden = true;
     void reticule.offsetWidth; // relance l'animation
     reticule.hidden = false;
     suivreReticule();
+    actif(null);
+    // Le bouton retour du téléphone referme la fiche, et l'adresse se partage.
+    if (location.hash !== '#' + id) history[location.hash ? 'replaceState' : 'pushState'](null, '', '#' + id);
     const badges = [a && `<span class="badge ${a.couleur}">${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</span>`,
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
-    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()"><div><h2>${esc(p.nom)}</h2><p>${esc(p.capitale)}</p>${badges}</div>`,
+    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
       [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], [`Comprendre${analysesDe(id).length ? ' ' + analysesDe(id).length : ''}`, vueAnalyses(id)]], a || fete ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];
-    $('#alliances').hidden = true;
-    $('#calques').setAttribute('aria-expanded', false);
     ouvrir(id);
     const zoom = p.superficie < 3000 ? 6 : p.superficie < 100000 ? 4.5 : p.superficie < 2e6 ? 3 : 2;
     map.easeTo({ center: point(id), zoom, duration: mouvement ? 900 : 0, offset: [0, mobile() ? -innerHeight * .2 : 0] });
   }
+  const depuisAdresse = () => {
+    const id = location.hash.slice(1);
+    if (pays[id]) aller(id); else if (!fiche.hidden && choisi) fermer();
+  };
+  addEventListener('popstate', depuisAdresse);
 
-  // Au doigt : on cherche autour du point touché ; si plusieurs pays, on demande.
   map.on('click', e => {
     const { x, y } = e.point, r = 14, layers = ['petits', 'terres'];
     const sous = map.queryRenderedFeatures(e.point, { layers });
@@ -302,84 +390,103 @@ const titreCourt = f => {
     const direct = sous.map(f => f.properties.id).find(id => pays[id]);
     if (ids.length === 1 || (map.getZoom() >= 5 && direct)) return ouvrir(direct ?? ids[0], [e.lngLat.lng, e.lngLat.lat]);
     fermer();
-    afficher('<div><h2>Quel pays ?</h2></div>', [['', ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]], 0);
+    afficher('<div><h2>Quel pays ?</h2></div>', [['', ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]]);
   });
 
-  $('#fil').onclick = () => {
-    fermer();
-    const l = alertesTriees();
-    const alertes = Object.entries(COULEURS).map(([c, [, nom]]) => {
-      const g = l.filter(x => x[1].couleur === c);
-      return g.length ? `<h3 class="${c}">${nom}</h3>` + g.map(([id, a]) => `<button type="button" class="choix" data-id="${id}"><i class="puce ${c}">${ICONES[a.theme] ?? '!'}</i>${esc(pays[id].nom)}<small>${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</small></button>`).join('') : '';
+  /* ---------- Barre du bas ---------- */
+  function lePoint() {
+    const index = parLien(), placees = new Set();
+    const evts = (actus?.evenements ?? []).filter(e => !masquees.has(e.couleur));
+    const majeurs = evts.slice(0, 7).map(e => carte(e, index, placees, true)).join('');
+    const alertes = alertesTriees(), parCouleur = Object.entries(COULEURS).map(([c, [, nom]]) => {
+      const g = alertes.filter(x => x[1].couleur === c);
+      return g.length ? `<h3 class="${c}">${nom} (${g.length})</h3>` + g.map(([id, a]) => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}<small>${ICONES[a.theme] ?? ''} ${esc(a.theme)}</small></button>`).join('') : '';
     }).join('');
-    const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}"><i class="puce">★</i>${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
+    const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}">${pays[id].fete === jour() ? '🎉' : '★'} ${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
-    afficher('<div><h2>Veille</h2></div>', [
-      ['Alertes', `${alertes || '<p>Aucune alerte.</p>'}<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`],
+    const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
+    afficher(`<div><h2>Le point</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
+      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
+      [`Pays ${alertes.length}`, parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
-    ], 0);
-  };
-
-  let actif = null;
-  for (const nom of Object.keys(alliances)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = nom;
-    b.setAttribute('aria-pressed', false);
-    b.onclick = () => {
-      actif = actif === nom ? null : nom;
-      $('#alliances').querySelectorAll('button:not(.filtre)').forEach(x => x.setAttribute('aria-pressed', x.textContent === actif));
-      map.setFilter('membres', ['in', ['get', 'id'], ['literal', actif ? alliances[actif].split(' ') : []]]);
-      $('#calques').textContent = actif ?? 'Calques';
-      $('#alliances').hidden = true;
-      $('#calques').setAttribute('aria-expanded', false);
-    };
-    $('#alliances').append(b);
+    ]);
   }
-  // Filtres par couleur de notification.
-  for (const [c, [, nom]] of Object.entries(COULEURS)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `filtre ${c}`;
-    b.textContent = '● ' + nom.split(' :')[0];
-    b.setAttribute('aria-pressed', true);
-    b.onclick = () => {
+  function panneauCalques() {
+    const bouton = (cle, nom) => `<button type="button" class="choix" data-calque="${esc(cle)}" aria-pressed="${calque === cle}">${esc(nom)}</button>`;
+    const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
+    afficher('<div><h2>Calques</h2><p>Colorer le globe</p></div>', [['', `<h3>Notifications</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
+      <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}</div>
+      <h3>Carte thématique</h3>${bouton('', 'Actualité (par défaut)')}${Object.entries(CALQUES).filter(([k]) => !k.startsWith('a:')).map(([k, c]) => bouton(k, c.titre)).join('')}
+      <h3>Alliances</h3>${Object.keys(alliances).map(n => bouton('a:' + n, n)).join('')}`]]);
+    corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
+      calque = b.dataset.calque || null;
+      regler('calque', calque);
+      peindre();
+      dessiner();
+      fermer();
+    });
+    corps.querySelectorAll('[data-couleur]').forEach(b => b.onclick = () => {
+      const c = b.dataset.couleur;
       masquees.has(c) ? masquees.delete(c) : masquees.add(c);
       b.setAttribute('aria-pressed', !masquees.has(c));
-      dessinerAlertes();
-    };
-    $('#alliances').append(b);
+      regler('masquees', [...masquees]);
+      dessiner();
+    });
+    corps.querySelectorAll('[data-option]').forEach(b => b.onclick = () => {
+      if (b.dataset.option === 'muette') { muette = !muette; regler('muette', muette); placer(); b.setAttribute('aria-pressed', !muette); }
+      else { jourNuit = !jourNuit; regler('nuit', jourNuit); map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none'); b.setAttribute('aria-pressed', jourNuit); }
+    });
   }
-  $('#calques').onclick = e => {
-    const nav = $('#alliances');
-    nav.hidden = !nav.hidden;
-    e.currentTarget.setAttribute('aria-expanded', !nav.hidden);
-  };
-
-  const champ = $('#recherche'), resultats = $('#resultats');
-  const trouver = () => {
-    const q = norm(champ.value.trim());
-    return q ? Object.keys(pays).filter(id => norm(pays[id].nom).includes(q))
-      .sort((a, b) => norm(pays[b].nom).startsWith(q) - norm(pays[a].nom).startsWith(q)).slice(0, 6) : [];
-  };
-  const prendre = id => { resultats.hidden = true; champ.value = ''; champ.blur(); aller(id); };
-  champ.oninput = () => {
-    const ids = trouver();
-    resultats.hidden = !ids.length;
-    resultats.innerHTML = ids.map(id => `<li><button type="button" data-id="${id}">${esc(pays[id].nom)}</button></li>`).join('');
-    resultats.querySelectorAll('button').forEach(b => b.onclick = () => prendre(b.dataset.id));
-  };
-  champ.onkeydown = e => { const [id] = trouver(); if (e.key === 'Enter' && id) prendre(id); };
-
-  // À la réouverture de l'application, on relit les actualités.
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible' || Date.now() - charge.t < 6e5) return;
-    charge.t = Date.now();
-    const neuf = await chargerActus();
-    if (neuf) { actus = neuf; dessinerAlertes(); }
+  function chercher() {
+    const tous = Object.keys(pays).filter(id => pays[id].onu || pays[id].regime && pays[id].capitale).sort((a, b) => pays[a].nom.localeCompare(pays[b].nom, 'fr'));
+    const bouton = id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}<small>${esc(pays[id].capitale)}</small></button>`;
+    const parRegion = () => ['Afrique', 'Amériques', 'Asie', 'Europe', 'Océanie'].map(r => {
+      const l = tous.filter(id => pays[id].onu && pays[id].region === r);
+      return `<details><summary>${r} (${l.length})</summary>${l.map(bouton).join('')}</details>`;
+    }).join('');
+    const trouver = q => tous.filter(id => norm(pays[id].nom).includes(q) || norm(pays[id].capitale).includes(q))
+      .sort((a, b) => norm(pays[b].nom).startsWith(q) - norm(pays[a].nom).startsWith(q)).slice(0, 20);
+    afficher('<div><h2>Pays</h2><p>Par nom ou capitale</p></div>', [['', `<input id="recherche" type="search" placeholder="Rechercher un pays ou une capitale" autocomplete="off" aria-label="Rechercher"><div id="resultats">${parRegion()}</div>`]]);
+    fiche.classList.add('plein');
+    const champ = $('#recherche'), zone = $('#resultats');
+    brancher(zone);
+    champ.oninput = () => {
+      const q = norm(champ.value.trim());
+      zone.innerHTML = q ? trouver(q).map(bouton).join('') || '<p class="source">Aucun pays trouvé.</p>' : parRegion();
+      brancher(zone);
+    };
+    champ.onkeydown = e => { const [id] = trouver(norm(champ.value.trim())); if (e.key === 'Enter' && champ.value.trim() && id) { champ.blur(); fiche.classList.remove('plein'); aller(id); } };
+  }
+  const VUES = { globe: () => { fermer(); map.easeTo({ zoom: mobile() ? 1.3 : 2, duration: mouvement ? 700 : 0 }); }, point: lePoint, calques: panneauCalques, chercher };
+  document.querySelectorAll('#barre button').forEach(b => b.onclick = () => {
+    const vue = b.dataset.vue, ouverte = b.getAttribute('aria-current') === 'true' && !fiche.hidden;
+    fiche.classList.remove('plein');
+    if (ouverte && vue !== 'globe') return fermer();
+    deselectionner();
+    VUES[vue]();
+    actif(vue);
   });
+  actif('globe');
+
+  map.on('load', () => {
+    document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+    map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none');
+    peindre();
+    dessiner();
+    depuisAdresse();
+  });
+  setInterval(() => map.getSource('nuit')?.setData(nuit()), 6e5);
+  // Actualités relues au retour sur l'application et toutes les 15 minutes à l'écran.
+  async function rafraichir() {
+    if (document.visibilityState !== 'visible' || Date.now() - chargeA < 6e5) return;
+    chargeA = Date.now();
+    const neuf = await chargerActus();
+    if (neuf) { actus = neuf; peindre(); dessiner(); }
+  }
+  document.addEventListener('visibilitychange', rafraichir);
+  setInterval(rafraichir, 9e5);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
 })().catch(e => {
   console.error(e);
-  document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;bottom:20px;left:20px">Chargement impossible. Rechargez la page.</p>');
+  document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;top:40px;left:20px">Chargement impossible. Rechargez la page.</p>');
 });

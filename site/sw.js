@@ -1,6 +1,6 @@
 // Réseau d'abord, copie locale si le réseau manque.
-const CACHE = 'atlas-v5';
-const BASE = ['./', 'style.css', 'app.js', 'icone.svg', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css',
+const CACHE = 'atlas-v6';
+const BASE = ['./', 'style.css', 'app.js', 'icone.svg', 'icone-180.png', 'manifest.webmanifest', 'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css',
   'data/frontieres.geojson', 'data/pays.json', 'data/alliances.json', 'data/dynamique.json'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE).then(() => c.add('data/actus.json').catch(() => {}))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

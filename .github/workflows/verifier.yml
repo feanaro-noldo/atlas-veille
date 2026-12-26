@@ -16,3 +16,5 @@ jobs:
       - run: node scripts/fetch-news.mjs
       - name: Aperçu du rattachement
         run: node -e 'const d=require("./site/data/actus.json");for(const a of [...d.articles.slice(0,60),...d.analyses])console.log(a.source,"|",a.pays.join(","),"|",a.theme||"-","|",a.titre);console.log(JSON.stringify(d.alertes))'
+      - name: Aperçu des événements
+        run: node -e 'for(const e of require("./site/data/actus.json").evenements.filter(e=>e.liens.length>1))console.log("EVT",e.medias,e.liens.length,e.couleur,e.pays.join(","),"|",e.titre)'

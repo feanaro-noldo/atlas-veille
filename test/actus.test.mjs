@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
+import { THEMES } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lireFlux, dictionnaire, reperer, theme, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -111,4 +113,27 @@ test('actualités : 48 h réelles, plafond sans perdre de média', () => {
   assert.ok(!r.some(x => x.source === 'El País'));
   // Un titre revu garde sa première date.
   assert.equal(cumuler([a(1, 'Le Monde', 100 * h)], [a(1, 'Le Monde', 90 * h)], 100 * h, { jours: 2 })[0].date, 90 * h);
+});
+
+test('événements : regroupement entre langues et mémoire', () => {
+  const t = Date.parse('2026-12-26T08:00Z');
+  const a = (titre, source, pays, theme = 'Conflit armé') => ({ titre, source, pays, theme, date: t, lien: `https://x.test/${source}${titre.length}` });
+  const l = evenements([
+    a('Missile russe abattu en Finlande', 'Le Monde', ['FIN', 'RUS']),
+    a('Finlandia derriba un misil ruso', 'El País', ['FIN', 'RUS']),
+    a('Russian missile shot down over Finland', 'BBC News', ['FIN', 'RUS']),
+    a('Frappes massives sur Kyiv', 'France 24', ['UKR', 'RUS']),
+  ], THEMES);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].medias, 3);
+  assert.equal(l[0].titre, 'Missile russe abattu en Finlande');
+  const h = memoriser({ '2026-10-01': { FRA: {} } }, l, t);
+  assert.deepEqual(Object.keys(h), ['2026-12-26']);
+  assert.equal(h['2026-12-26'].RUS.medias, 3);
+});
+
+test('événements : le nom du pays ne suffit pas à regrouper', () => {
+  const t = Date.now(), noms = racinesDesNoms(['Ukraine', 'Russie', 'Russia']);
+  const a = (titre, n) => ({ titre, source: 'BBC News', pays: ['UKR', 'RUS'], theme: 'Conflit armé', date: t, lien: `https://x.test/${n}` });
+  assert.equal(evenements([a('Ukraine : la Russie frappe une gare', 1), a('Russie : un dépôt brûle après un tir de l’Ukraine', 2)], THEMES, noms).length, 2);
 });

@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; child-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#030913">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Atlas Veille</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
+<link rel="apple-touch-icon" href="icone-180.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,20 +20,21 @@
 <div id="radar" aria-hidden="true"></div>
 <header>
   <div class="titre">ATLAS<span>//VEILLE</span></div>
-  <div class="barre">
-    <input id="recherche" type="search" placeholder="Rechercher un pays" autocomplete="off" aria-label="Rechercher un pays">
-    <button id="fil" type="button">Alertes</button>
-    <button id="calques" type="button" aria-expanded="false" aria-controls="alliances">Calques</button>
-  </div>
-  <ul id="resultats" hidden></ul>
-  <nav id="alliances" aria-label="Alliances" hidden></nav>
+  <div id="etat" role="status"></div>
 </header>
+<div id="legende" hidden></div>
 <div id="reticule" hidden><span>CIBLE VERROUILLÉE</span></div>
 <section id="fiche" hidden aria-live="polite">
   <div class="tete"><div class="poignee" aria-hidden="true"></div><div id="entete"></div>
     <button class="fermer" type="button" aria-label="Fermer">×</button><nav id="onglets" role="tablist"></nav></div>
   <div id="corps"></div>
 </section>
+<nav id="barre" aria-label="Navigation">
+  <button type="button" data-vue="globe"><i>◎</i>Globe</button>
+  <button type="button" data-vue="point"><i>▤</i>Le point<b id="compte"></b></button>
+  <button type="button" data-vue="calques"><i>◫</i>Calques</button>
+  <button type="button" data-vue="chercher"><i>⌕</i>Pays</button>
+</nav>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="app.js"></script>
 </body>

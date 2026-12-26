@@ -76,6 +76,9 @@ let echecs = 0;
 for (const tache of [
   () => banqueMondiale('SP.POP.TOTL', 'population'),
   () => banqueMondiale('NY.GDP.MKTP.CD', 'pib'),
+  () => banqueMondiale('SP.DYN.LE00.IN', 'esperance'),
+  () => banqueMondiale('FP.CPI.TOTL.ZG', 'inflation'),
+  () => banqueMondiale('SL.UEM.TOTL.ZS', 'chomage'),
   dirigeants,
   partisEtParlements,
 ]) {
@@ -84,7 +87,7 @@ for (const tache of [
 // Corrections manuelles, prioritaires, appliquées même si une source a échoué.
 for (const [id, roles] of Object.entries(JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'))))
   for (const [role, v] of Object.entries(roles)) fiche(id)[role] = { parti: fiche(id)[role]?.nom === v.nom ? fiche(id)[role].parti : undefined, ...v };
-if (echecs < 4) {
+if (echecs < 7) {
   data.maj = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(out, JSON.stringify(data));
 }

@@ -1,1 +1,1 @@
-{"name":"Atlas Veille","short_name":"Atlas","start_url":".","display":"standalone","background_color":"#050b14","theme_color":"#050b14","icons":[{"src":"icone.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"Atlas Veille","short_name":"Atlas","lang":"fr","start_url":".","scope":".","display":"standalone","background_color":"#030913","theme_color":"#030913","icons":[{"src":"icone.svg","sizes":"any","type":"image/svg+xml"},{"src":"icone-180.png","sizes":"180x180","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
