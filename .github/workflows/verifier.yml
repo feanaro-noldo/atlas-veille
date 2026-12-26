@@ -15,4 +15,4 @@ jobs:
       - run: node --test test/*.test.mjs
       - run: node scripts/fetch-news.mjs
       - name: Aperçu du rattachement
-        run: node -e 'const d=require("./site/data/actus.json");for(const a of [...d.articles,...d.analyses].slice(0,60))console.log(a.source,"|",a.pays.join(","),"|",a.theme||"-","|",a.titre);console.log(JSON.stringify(d.alertes))'
+        run: node -e 'const d=require("./site/data/actus.json");for(const a of [...d.articles.slice(0,60),...d.analyses])console.log(a.source,"|",a.pays.join(","),"|",a.theme||"-","|",a.titre);console.log(JSON.stringify(d.alertes))'
