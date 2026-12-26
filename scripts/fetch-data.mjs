@@ -149,12 +149,15 @@ async function elections() {
 
   const nus = t => t.replace(/[_\s]+/g, ' ').replace(/ \(.*\)$/, '').toLowerCase();
   for (const f of Object.values(data.pays)) for (const x of [f.etat, f.gouvernement]) if (x) delete x.elu;
-  const bilan = [];
+  const bilan = [], aLaMain = JSON.parse(fs.readFileSync('scripts/manual/elections.json'));
   for (const [id, x] of chefs) {
     const noms = vainqueur(textes[articles[id]] ?? '');
     if (noms.some(n => (titres[x.qid] && nus(n) === nus(titres[x.qid])) || memePersonne(n, x.nom))) x.elu = dates[id].slice(0, 4);
     const connue = gagnees[x.qid]?.slice(0, 4);
     if (connue && !(x.elu >= connue)) x.elu = connue;
+    // Un vote antérieur de plus d'un an à la prise de fonctions n'est pas celui qui l'a porté au pouvoir.
+    if (+x.elu < +x.depuis - 1) delete x.elu;
+    if (aLaMain[id]?.nom === x.nom) x.elu = aLaMain[id].annee;
     bilan.push(`${id} ${x.nom} : ${x.elu ? `élection ${x.elu}` : `au pouvoir ${x.depuis ?? '?'}`}${x.elu || !noms.length ? '' : ` (vainqueur cité : ${noms[0]}, ${dates[id].slice(0, 4)})`}`);
   }
   console.log(bilan.join('\n'));
