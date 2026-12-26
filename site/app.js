@@ -435,7 +435,8 @@ function nuit(date = new Date()) {
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
     afficher(`<div><h2>Le point</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
-      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + (longs ? `<h3>Guerres au long cours</h3>${longs}` : '') + pied],
+      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
+      [`Guerres ${suivis.size}`, longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
       [`Pays ${alertes.length}`, parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
     ]);

@@ -21,16 +21,3 @@ jobs:
       # Permet de relire la collecte réelle depuis le journal (le site de développement n'a pas accès aux flux).
       - name: Collecte complète
         run: echo "DEBUT_ACTUS"; gzip -9c site/data/actus.json | base64 -w 200; echo "FIN_ACTUS"
-      - name: Essai de flux candidats
-        run: |
-          cat > /tmp/essai.mjs <<'FIN'
-          const { lireFlux } = await import(process.cwd() + '/scripts/actus-lib.mjs');
-          for (const u of ['https://news.un.org/feed/subscribe/fr/news/all/rss.xml', 'https://www.rfi.fr/fr/monde/rss', 'https://www.courrierinternational.com/feed/all/rss.xml',
-            'https://theconversation.com/fr/international/articles.atom', 'https://www.vie-publique.fr/panorama.xml', 'https://www.vie-publique.fr/en-bref.xml', 'https://orientxxi.info/spip.php?page=backend&lang=fr',
-            'https://www.aljazeera.com/xml/rss/all.xml', 'https://rss.dw.com/rdf/rss-fr-all', 'https://rss.dw.com/xml/rss-en-world', 'https://www.theguardian.com/world/rss', 'https://www.iris-france.org/feed/', 'https://www.ifri.org/fr/rss.xml']) {
-            try { const r = await fetch(u, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'atlas-veille/0.1 (lecteur RSS personnel)' } });
-              const l = lireFlux(await r.text()); console.log('FLUX', r.status, l.length, u, '|', l[0]?.titre?.slice(0, 60) ?? ''); }
-            catch (e) { console.log('FLUX ERR', u, e.message); }
-          }
-          FIN
-          node /tmp/essai.mjs

@@ -108,6 +108,8 @@ summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var
 .evt,.choix,.fond,.bandeau,#legende{border-radius:10px}
 .fond{border-radius:0 10px 10px 0}
 .evt{background:rgba(255,255,255,.025);padding:10px 12px}
+.evt .meta{flex-wrap:wrap;row-gap:2px}
+#onglets button{white-space:nowrap}
 .evt.une{background:color-mix(in srgb,var(--c) 10%,transparent)}
 .evt.une>.articles li:first-child{font-size:17px}
 h3{margin:16px 0 8px;font-weight:600}
