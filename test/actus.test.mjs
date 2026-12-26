@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
-import { THEMES } from '../scripts/actus-lib.mjs';
+import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -148,4 +148,12 @@ test('dossier de guerre réuni entre langues, titres légers écartés', () => {
   assert.equal(l[0].medias, 3);
   assert.ok(estLeger('South African influencer found dead') && estLeger("Where's Santa? Trump answers"));
   assert.ok(!estLeger('Noël : trêve dans la guerre en Birmanie') && !estLeger('Le Bangladesh vote'));
+});
+
+test('RFI et France 24 : un seul média ; acteurs lisibles', () => {
+  assert.equal(compterMedias([{ source: 'RFI' }, { source: 'France 24' }, { source: 'Le Monde' }]), 2);
+  for (const [nom, mots, role] of JSON.parse(fs.readFileSync(new URL('../site/data/acteurs.json', import.meta.url)))) {
+    assert.ok(nom && role);
+    new RegExp(mots, 'u');
+  }
 });

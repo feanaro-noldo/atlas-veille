@@ -46,6 +46,12 @@ leurs rubriques ou leur résumé, conservées 120 jours (12 au plus par pays) et
 - Noms et capitales : world-countries (ODbL). Drapeaux : flag-icons (MIT). Carte : MapLibre GL JS (BSD).
 - Régimes, religions, fêtes nationales et alliances : saisie manuelle indicative (`scripts/manual/`, `site/data/alliances.json`), à vérifier.
 
+## Hors radar et acteurs
+
+L'onglet « Hors radar » liste par continent les pays peu présents dans la presse suivie (liste `COUVERTS` de
+`site/app.js`). « Les acteurs » réunit les organisations citées (`site/data/acteurs.json`, saisie manuelle) et les
+responsables des pays concernés. RFI et France 24 comptent pour un seul média.
+
 ## Événements et mémoire
 
 Pour les conflits, les catastrophes naturelles et la presse, les titres d'un même thème sur les mêmes pays forment un

@@ -10,6 +10,9 @@ const ICONES = { 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accide
   'Attentat et violences': '!', 'Mouvement social': '≋', 'Crise politique': '↯', 'Crise diplomatique': '≠', 'Cyberattaque': '#',
   'Libertés et presse': '✎', 'Élections': '✓', 'Loi et institutions': '§', 'Accord et diplomatie': '⇄', 'Économie': '€', 'Science, climat et culture': '✦' };
 const COULEURS = { rouge: ['#ff3b4e', 'Grave'], jaune: ['#ffd23f', 'Tensions'], bleu: ['#4d94ff', 'À connaître'], vert: ['#4ade80', 'Science et culture'] };
+// Pays très présents dans la presse suivie : les autres forment le « hors radar ».
+const COUVERTS = new Set('USA CHN RUS UKR FRA GBR DEU ITA ESP ISR PSE IRN JPN CAN'.split(' '));
+const REGIONS = ['Afrique', 'Amériques', 'Asie', 'Europe', 'Océanie'];
 const ORDRE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 // Pays sans poste de chef de gouvernement distinct.
 const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
@@ -56,10 +59,11 @@ function nuit(date = new Date()) {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
+    json('data/acteurs.json').catch(() => []),
   ]);
   actus = await chargerActus();
   let chargeA = Date.now();
@@ -135,7 +139,7 @@ function nuit(date = new Date()) {
   function placer() {
     const z = map.getZoom(), pris = [], nommes = [];
     for (const r of marques) {
-      const vu = devant(r.ll) && (r.niveau !== 1 || z >= 2.5);
+      const vu = devant(r.ll) && (r.niveau !== 1 || z >= 2.5 || !COUVERTS.has(r.id));
       if (vu) r.m.addTo(map); else r.m.remove();
       if (!vu) continue;
       const pt = map.project(r.ll);
@@ -174,7 +178,10 @@ function nuit(date = new Date()) {
   function dessiner() {
     marques.forEach(r => r.m.remove());
     const l = alertesTriees();
-    marques = [...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)), ...fetesDans(1).map(confettis)];
+    const signales = new Set(l.map(x => x[0]));
+    // Pays peu couverts dont les titres n'ont pas de thème : un point discret les signale quand même.
+    const discrets = [...new Set((actus?.articles ?? []).flatMap(a => a.pays))].filter(id => pays[id] && !COUVERTS.has(id) && !signales.has(id) && !actus?.alertes?.[id]);
+    marques = [...discrets.map(id => marquer(id, 1, '', 'discret', 'actualité hors radar')), ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)), ...fetesDans(1).map(confettis)];
     const forts = l.filter(([, a]) => a.niveau > 1);
     map.setFilter('teinte', calque ? RIEN : dans(forts.map(x => x[0])));
     map.setPaintProperty('teinte', 'fill-color', forts.length ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
@@ -297,6 +304,17 @@ function nuit(date = new Date()) {
   const parLien = () => new Map((actus?.articles ?? []).filter(sur).map(a => [a.lien, a]));
   const puces = (ids, sauf) => `<div class="puces">${ids.filter(id => pays[id] && id !== sauf).map(id => `<button type="button" class="puce" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}</div>`;
 
+  const motifs = acteurs.map(([nom, mots, role]) => [nom, new RegExp(`(?<![\\p{L}\\p{N}])(?:${mots})(?![\\p{L}\\p{N}])`, 'u'), role]);
+  function lesActeurs(ids, titres) {
+    const cites = motifs.filter(([, re]) => titres.some(a => re.test(a.titre))).map(([nom, , role]) => `<dt>${esc(nom)}</dt><dd>${esc(role)}</dd>`);
+    const etats = ids.filter(id => pays[id]).map(id => {
+      const p = pays[id], d = dyn.pays[id] ?? {};
+      const tetes = [...new Set([d.etat?.nom, d.gouvernement?.nom].filter(Boolean))].join(', ');
+      const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n).join(', ');
+      return `<dt>${esc(p.nom)}</dt><dd>${esc([SYSTEMES[p.systeme]?.[1], tetes].filter(Boolean).join(' · '))}${groupes ? `<br><small>${esc(groupes)}</small>` : ''}</dd>`;
+    });
+    return `<details class="acteurs"><summary>Les acteurs</summary><dl>${cites.join('')}${etats.join('')}</dl></details>`;
+  }
   // Une carte par événement : un titre, les autres repliés, l'analyse liée en dessous.
   function carte(e, index, placees, avecPays, ici) {
     const titres = e.liens.map(l => index.get(l)).filter(Boolean);
@@ -305,7 +323,7 @@ function nuit(date = new Date()) {
     const liees = (actus.analyses ?? []).filter(a => sur(a) && a.theme === e.theme && !placees.has(a.lien) && a.pays.some(p => e.pays.includes(p))).slice(0, 1);
     liees.forEach(a => placees.add(a.lien));
     return `<article class="evt ${e.couleur}"><div class="meta"><span>${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
-      ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${fond(liees)}</article>`;
+      ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${lesActeurs(e.pays, titres)}${fond(liees)}</article>`;
   }
   // Guerre au long cours : ses événements sont réunis à part pour ne pas occuper la une chaque jour.
   const MILITAIRE = ['Conflit armé', 'Accord et diplomatie', 'Crise diplomatique'];
@@ -317,7 +335,7 @@ function nuit(date = new Date()) {
     liees.forEach(a => placees.add(a.lien));
     const medias = new Set(titres.map(a => a.source)).size;
     return `<article class="evt dossier ${evts.some(e => e.couleur === 'rouge') ? 'rouge' : 'jaune'}"><div class="meta"><span>◆ ${esc(d.nom)}</span><span>${titres.length} titre${titres.length > 1 ? 's' : ''} · ${medias} média${medias > 1 ? 's' : ''} en 48 h</span></div>
-      <p class="depuis">${esc(d.depuis)}</p><p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${fond(liees)}</article>`;
+      <p class="depuis">${esc(d.depuis)}</p><p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
   }
   function frise(id) {
     const h = actus?.historique ?? {};
@@ -375,7 +393,7 @@ function nuit(date = new Date()) {
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme de l'État, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme de l'État, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Définitions des acteurs : saisie indicative. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
@@ -427,6 +445,21 @@ function nuit(date = new Date()) {
     for (const e of evts) { const d = dossierDe(e); if (d) suivis.set(d, [...suivis.get(d) ?? [], e]); }
     const longs = [...suivis].map(([d, l]) => carteDossier(d, l, index, placees)).join('');
     const majeurs = evts.filter(e => !dossierDe(e)).slice(0, 8).map((e, i) => carte(e, index, placees, true).replace('class="evt ', i ? 'class="evt ' : 'class="evt une ')).join('');
+    // Hors radar : les pays peu couverts absents de la une, rangés par continent.
+    const aLaUne = new Set(evts.filter(e => !dossierDe(e)).slice(0, 8).flatMap(e => e.pays));
+    const tous = [...index.values()].filter(a => a.theme !== 'Rappels et histoire');
+    const ailleurs = [...new Set(tous.flatMap(a => a.pays))].filter(id => pays[id] && !COUVERTS.has(id) && !aLaUne.has(id));
+    const vus = new Set();
+    const horsRadar = REGIONS.map(r => {
+      const l = ailleurs.filter(id => pays[id].region === r);
+      const cartes = l.map(id => {
+        const titres = tous.filter(a => a.pays.includes(id) && !vus.has(a.lien)).sort((a, b) => b.date - a.date);
+        if (!titres.length) return '';
+        titres.forEach(a => vus.add(a.lien));
+        return `<article class="evt ${notif(id)?.couleur ?? 'neutre'}"><div class="puces">${puces([id])}</div>${liste(titres, 1)}${lesActeurs([id], titres)}</article>`;
+      }).filter(Boolean);
+      return `<h3>${r} (${cartes.length})</h3>` + (cartes.join('') || '<p class="source">Aucun titre hors de la une depuis 48 h.</p>');
+    }).join('');
     const alertes = alertesTriees(), parCouleur = Object.entries(COULEURS).map(([c, [, nom]]) => {
       const g = alertes.filter(x => x[1].couleur === c);
       return g.length ? `<h3 class="${c}">${nom} (${g.length})</h3>` + g.map(([id, a]) => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}<small>${ICONES[a.theme] ?? ''} ${esc(a.theme)}</small></button>`).join('') : '';
@@ -435,9 +468,10 @@ function nuit(date = new Date()) {
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
     afficher(`<div><h2>Le point</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
-      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
-      [`Guerres ${suivis.size}`, longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
-      [`Pays ${alertes.length}`, parCouleur || '<p class="source">Aucune alerte.</p>'],
+      ['Une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
+      ['Hors radar', `<p class="source">Les pays peu couverts, hors de la une.</p>${horsRadar}`],
+      ['Guerres', longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
+      ['Alertes', parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
     ]);
   }

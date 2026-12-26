@@ -119,3 +119,10 @@ h3{margin:16px 0 8px;font-weight:600}
 .tuiles b{font-size:18px;font-weight:600}
 .depuis{margin:4px 0;color:var(--doux);font-size:12px}
 .dernier{margin:8px 0 0;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--trait)}
+.neutre{--c:var(--doux)}
+.repere.discret i{background:#cdeff7;border-color:#cdeff7;box-shadow:0 0 6px #cdeff7;width:8px;height:8px;left:18px;top:18px}
+.evt>.puces:first-child{margin:0}
+.acteurs dl{grid-template-columns:minmax(80px,28%) 1fr;gap:6px 10px;margin:0 0 6px;font-size:13px}
+.acteurs small{font-size:11px}
+#onglets{overflow-x:auto;scrollbar-width:none}
+#onglets button{flex:1 0 auto;padding:0 8px;letter-spacing:.02em}

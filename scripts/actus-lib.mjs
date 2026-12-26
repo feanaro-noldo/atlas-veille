@@ -122,6 +122,8 @@ export function estRappel(titre, maintenant = new Date()) {
 
 // Importance : nombre de médias différents (1 : point, 2 : repère, 3 et plus : repère pulsant).
 export const niveau = medias => Math.min(medias, 3);
+// Médias distincts : deux antennes d'un même groupe ne comptent qu'une fois.
+export const compterMedias = articles => new Set(articles.map(a => a.source === 'RFI' ? 'France 24' : a.source)).size;
 export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.niveau - a.niveau || b.medias - a.medias;
 
 export function alertes(articles) {
@@ -134,7 +136,7 @@ export function alertes(articles) {
   }
   const parPays = {};
   for (const { id, theme: t, liste } of groupes.values()) {
-    const medias = new Set(liste.map(a => a.source)).size;
+    const medias = compterMedias(liste);
     let n = niveau(medias);
     // Au moins dix morts annoncés : repère complet même avec une seule source.
     if (t.couleur === 'rouge' && liste.some(a => a.pays.length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
