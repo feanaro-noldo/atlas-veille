@@ -168,7 +168,8 @@ const titreCourt = f => {
   fiche.querySelector('.fermer').onclick = fermer;
   // Tirer l'en-tête vers le haut agrandit, vers le bas réduit puis ferme.
   let depart = null;
-  fiche.querySelector('.tete').addEventListener('pointerdown', e => { if (!e.target.closest('button')) depart = e.clientY; });
+  fiche.querySelector('.tete').addEventListener('pointerdown', e => { if (!e.target.closest('button')) { e.preventDefault(); depart = e.clientY; } });
+  addEventListener('pointercancel', () => { depart = null; });
   addEventListener('pointerup', e => {
     if (depart === null) return;
     const d = e.clientY - depart;
