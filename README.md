@@ -36,7 +36,7 @@ annoncés donnent un repère dès une source. Les alertes GDACS orange et rouges
 (anniversaires, histoire) ne déclenchent rien. Les confettis signalent la fête nationale.
 
 Les actualités restent 48 h même quand elles sortent des flux (10 au plus par pays et par thème, sans écarter un média).
-Les analyses (Le Monde diplomatique, Le Grand Continent, Alternatives économiques) sont rattachées par leur titre,
+Les analyses (Le Monde diplomatique, Le Grand Continent, Alternatives économiques, The Conversation, IRIS) sont rattachées par leur titre,
 leurs rubriques ou leur résumé, conservées 120 jours (12 au plus par pays) et proposées à côté de l'actualité.
 
 ## Sources et conventions

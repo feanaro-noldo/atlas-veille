@@ -8,5 +8,7 @@
  {"nom":"RFI","role":"alerte","urls":["https://www.rfi.fr/fr/afrique/rss"]},
  {"nom":"Le Monde diplomatique","role":"analyse","urls":["https://www.monde-diplomatique.fr/recents.xml","https://www.monde-diplomatique.fr/rss/","https://www.monde-diplomatique.fr/rss","https://www.monde-diplomatique.fr/?page=backend"]},
  {"nom":"Le Grand Continent","role":"analyse","urls":["https://legrandcontinent.eu/fr/feed/"]},
+ {"nom":"The Conversation","role":"analyse","urls":["https://theconversation.com/fr/international/articles.atom"]},
+ {"nom":"IRIS","role":"analyse","urls":["https://www.iris-france.org/feed/"]},
  {"nom":"Alternatives économiques","role":"analyse","urls":["https://www.alternatives-economiques.fr/flux-rss","https://www.alternatives-economiques.fr/rss.xml","https://www.alternatives-economiques.fr/rss"]}
 ]
