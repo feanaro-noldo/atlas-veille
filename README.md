@@ -55,7 +55,7 @@ responsables des pays concernés. RFI et France 24 comptent pour un seul média.
 ## Fiabilité des fiches
 
 Wikipédia fait référence pour le système et la forme de l'État, la religion officielle ou la laïcité, les courants
-religieux (Pew Research 2020, à partir de 10 %) et les fêtes nationales. `node scripts/fetch-references.mjs` refait le
+religieux (Pew Research 2020, à partir de 10 %) et leurs branches (tableaux par confession) et les fêtes nationales. `node scripts/fetch-references.mjs` refait le
 relevé (`scripts/manual/references.json`). Une fête n'est affichée que si la saisie et la liste concordent ; un champ
 non confirmé reste absent.
 

@@ -3,7 +3,14 @@
  "pays": {
   "AFG": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.999,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -16,8 +23,21 @@
   },
   "ALB": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.746,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.178,
+     "branches": [
+      "catholique",
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -30,7 +50,13 @@
   },
   "DZA": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.984,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -47,7 +73,14 @@
   },
   "AGO": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.93,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -60,7 +93,13 @@
   },
   "ARG": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.884,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -73,11 +112,18 @@
      "texte": "|9 July\n|[[Independence Day (Argentina)|Independence Day]]||Anniversary of the [[Argentine Declaration of Independence|Declaration of Independence]] from Spain in 1816."
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "ARM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.972,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -94,13 +140,30 @@
   },
   "ABW": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.818,
+     "branches": [
+      "catholique"
+     ]
+    }
    ]
   },
   "AUS": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.468,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.423,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -109,12 +172,23 @@
      "texte": "|26 January\n|[[Australia Day]]||It commemorates the establishment of a British prison settlement at [[Port Jackson]] in New Holland by Captain [[Arthur Phillip]] in 1788."
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "AUT": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.682,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.224,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -123,11 +197,19 @@
      "texte": "|26 October\n|[[Public holidays in Austria|Austrian National Day]]||It commemorates the enactment of the [[Declaration of Neutrality|Austrian Declaration of Neutrality]] in 1955."
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "AZE": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.947,
+     "branches": [
+      "chiite",
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -140,7 +222,13 @@
   },
   "BHS": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.975,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -153,9 +241,26 @@
   },
   "BHR": {
    "religions": [
-    "islam",
-    "christianisme",
-    "hindouisme"
+    {
+     "nom": "islam",
+     "part": 0.743,
+     "branches": [
+      "chiite",
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.135,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.115,
+     "branches": []
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -168,7 +273,13 @@
   },
   "BGD": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.911,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -185,8 +296,18 @@
   },
   "BRB": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.786,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.214,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -199,8 +320,18 @@
   },
   "BLR": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.851,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.138,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -213,8 +344,18 @@
   },
   "BEL": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.51,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.39,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -223,13 +364,29 @@
      "texte": "|21 July\n|[[Belgian National Day|National Day]]||It commemorates when [[Leopold I of Belgium|Leopold of Saxe-Coburg-Saalfeld]] takes the oath as the first [[List of Belgian monarchs|King of the Belgians]] in 1831."
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "BLZ": {
    "religions": [
-    "christianisme",
-    "sans religion",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.744,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.154,
+     "branches": []
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.103,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -242,9 +399,26 @@
   },
   "BEN": {
    "religions": [
-    "christianisme",
-    "islam",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.533,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.314,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.105,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -257,8 +431,18 @@
   },
   "BTN": {
    "religions": [
-    "bouddhisme",
-    "hindouisme"
+    {
+     "nom": "bouddhisme",
+     "part": 0.753,
+     "branches": [
+      "vajrayana"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.221,
+     "branches": []
+    }
    ],
    "fetes": [
     {
@@ -270,7 +454,13 @@
   },
   "BOL": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.889,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -283,16 +473,40 @@
   },
   "BIH": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.536,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.445,
+     "branches": [
+      "orthodoxe",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "BWA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.823,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.148,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -305,8 +519,19 @@
   },
   "BRA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.807,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.135,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -315,11 +540,18 @@
      "texte": "|7 September\n|[[Independence Day (Brazil)|Independence Day]]||Anniversary of the [[Independence of Brazil|Declaration of Independence]] from Portugal in 1822."
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "BRN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.822,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -332,9 +564,25 @@
   },
   "BGR": {
    "religions": [
-    "christianisme",
-    "islam",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.795,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.102,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.101,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -347,8 +595,21 @@
   },
   "BFA": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.674,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.28,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -360,7 +621,13 @@
   },
   "BDI": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.949,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -373,7 +640,13 @@
   },
   "KHM": {
    "religions": [
-    "bouddhisme"
+    {
+     "nom": "bouddhisme",
+     "part": 0.971,
+     "branches": [
+      "theravada"
+     ]
+    }
    ],
    "officielle": "bouddhisme",
    "fetes": [
@@ -386,8 +659,21 @@
   },
   "CMR": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.698,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.251,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -400,8 +686,19 @@
   },
   "CAN": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.533,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.346,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -410,12 +707,23 @@
      "texte": "|1 July\n|[[Canada Day]]||It commemorates the creation of [[Canadian Confederation]], the process by [[Province of Canada]], [[Nova Scotia]], and [[New Brunswick]] were united into one federation called the Dominion of Canada in 1867."
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "CPV": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.784,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.216,
+     "branches": []
+    }
    ],
    "fetes": [
     {
@@ -427,8 +735,21 @@
   },
   "TCD": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.564,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.389,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -441,8 +762,18 @@
   },
   "CHL": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.684,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.303,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -455,7 +786,11 @@
   },
   "CHN": {
    "religions": [
-    "sans religion"
+    {
+     "nom": "sans religion",
+     "part": 0.896,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -468,7 +803,13 @@
   },
   "COL": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.863,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -481,7 +822,13 @@
   },
   "COM": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.988,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -494,8 +841,18 @@
   },
   "CRI": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.879,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.101,
+     "branches": []
+    }
    ],
    "officielle": "catholicisme",
    "fetes": [
@@ -508,7 +865,13 @@
   },
   "HRV": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.909,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -521,9 +884,23 @@
   },
   "CUB": {
    "religions": [
-    "christianisme",
-    "sans religion",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.606,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.216,
+     "branches": []
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.174,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -540,8 +917,20 @@
   },
   "CYP": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.677,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.246,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -554,8 +943,18 @@
   },
   "CZE": {
    "religions": [
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.728,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.264,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -568,15 +967,31 @@
   },
   "COD": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.963,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "forme": "République"
   },
   "DNK": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.768,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.166,
+     "branches": []
+    }
    ],
    "officielle": "luthéranisme",
    "fetes": [
@@ -589,7 +1004,13 @@
   },
   "DJI": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.973,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -602,8 +1023,18 @@
   },
   "DOM": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.777,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.196,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -616,7 +1047,13 @@
   },
   "ECU": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.885,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -629,7 +1066,13 @@
   },
   "EGY": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.952,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -642,8 +1085,19 @@
   },
   "SLV": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.872,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.119,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -656,7 +1110,13 @@
   },
   "GNQ": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.884,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -669,8 +1129,20 @@
   },
   "ERI": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.517,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.468,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -682,8 +1154,18 @@
   },
   "EST": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.526,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.436,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -696,7 +1178,13 @@
   },
   "SWZ": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.933,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -709,8 +1197,21 @@
   },
   "ETH": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.616,
+     "branches": [
+      "orthodoxe",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.362,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -719,11 +1220,19 @@
      "texte": "|28 May\n|[[Downfall of the Derg Day]]||The Derg regime is defeated in 1991"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "FSM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 1,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -732,12 +1241,23 @@
      "texte": "|3 November\n|Independence Day||Independence from the US-administered [[Trust Territory of the Pacific Islands|UN Trusteeship]] in 1979"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "FJI": {
    "religions": [
-    "christianisme",
-    "hindouisme"
+    {
+     "nom": "christianisme",
+     "part": 0.703,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.242,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -750,8 +1270,18 @@
   },
   "FIN": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.723,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.251,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -764,8 +1294,18 @@
   },
   "FRA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.465,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.426,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -778,18 +1318,39 @@
   },
   "GUF": {
    "religions": [
-    "christianisme",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.828,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.103,
+     "branches": []
+    }
    ]
   },
   "PYF": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.929,
+     "branches": []
+    }
    ]
   },
   "GAB": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.836,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -802,7 +1363,13 @@
   },
   "GMB": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.968,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -815,8 +1382,20 @@
   },
   "GEO": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.882,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.105,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -829,8 +1408,19 @@
   },
   "DEU": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.562,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.361,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -839,12 +1429,25 @@
      "texte": "|3 October\n|[[German Unity Day]]||Unification of [[West Germany]] and [[East Germany]] in 1990"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "GHA": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.713,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.199,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -857,7 +1460,13 @@
   },
   "GRC": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.894,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "officielle": "orthodoxie",
    "fetes": [
@@ -874,7 +1483,14 @@
   },
   "GRD": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.833,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -887,17 +1503,36 @@
   },
   "GLP": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.951,
+     "branches": [
+      "catholique"
+     ]
+    }
    ]
   },
   "GUM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.938,
+     "branches": [
+      "catholique"
+     ]
+    }
    ]
   },
   "GTM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.919,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -910,8 +1545,21 @@
   },
   "GIN": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.868,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.117,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -924,9 +1572,25 @@
   },
   "GNB": {
    "religions": [
-    "islam",
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "islam",
+     "part": 0.562,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.219,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.114,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -939,8 +1603,18 @@
   },
   "GUY": {
    "religions": [
-    "christianisme",
-    "hindouisme"
+    {
+     "nom": "christianisme",
+     "part": 0.654,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.235,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -957,7 +1631,14 @@
   },
   "HTI": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.888,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -970,7 +1651,14 @@
   },
   "HND": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.884,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -983,15 +1671,33 @@
   },
   "HKG": {
    "religions": [
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.713,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.187,
+     "branches": []
+    }
    ],
    "forme": "République"
   },
   "HUN": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.724,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.27,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1012,8 +1718,18 @@
   },
   "ISL": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.73,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.189,
+     "branches": []
+    }
    ],
    "officielle": "luthéranisme",
    "fetes": [
@@ -1026,8 +1742,19 @@
   },
   "IND": {
    "religions": [
-    "hindouisme",
-    "islam"
+    {
+     "nom": "hindouisme",
+     "part": 0.794,
+     "branches": []
+    },
+    {
+     "nom": "islam",
+     "part": 0.152,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1040,12 +1767,26 @@
      "texte": "|15 August\n|[[Independence Day (India)|Independence Day]]||Independence from the [[British Empire]] in [[Indian Independence Act 1947|1947]]"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "IDN": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.87,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.103,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1058,7 +1799,13 @@
   },
   "IRN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.998,
+     "branches": [
+      "chiite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1075,7 +1822,14 @@
   },
   "IRQ": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.995,
+     "branches": [
+      "chiite",
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1084,12 +1838,23 @@
      "texte": "|3 October\n|Independence Day||Independence from the United Kingdom in 1932"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "IRL": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.813,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.157,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1102,8 +1867,18 @@
   },
   "ISR": {
    "religions": [
-    "judaïsme",
-    "islam"
+    {
+     "nom": "judaïsme",
+     "part": 0.77,
+     "branches": []
+    },
+    {
+     "nom": "islam",
+     "part": 0.148,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1115,8 +1890,18 @@
   },
   "ITA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.805,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.133,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1129,8 +1914,21 @@
   },
   "CIV": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.463,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.449,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1143,8 +1941,18 @@
   },
   "JAM": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.686,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.237,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1157,8 +1965,18 @@
   },
   "JPN": {
    "religions": [
-    "sans religion",
-    "bouddhisme"
+    {
+     "nom": "sans religion",
+     "part": 0.575,
+     "branches": []
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.372,
+     "branches": [
+      "mahayana"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1171,7 +1989,13 @@
   },
   "JOR": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.971,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1184,16 +2008,40 @@
   },
   "KAZ": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.779,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.193,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "forme": "République"
   },
   "KEN": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.857,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.109,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1206,7 +2054,14 @@
   },
   "KIR": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.923,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1219,15 +2074,34 @@
   },
   "UNK": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.943,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "forme": "République"
   },
   "KWT": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.802,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.105,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1240,7 +2114,13 @@
   },
   "KGZ": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.917,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1253,8 +2133,18 @@
   },
   "LAO": {
    "religions": [
-    "bouddhisme",
-    "autres religions"
+    {
+     "nom": "bouddhisme",
+     "part": 0.641,
+     "branches": [
+      "theravada"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.341,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1267,8 +2157,18 @@
   },
   "LVA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.774,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.168,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1281,8 +2181,22 @@
   },
   "LBN": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.679,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.279,
+     "branches": [
+      "catholique",
+      "orthodoxe"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1294,7 +2208,14 @@
   },
   "LSO": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.973,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1307,8 +2228,20 @@
   },
   "LBR": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.852,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.128,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1321,7 +2254,13 @@
   },
   "LBY": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.989,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1333,7 +2272,13 @@
   },
   "LTU": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.921,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1346,8 +2291,18 @@
   },
   "LUX": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.667,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.254,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1360,16 +2315,41 @@
   },
   "MAC": {
    "religions": [
-    "sans religion",
-    "bouddhisme",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.676,
+     "branches": []
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.191,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.103,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "forme": "République"
   },
   "MDG": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.742,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.223,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1382,8 +2362,20 @@
   },
   "MWI": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.874,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.116,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1396,8 +2388,18 @@
   },
   "MYS": {
    "religions": [
-    "islam",
-    "bouddhisme"
+    {
+     "nom": "islam",
+     "part": 0.641,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.189,
+     "branches": []
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1410,11 +2412,18 @@
      "texte": "|16 September\n| ||[[Malaysia Day]], formation of Malaysia by uniting Malaya, Sabah, Sarawak, and Singapore into a single country in 1963. Proposed to be the second national day after Hari Merdeka."
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "MDV": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.94,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1427,7 +2436,13 @@
   },
   "MLI": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.942,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1440,7 +2455,13 @@
   },
   "MLT": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.885,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "officielle": "catholicisme",
    "fetes": [
@@ -1469,12 +2490,24 @@
   },
   "MTQ": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.944,
+     "branches": [
+      "catholique"
+     ]
+    }
    ]
   },
   "MRT": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.991,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1487,9 +2520,25 @@
   },
   "MUS": {
    "religions": [
-    "hindouisme",
-    "christianisme",
-    "islam"
+    {
+     "nom": "hindouisme",
+     "part": 0.484,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.328,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.172,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1501,13 +2550,29 @@
   },
   "MYT": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 1,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ]
   },
   "MEX": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.892,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.106,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1516,11 +2581,18 @@
      "texte": "|16 September\n|[[Independence Day (Mexico)|Independence Day]]||[[Cry of Dolores|Grito de Dolores]], beginning of the War of Independence from Spain in 1810"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "MDA": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.993,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1533,8 +2605,18 @@
   },
   "MNG": {
    "religions": [
-    "bouddhisme",
-    "sans religion"
+    {
+     "nom": "bouddhisme",
+     "part": 0.511,
+     "branches": [
+      "vajrayana"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.407,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1551,8 +2633,21 @@
   },
   "MNE": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.754,
+     "branches": [
+      "catholique",
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.213,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1568,7 +2663,13 @@
   },
   "MAR": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.997,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1581,9 +2682,26 @@
   },
   "MOZ": {
    "religions": [
-    "christianisme",
-    "islam",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.613,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.194,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.143,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1596,7 +2714,13 @@
   },
   "MMR": {
    "religions": [
-    "bouddhisme"
+    {
+     "nom": "bouddhisme",
+     "part": 0.89,
+     "branches": [
+      "theravada"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1608,7 +2732,13 @@
   },
   "NAM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.905,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1621,7 +2751,11 @@
   },
   "NPL": {
    "religions": [
-    "hindouisme"
+    {
+     "nom": "hindouisme",
+     "part": 0.812,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1630,12 +2764,24 @@
      "texte": "|19 September\n| ||Constitution Day, commemorating the adoption of the Constitution in 2015"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "NLD": {
    "religions": [
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.541,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.351,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1652,14 +2798,34 @@
   },
   "NCL": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.857,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.107,
+     "branches": []
+    }
    ]
   },
   "NZL": {
    "religions": [
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.513,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.402,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1672,8 +2838,19 @@
   },
   "NIC": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.848,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.132,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1686,7 +2863,13 @@
   },
   "NER": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.981,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1699,8 +2882,20 @@
   },
   "NGA": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.561,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.434,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1709,12 +2904,21 @@
      "texte": "|1 October\n| ||[[Independence Day (Nigeria)|Independence]] from the United Kingdom in 1960"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "PRK": {
    "religions": [
-    "sans religion",
-    "autres religions"
+    {
+     "nom": "sans religion",
+     "part": 0.728,
+     "branches": []
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.252,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1735,8 +2939,20 @@
   },
   "MKD": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.647,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.348,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -1752,8 +2968,18 @@
   },
   "NOR": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.714,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.225,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1766,7 +2992,14 @@
   },
   "OMN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.819,
+     "branches": [
+      "ibadite",
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1779,7 +3012,14 @@
   },
   "PAK": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.965,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1792,11 +3032,18 @@
      "texte": "|14 August\n| ||[[Independence Day (Pakistan)|Independence Day]], independence from the [[British Empire]] in [[Indian Independence Act 1947|1947]]"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "PSE": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.99,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1808,7 +3055,14 @@
   },
   "PAN": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.911,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1825,7 +3079,14 @@
   },
   "PNG": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.991,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "officielle": "christianisme",
    "fetes": [
@@ -1838,7 +3099,13 @@
   },
   "PRY": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.936,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1851,7 +3118,13 @@
   },
   "PER": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.945,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1864,7 +3137,13 @@
   },
   "PHL": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.915,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1877,7 +3156,13 @@
   },
   "POL": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.912,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1894,8 +3179,18 @@
   },
   "PRT": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.851,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.138,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1908,15 +3203,42 @@
   },
   "PRI": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.887,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.104,
+     "branches": []
+    }
    ]
   },
   "QAT": {
    "religions": [
-    "islam",
-    "christianisme",
-    "hindouisme"
+    {
+     "nom": "islam",
+     "part": 0.761,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.125,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.107,
+     "branches": []
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -1929,14 +3251,26 @@
   },
   "COG": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.923,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "forme": "République"
   },
   "ROU": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.986,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1949,8 +3283,18 @@
   },
   "RUS": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.699,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.202,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1963,11 +3307,19 @@
      "texte": "|4 November\n| ||[[Unity Day (Russia)|Unity Day]], celebrates the end of [[Time of Troubles]]"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "RWA": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.97,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -1980,7 +3332,13 @@
   },
   "WSM": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 1,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "officielle": "christianisme",
    "fetes": [
@@ -1993,7 +3351,13 @@
   },
   "STP": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.818,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2006,7 +3370,13 @@
   },
   "SAU": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.927,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -2019,7 +3389,13 @@
   },
   "SEN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.976,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2032,7 +3408,13 @@
   },
   "SRB": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.915,
+     "branches": [
+      "orthodoxe"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2045,7 +3427,13 @@
   },
   "SYC": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.917,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -2061,8 +3449,20 @@
   },
   "SLE": {
    "religions": [
-    "islam",
-    "christianisme"
+    {
+     "nom": "islam",
+     "part": 0.802,
+     "branches": [
+      "sunnite"
+     ]
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.198,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2075,9 +3475,26 @@
   },
   "SGP": {
    "religions": [
-    "bouddhisme",
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "bouddhisme",
+     "part": 0.308,
+     "branches": [
+      "mahayana"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.199,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.187,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2090,8 +3507,18 @@
   },
   "SVK": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.736,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.253,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2104,8 +3531,18 @@
   },
   "SVN": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.657,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.324,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2118,7 +3555,13 @@
   },
   "SLB": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.959,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -2130,7 +3573,13 @@
   },
   "SOM": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.998,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -2139,11 +3588,18 @@
      "texte": "|1 July\n|Independence Day||Independence from Italy and unification with [[Somaliland]] in 1960"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "ZAF": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.853,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2156,9 +3612,25 @@
   },
   "KOR": {
    "religions": [
-    "sans religion",
-    "christianisme",
-    "bouddhisme"
+    {
+     "nom": "sans religion",
+     "part": 0.483,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.32,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.19,
+     "branches": [
+      "mahayana"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2179,8 +3651,19 @@
   },
   "SSD": {
    "religions": [
-    "christianisme",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.605,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.328,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2189,12 +3672,23 @@
      "texte": "|9 July\n| ||Independence Day, independence from Sudan in 2011"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "ESP": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.695,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.264,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2207,9 +3701,25 @@
   },
   "LKA": {
    "religions": [
-    "bouddhisme",
-    "hindouisme",
-    "islam"
+    {
+     "nom": "bouddhisme",
+     "part": 0.696,
+     "branches": [
+      "theravada"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.145,
+     "branches": []
+    },
+    {
+     "nom": "islam",
+     "part": 0.102,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -2221,7 +3731,13 @@
   },
   "LCA": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.889,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2234,7 +3750,13 @@
   },
   "VCT": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.9,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2247,7 +3769,13 @@
   },
   "SDN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.988,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2256,13 +3784,31 @@
      "texte": "|1 January\n| ||Independence from the United Kingdom in 1956"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "SUR": {
    "religions": [
-    "christianisme",
-    "hindouisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.525,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.23,
+     "branches": []
+    },
+    {
+     "nom": "islam",
+     "part": 0.131,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2275,8 +3821,18 @@
   },
   "SWE": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.608,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.289,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2289,8 +3845,19 @@
   },
   "CHE": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.616,
+     "branches": [
+      "catholique",
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.308,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2298,11 +3865,19 @@
      "date": "08-01",
      "texte": "|1 August\n| [[Swiss National Day|National Day]] ||[[Swiss National Day|National Day]], alliance between Uri, Schwyz and Unterwalden against the [[Holy Roman Empire]] in 1291"
     }
-   ]
+   ],
+   "federal": true
   },
   "SYR": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.942,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2319,16 +3894,36 @@
   },
   "TWN": {
    "religions": [
-    "autres religions",
-    "sans religion",
-    "bouddhisme"
+    {
+     "nom": "autres religions",
+     "part": 0.517,
+     "branches": []
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.231,
+     "branches": []
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.192,
+     "branches": [
+      "mahayana"
+     ]
+    }
    ],
    "laique": true,
    "forme": "République"
   },
   "TJK": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.989,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2341,8 +3936,21 @@
   },
   "TZA": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.647,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.299,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2355,7 +3963,13 @@
   },
   "THA": {
    "religions": [
-    "bouddhisme"
+    {
+     "nom": "bouddhisme",
+     "part": 0.944,
+     "branches": [
+      "theravada"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -2367,7 +3981,13 @@
   },
   "TLS": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.992,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2380,9 +4000,25 @@
   },
   "TGO": {
    "religions": [
-    "christianisme",
-    "autres religions",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.569,
+     "branches": [
+      "catholique"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.189,
+     "branches": []
+    },
+    {
+     "nom": "islam",
+     "part": 0.161,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2395,7 +4031,13 @@
   },
   "TON": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.909,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "fetes": [
     {
@@ -2411,8 +4053,19 @@
   },
   "TTO": {
    "religions": [
-    "christianisme",
-    "hindouisme"
+    {
+     "nom": "christianisme",
+     "part": 0.703,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "hindouisme",
+     "part": 0.209,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2425,7 +4078,13 @@
   },
   "TUN": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.993,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2438,7 +4097,14 @@
   },
   "TUR": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.971,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2451,7 +4117,13 @@
   },
   "TKM": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.942,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2464,8 +4136,21 @@
   },
   "UGA": {
    "religions": [
-    "christianisme",
-    "islam"
+    {
+     "nom": "christianisme",
+     "part": 0.877,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "islam",
+     "part": 0.114,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2478,8 +4163,18 @@
   },
   "UKR": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.834,
+     "branches": [
+      "orthodoxe"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.152,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2496,8 +4191,18 @@
   },
   "GBR": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.494,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.402,
+     "branches": []
+    }
    ],
    "fetes": [
     {
@@ -2509,8 +4214,19 @@
   },
   "USA": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.64,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.297,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2519,12 +4235,24 @@
      "texte": "|4 July\n|[[Independence Day (United States)|Independence Day]]||First 13 states declare independence from the [[Kingdom of Great Britain]] in 1776."
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "URY": {
    "religions": [
-    "sans religion",
-    "christianisme"
+    {
+     "nom": "sans religion",
+     "part": 0.524,
+     "branches": []
+    },
+    {
+     "nom": "christianisme",
+     "part": 0.444,
+     "branches": [
+      "protestant",
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2537,7 +4265,13 @@
   },
   "UZB": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.956,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2550,8 +4284,18 @@
   },
   "VUT": {
    "religions": [
-    "christianisme",
-    "autres religions"
+    {
+     "nom": "christianisme",
+     "part": 0.833,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "autres religions",
+     "part": 0.167,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2564,7 +4308,13 @@
   },
   "VEN": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.881,
+     "branches": [
+      "catholique"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2573,12 +4323,23 @@
      "texte": "|5 July\n|[[Independence Day (Venezuela)|Independence Day]]||[[Venezuelan Declaration of Independence|Declaration of independence]] from Spain in 1811"
     }
    ],
-   "forme": "République"
+   "forme": "République",
+   "federal": true
   },
   "VNM": {
    "religions": [
-    "sans religion",
-    "bouddhisme"
+    {
+     "nom": "sans religion",
+     "part": 0.677,
+     "branches": []
+    },
+    {
+     "nom": "bouddhisme",
+     "part": 0.23,
+     "branches": [
+      "mahayana"
+     ]
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2591,14 +4352,27 @@
   },
   "ESH": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 1,
+     "branches": [
+      "sunnite"
+     ]
+    }
    ],
    "officielle": "islam",
    "forme": "République"
   },
   "YEM": {
    "religions": [
-    "islam"
+    {
+     "nom": "islam",
+     "part": 0.999,
+     "branches": [
+      "sunnite",
+      "chiite"
+     ]
+    }
    ],
    "officielle": "islam",
    "fetes": [
@@ -2611,7 +4385,13 @@
   },
   "ZMB": {
    "religions": [
-    "christianisme"
+    {
+     "nom": "christianisme",
+     "part": 0.983,
+     "branches": [
+      "protestant"
+     ]
+    }
    ],
    "officielle": "christianisme",
    "fetes": [
@@ -2624,8 +4404,18 @@
   },
   "ZWE": {
    "religions": [
-    "christianisme",
-    "sans religion"
+    {
+     "nom": "christianisme",
+     "part": 0.872,
+     "branches": [
+      "protestant"
+     ]
+    },
+    {
+     "nom": "sans religion",
+     "part": 0.106,
+     "branches": []
+    }
    ],
    "laique": true,
    "fetes": [
@@ -2654,7 +4444,8 @@
      "texte": "|2 December\n| ||[[National Day (United Arab Emirates)|National Day]], formation of the federation of seven emirates on independence from the United Kingdom in 1971"
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "ATG": {
    "laique": true,
@@ -2703,7 +4494,8 @@
      "texte": "|19 September\n| ||Independence from the United Kingdom in 1983"
     }
    ],
-   "forme": "Monarchie"
+   "forme": "Monarchie",
+   "federal": true
   },
   "LIE": {
    "officielle": "catholicisme",

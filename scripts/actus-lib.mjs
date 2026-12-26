@@ -103,6 +103,10 @@ export function estLeger(titre) {
     || (!theme(titre) && /(?<![a-z])(?:santa|christmas|noel|navidad|memes?|cricket|snowfall|horoscope)(?![a-z])/.test(t));
 }
 
+// Reportage d'ambiance, culture ou sport : pas de notification, sauf si des morts sont annoncés.
+const ANECDOTE = /(?<![a-z])(?:pere noel|santa|concerts?|festivals?|cuisine|gastronomie|recettes?|creche|sapin|reveillon|football|tournoi|redonne le sourire)(?![a-z])/;
+export const estAnecdote = titre => ANECDOTE.test(sansAccents(titre).toLowerCase()) && !bilan(titre);
+
 // Bilan humain annoncé dans un titre.
 export function bilan(titre) {
   const t = sansAccents(titre).toLowerCase().replace(/(\d)[\s,.\u202f](?=\d{3}(?!\d))/g, '$1');
@@ -138,7 +142,7 @@ export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.
 
 export function alertes(articles) {
   const groupes = new Map();
-  for (const a of articles.filter(a => !estRappel(a.titre ?? ''))) for (const id of a.pays) {
+  for (const a of articles.filter(a => !estRappel(a.titre ?? '') && !estAnecdote(a.titre ?? ''))) for (const id of a.pays) {
     if (!a.theme?.couleur) continue; // sans thème reconnu, pas de notification
     const cle = `${id}|${a.theme.nom}`;
     if (!groupes.has(cle)) groupes.set(cle, { id, theme: a.theme, liste: [] });

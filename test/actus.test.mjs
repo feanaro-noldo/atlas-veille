@@ -168,3 +168,9 @@ test('fausses alertes écartées, faits manqués reconnus', () => {
   assert.equal(nom('Côte d’Ivoire: les activités du PDCI-RDA provisoirement suspendues par la justice'), 'Crise politique');
   assert.equal(nom('Les inondations meurtrières à Kinshasa'), 'Catastrophe naturelle');
 });
+
+test('pas de notification pour une anecdote', () => {
+  const a = titre => ({ titre, source: 'France 24', pays: ['COD'], theme: theme(titre), date: Date.now() });
+  assert.deepEqual(alertes([a('RD Congo : un Père Noël redonne le sourire aux enfants de Goma malgré la guerre'), a('Un concert pour la paix malgré la guerre')]), {});
+  assert.ok(alertes([a('RD Congo : une attaque fait 12 morts pendant un concert')]).COD);
+});

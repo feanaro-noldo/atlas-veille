@@ -36,13 +36,29 @@ const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
 // Wikipédia fait référence : un champ qu'elle ne confirme pas n'est pas affiché.
 const references = JSON.parse(fs.readFileSync('scripts/manual/references.json')).pays;
 const majuscule = t => t && t[0].toUpperCase() + t.slice(1);
+// La religion officielle n'est pas répétée dans la liste des courants.
+const BRANCHE = { catholicisme: 'catholique', orthodoxie: 'orthodoxe', luthéranisme: 'protestant', protestantisme: 'protestant' };
+const avec = (nom, l) => l?.length ? `${nom} (${l.join(', ')})` : nom;
+function cultes(r) {
+  const officielle = r.officielle, branche = BRANCHE[officielle];
+  const famille = branche ? 'christianisme' : officielle;
+  const liste = r.religions ?? [];
+  const sienne = liste.find(x => x.nom === famille);
+  const statut = officielle ? `Religion officielle : ${branche ? officielle : avec(officielle, sienne?.branches)}` : r.laique ? 'État laïc' : '';
+  const autres = liste.flatMap(x => {
+    if (x.nom !== famille) return [avec(x.nom, x.branches)];
+    const reste = branche ? x.branches.filter(b => b !== branche) : [];
+    return reste.length ? [avec(x.nom, reste)] : [];
+  });
+  return { statut, religions: autres.map(majuscule).join('\n') };
+}
 // La date de fête n'est gardée que si la liste la donne aussi ; le texte historique, que si son année y figure.
 function verifier(id, p) {
   const r = references[id] ?? {}, dates = (r.fetes ?? []).filter(f => f.date === p.fete);
   const annees = p.histoire?.match(/\b\d{4}\b/g) ?? [];
-  p.religions = majuscule(r.religions?.join(', ')) ?? '';
-  p.statut = r.officielle ? `Religion officielle : ${r.officielle}` : r.laique ? 'État laïc' : '';
-  p.forme = r.forme;
+  Object.assign(p, cultes(r));
+  p.forme = r.forme && `${r.forme}${r.federal ? ' fédérale' : ''}`;
+  if (p.histoire) p.histoire = p.histoire.replace('; Fête nationale et jour de', '; jour de');
   delete p.officielle;
   if (!dates.length) delete p.fete;
   if (!annees.length || !dates.some(f => annees.some(a => f.texte.includes(a)))) delete p.histoire;

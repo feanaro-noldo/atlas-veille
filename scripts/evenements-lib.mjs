@@ -1,5 +1,5 @@
 // Regroupe les titres d'un même événement et tient la mémoire des 30 derniers jours.
-import { PRIORITE, estRappel, bilan, compterMedias } from './actus-lib.mjs';
+import { PRIORITE, estRappel, estAnecdote, bilan, compterMedias } from './actus-lib.mjs';
 
 const VIDES = new Set(('apres avant entre contre depuis pendant selon leurs cette comme leur plus moins dans pour avec sans sous chez ' +
   'after before about against their there which would could should says said from with over into more than have been will ' +
@@ -41,7 +41,7 @@ export function evenements(articles, themes, ignorer) {
   const groupes = [];
   // Les titres citant le plus de pays ouvrent les dossiers ; on compare au premier pour éviter les chaînes.
   for (const a of [...articles].sort((x, y) => y.pays.length - x.pays.length || y.date - x.date)) {
-    if (!couleurs.has(a.theme) || estRappel(a.titre)) continue;
+    if (!couleurs.has(a.theme) || estRappel(a.titre) || estAnecdote(a.titre)) continue;
     const g = groupes.find(g => memeEvenement(a, g[0], ignorer));
     g ? g.push(a) : groupes.push([a]);
   }

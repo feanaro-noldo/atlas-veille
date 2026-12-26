@@ -32,8 +32,43 @@ for (const rang of pew.split(/\n\|-/)) {
   const n = cellules.slice(1, 9).map(c => Number(c.replace(/<.*|\{\{.*?\}\}|[^\d]/g, '')));
   if (!id || n.length < 8 || !n[7]) continue;
   const l = FAMILLES.map((nom, i) => [nom, n[i] / n[7]]).filter(x => x[1] >= .1).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  if (l.length) fiche(id).religions = l.map(x => x[0]);
+  if (l.length) fiche(id).religions = l.map(([nom, part]) => ({ nom, part: Math.round(part * 1000) / 1000 }));
 }
+
+// Branches : parts de la population lues dans les tableaux par confession.
+async function parts(titre) {
+  const p = {};
+  for (const rang of (await page(titre)).split(/\n\|-/)) {
+    const id = drapeau(rang), m = rang.match(/(\d+(?:\.\d+)?)\s*%/);
+    if (id && m && p[id] === undefined) p[id] = +m[1] / 100;
+  }
+  return p;
+}
+const [catholiques, protestants, orthodoxes] = await Promise.all(['Catholic_Church_by_country', 'Protestantism_by_country', 'Eastern_Orthodoxy_by_country'].map(parts));
+const chiites = {};
+for (const rang of (await page('Shia_Islam')).split('===Significant populations worldwide===')[1].split('\n|}')[0].split(/\n\|-/)) {
+  const id = drapeau(rang), cellule = rang.split('\n').filter(l => l.startsWith('|'))[3];
+  const n = cellule?.replace(/\{\{[^}]*\}\}|<.*|align=\w+/g, '').match(/\d+(?:\.\d+)?/g)?.map(Number);
+  if (id && n) chiites[id] = (n[0] + (n[1] ?? n[0])) / 200;
+}
+// Églises orthodoxes orientales (Éthiopie, Érythrée, Arménie), absentes du tableau de l'orthodoxie byzantine.
+const ORIENTALES = ['ETH', 'ERI', 'ARM'];
+const BOUDDHISMES = { theravada: 'LKA MMR THA LAO KHM', vajrayana: 'BTN MNG', mahayana: 'CHN JPN KOR PRK VNM TWN SGP' };
+function branches(id, nom, part) {
+  if (nom === 'christianisme') {
+    const l = { catholique: catholiques[id], protestant: protestants[id], orthodoxe: ORIENTALES.includes(id) ? part : orthodoxes[id] };
+    return Object.entries(l).filter(([, v]) => v >= part * .25).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  }
+  if (nom === 'islam') {
+    if (id === 'OMN') return ['ibadite', 'sunnite'];
+    const r = (chiites[id] ?? 0) / part;
+    // La part relevée est tantôt celle de la population, tantôt celle des musulmans : on n'écarte le sunnisme qu'au-delà de 85 %.
+    return (chiites[id] ?? 0) >= .85 ? ['chiite'] : r > .5 ? ['chiite', 'sunnite'] : r >= .1 ? ['sunnite', 'chiite'] : ['sunnite'];
+  }
+  if (nom === 'bouddhisme') return Object.entries(BOUDDHISMES).filter(([, l]) => l.split(' ').includes(id)).map(x => x[0]);
+  return [];
+}
+for (const [id, r] of Object.entries(refs)) for (const x of r.religions ?? []) x.branches = branches(id, x.nom, x.part);
 
 // Religion officielle : seules les rubriques qui l'affirment, pas les « statuts particuliers ».
 const officielle = {};
@@ -87,6 +122,9 @@ for (const l of (await page('List_of_countries_by_system_of_government')).split(
   if (forme && /^\*/.test(l) && drapeau(l)) fiche(drapeau(l)).forme = forme;
 }
 for (const c of world) if (/\bRepublic\b/.test(c.name.official)) fiche(c.cca3).forme ??= 'République';
+
+const federations = (await page('List_of_countries_by_system_of_government')).split('===Federation===')[1].split('\n==')[0];
+for (const l of federations.split('\n')) if (/^\*/.test(l) && drapeau(l)) fiche(drapeau(l)).federal = true;
 
 fs.writeFileSync('scripts/manual/references.json', JSON.stringify({ releve: new Date().toISOString().slice(0, 10), pays: refs }, null, 1) + '\n');
 const compte = k => Object.values(refs).filter(r => r[k]).length;

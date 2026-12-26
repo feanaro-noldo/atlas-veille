@@ -139,7 +139,7 @@ function nuit(date = new Date()) {
   function placer() {
     const z = map.getZoom(), pris = [], nommes = [];
     for (const r of marques) {
-      const vu = devant(r.ll) && (r.niveau !== 1 || z >= 2.5 || !COUVERTS.has(r.id));
+      const vu = devant(r.ll) && (r.classe !== 'discret' || z >= 3.5);
       if (vu) r.m.addTo(map); else r.m.remove();
       if (!vu) continue;
       const pt = map.project(r.ll);
@@ -150,7 +150,7 @@ function nuit(date = new Date()) {
       b.hidden = muette || chevauche(boite, nommes);
       if (!b.hidden) { nommes.push(boite); pris.push(boite); }
     }
-    const marquesIds = new Set(marques.filter(r => r.niveau !== 1).map(r => r.id));
+    const marquesIds = new Set(marques.filter(r => r.niveau !== 1 && r.niveau !== 0).map(r => r.id));
     for (const e of etiquettes) {
       const pt = map.project([e.p.x, e.p.y]), l = e.el.textContent.length * 4;
       const boite = [pt.x - l, pt.y - 8, pt.x + l, pt.y + 8];
@@ -165,9 +165,9 @@ function nuit(date = new Date()) {
     el.type = 'button';
     el.className = `repere ${classe}`;
     el.setAttribute('aria-label', `${pays[id].nom} : ${libelle}`);
-    el.innerHTML = `<i>${icone}</i>${niveau === 1 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
+    el.innerHTML = `<i>${icone}</i>${niveau < 2 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
     el.onclick = e => { e.stopPropagation(); aller(id); };
-    return { id, niveau, el, ll: point(id), m: new maplibregl.Marker({ element: el, offset: decalage, opacityWhenCovered: '0' }).setLngLat(point(id)) };
+    return { id, niveau, classe, el, ll: point(id), m: new maplibregl.Marker({ element: el, offset: decalage, opacityWhenCovered: '0' }).setLngLat(point(id)) };
   }
   function confettis(id) {
     const r = marquer(id, 0, '★', 'fete', 'fête nationale', notif(id) ? [0, -34] : [0, 0]);
@@ -178,17 +178,19 @@ function nuit(date = new Date()) {
   function dessiner() {
     marques.forEach(r => r.m.remove());
     const l = alertesTriees();
+    // Une notification pour chaque fait concret, sans plafond ; les autres titres n'apparaissent qu'en zoomant.
     const signales = new Set(l.map(x => x[0]));
-    // Pays peu couverts dont les titres n'ont pas de thème : un point discret les signale quand même.
-    const discrets = [...new Set((actus?.articles ?? []).flatMap(a => a.pays))].filter(id => pays[id] && !COUVERTS.has(id) && !signales.has(id) && !actus?.alertes?.[id]);
-    marques = [...discrets.map(id => marquer(id, 1, '', 'discret', 'actualité hors radar')), ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)), ...fetesDans(1).map(confettis)];
+    const discrets = [...new Set((actus?.articles ?? []).flatMap(a => a.pays))].filter(id => pays[id] && !signales.has(id) && !notif(id));
+    marques = [...discrets.map(id => marquer(id, 0, '', 'discret', 'actualité')),
+      ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau} ${a.couleur}`, a.theme)),
+      ...fetesDans(1).map(confettis)];
     const forts = l.filter(([, a]) => a.niveau > 1);
     map.setFilter('teinte', calque ? RIEN : dans(forts.map(x => x[0])));
     map.setPaintProperty('teinte', 'fill-color', forts.length ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
     const liens = [];
     for (const e of actus?.evenements ?? []) {
       const [a, b] = e.pays.filter(id => pays[id]);
-      if (!b || e.medias < 2 || masquees.has(e.couleur)) continue;
+      if (!b || e.medias < 2 || masquees.has(e.couleur) ) continue;
       const [p, q] = [point(a), point(b)];
       liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[e.couleur][0] }));
     }
@@ -299,9 +301,10 @@ function nuit(date = new Date()) {
   const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)} · ${quand(a.date)} ↗</small></a></li>`;
   const liste = (l, n = 3, [un, plusieurs] = ['autre titre', 'autres titres']) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
     ? `<details><summary>Voir ${l.length - n} ${l.length - n > 1 ? plusieurs : un}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
-  const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a)).slice(0, 12);
+  const analysesDe = id => uniques((actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a))).slice(0, 12);
   const fond = (l, titre = 'Pour comprendre') => l.length ? `<div class="fond"><h4>${titre}</h4>${liste(l, 2, ['autre analyse', 'autres analyses'])}</div>` : '';
-  const parLien = () => new Map((actus?.articles ?? []).filter(sur).map(a => [a.lien, a]));
+  const uniques = l => [...new Map(l.map(a => [`${a.source}|${norm(a.titre)}`, a])).values()];
+  const parLien = () => new Map(uniques((actus?.articles ?? []).filter(sur)).map(a => [a.lien, a]));
   const puces = (ids, sauf) => `<div class="puces">${ids.filter(id => pays[id] && id !== sauf).map(id => `<button type="button" class="puce" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}</div>`;
 
   const motifs = acteurs.map(([nom, mots, role]) => [nom, new RegExp(`(?<![\\p{L}\\p{N}])(?:${mots})(?![\\p{L}\\p{N}])`, 'u'), role]);
@@ -373,7 +376,7 @@ function nuit(date = new Date()) {
       if (e || p.onu) lignes.push(["Chef de l'État", chef(e) || '<small>donnée manquante</small>']);
       if (g || p.onu) lignes.push(['Chef du gouv.', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
     }
-    if (d.parlement) lignes.push(['Parlement', esc(d.parlement)]);
+    if (d.parlement && !/^parlement\b/i.test(d.parlement)) lignes.push(['Parlement', esc(d.parlement)]);
     const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
     const tuiles = [
       d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'rang')}`),
@@ -385,7 +388,7 @@ function nuit(date = new Date()) {
     ].filter(Boolean).join('');
     const suite = [];
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
-    suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions)].filter(Boolean).join('<br>')]);
+    suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions).replace(/\n/g, '<br>')].filter(Boolean).join('<br>')]);
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
@@ -407,7 +410,7 @@ function nuit(date = new Date()) {
     actif(null);
     // Le bouton retour du téléphone referme la fiche, et l'adresse se partage.
     if (location.hash !== '#' + id) history[location.hash ? 'replaceState' : 'pushState'](null, '', '#' + id);
-    const badges = [a && `<span class="badge ${a.couleur}">${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</span>`,
+    const badges = [a && `<span class="badge ${a.couleur}">${esc(a.theme)}</span>`,
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
@@ -449,7 +452,7 @@ function nuit(date = new Date()) {
     const aLaUne = new Set(evts.filter(e => !dossierDe(e)).slice(0, 8).flatMap(e => e.pays));
     const tous = [...index.values()].filter(a => a.theme !== 'Rappels et histoire');
     const ailleurs = [...new Set(tous.flatMap(a => a.pays))].filter(id => pays[id] && !COUVERTS.has(id) && !aLaUne.has(id));
-    const vus = new Set();
+    const vus = new Set([...suivis.values()].flat().flatMap(e => e.liens));
     const horsRadar = REGIONS.map(r => {
       const l = ailleurs.filter(id => pays[id].region === r);
       const cartes = l.map(id => {
