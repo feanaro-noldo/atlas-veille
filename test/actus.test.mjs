@@ -100,3 +100,15 @@ test('plafond par pays et apostrophes', () => {
   assert.ok(r.some(a => a.pays[0] === 'FRA'));
   assert.equal(lireFlux('<item><title>L&amp;#039;Europe</title><link>https://x.test/a</link></item>')[0].titre, "L'Europe");
 });
+
+test('actualités : 48 h réelles, plafond sans perdre de média', () => {
+  const h = 3600e3, a = (n, source, date) => ({ lien: `https://x.test/${n}`, source, date, titre: 't', pays: ['UKR'] });
+  const flot = Array.from({ length: 15 }, (_, i) => a(i, 'Le Monde', 100 * h - i));
+  const r = cumuler(flot, [a('bbc', 'BBC News', 60 * h), a('vieux', 'El País', 40 * h), { ...a(0, 'Le Monde', 90 * h) }], 100 * h,
+    { jours: 2, plafond: 10 });
+  assert.equal(r.filter(x => x.source === 'Le Monde').length, 10);
+  assert.ok(r.some(x => x.source === 'BBC News'));
+  assert.ok(!r.some(x => x.source === 'El País'));
+  // Un titre revu garde sa première date.
+  assert.equal(cumuler([a(1, 'Le Monde', 100 * h)], [a(1, 'Le Monde', 90 * h)], 100 * h, { jours: 2 })[0].date, 90 * h);
+});

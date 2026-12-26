@@ -146,16 +146,26 @@ export function rattacherAnalyse(article, dico) {
   return direct.length ? direct : reperer(article.resume, dico);
 }
 
-// Les analyses s'accumulent d'une collecte à l'autre : les plus récentes d'abord, sans doublon.
-export function cumuler(nouvelles, anciennes, maintenant, jours = 120, maximum = 500, parPays = 12) {
+// Cumul d'une collecte à l'autre, sans doublon, du plus récent au plus ancien.
+// « groupe » désigne ce qui est plafonné ; une source encore absente d'un groupe y entre toujours.
+export function cumuler(nouvelles, anciennes, maintenant, { jours = 120, maximum = 500, plafond = 12, groupe = id => id } = {}) {
   const parLien = new Map();
-  for (const a of [...anciennes ?? [], ...nouvelles])
-    if (/^https?:\/\//.test(a?.lien) && Array.isArray(a.pays) && typeof a.titre === 'string') parLien.set(a.lien, a);
-  // Plafond par pays : un article n'est gardé que s'il reste de la place pour l'un de ses pays.
-  const places = {};
+  for (const a of [...anciennes ?? [], ...nouvelles]) {
+    if (!/^https?:\/\//.test(a?.lien) || !Array.isArray(a.pays) || typeof a.titre !== 'string') continue;
+    // On garde la première date connue : un titre sans date ne doit pas rajeunir à chaque collecte.
+    const vu = parLien.get(a.lien);
+    parLien.set(a.lien, vu ? { ...a, date: Math.min(a.date, vu.date) } : a);
+  }
+  const groupes = new Map();
   return [...parLien.values()].filter(a => maintenant - a.date < jours * 864e5).sort((a, b) => b.date - a.date).filter(a => {
-    const utile = a.pays.some(id => (places[id] ?? 0) < parPays);
-    if (utile) for (const id of a.pays) places[id] = (places[id] ?? 0) + 1;
+    const cles = a.pays.map(id => groupe(id, a));
+    const utile = cles.some(k => (groupes.get(k)?.n ?? 0) < plafond || !groupes.get(k).sources.has(a.source));
+    if (utile) for (const k of cles) {
+      const g = groupes.get(k) ?? { n: 0, sources: new Set() };
+      g.n++;
+      g.sources.add(a.source);
+      groupes.set(k, g);
+    }
     return utile;
   }).slice(0, maximum);
 }

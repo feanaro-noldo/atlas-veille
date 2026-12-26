@@ -8,6 +8,8 @@ const pays = lire('site/data/pays.json');
 const dico = dictionnaire(world, pays, lire('scripts/manual/alias.json'));
 const HEURE = 3600e3, maintenant = Date.now();
 
+const classement = titre => estRappel(titre) ? { nom: 'Rappels et histoire' } : theme(titre);
+
 async function telecharger(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(30000),
     headers: { 'User-Agent': 'atlas-veille/0.1 (lecteur RSS personnel)', Accept: 'application/rss+xml, application/xml, text/xml' } });
@@ -33,11 +35,22 @@ for (const s of lire('scripts/manual/sources.json')) {
     const ids = s.role === 'alerte' ? reperer(i.titre, dico) : rattacherAnalyse(i, dico);
     if (!ids.length) continue;
     lies++;
-    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: estRappel(i.titre) ? { nom: 'Rappels et histoire' } : theme(i.titre) });
+    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: classement(i.titre) });
   }
   etat.push({ nom: s.nom, lus: items.length, lies, erreur });
 }
 
+// On reprend ce que le site publie déjà : les actualités restent 48 h, les analyses 120 jours.
+const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure/atlas-veille').split('/');
+let publie = {};
+try {
+  publie = JSON.parse(await telecharger(`https://${proprietaire.toLowerCase()}.github.io/${depot}/data/actus.json?t=${maintenant}`));
+} catch (e) { console.log('Données précédentes indisponibles :', e.message); }
+// Pays et thème sont recalculés depuis le titre, avec les règles du jour. GDACS est relu à chaque fois.
+const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typeof a.titre === 'string')
+  .map(a => ({ ...a, pays: reperer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
+articles.splice(0, articles.length, ...cumuler(articles, reprises, maintenant,
+  { jours: 2, maximum: 1000, plafond: 10, groupe: (id, a) => `${id}|${a.theme?.nom ?? ''}` }));
 const niveaux = alertes(articles);
 try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
   const items = lireFlux(await telecharger('https://www.gdacs.org/xml/rss.xml'));
@@ -60,14 +73,8 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
 } catch (e) { etat.push({ nom: 'GDACS', lus: 0, lies: 0, erreur: e.message }); }
 
 console.table(etat);
-// Analyses déjà publiées sur le site : on les reprend pour étoffer « Comprendre ».
-const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure/atlas-veille').split('/');
-let anciennes = [];
-try {
-  anciennes = JSON.parse(await telecharger(`https://${proprietaire.toLowerCase()}.github.io/${depot}/data/actus.json`)).analyses;
-} catch (e) { console.log('Analyses précédentes indisponibles :', e.message); }
 const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a }) => ({ ...a, theme: t?.nom }));
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
-  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: cumuler(nettoyer(analyses), anciennes, maintenant),
+  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
 }));
-console.log(`${articles.length} articles, ${analyses.length} analyses collectées (${anciennes.length} déjà publiées), ${Object.keys(niveaux).length} pays en alerte`);
+console.log(`${articles.length} articles, ${analyses.length} analyses collectées (${publie.analyses?.length ?? 0} déjà publiées), ${reprises.length} titres repris, ${Object.keys(niveaux).length} pays en alerte`);
