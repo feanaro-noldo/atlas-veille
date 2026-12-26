@@ -60,13 +60,23 @@ export function reperer(titre, dico) {
 
 // Thèmes, du plus grave au moins grave. Titres sans accents, en minuscules.
 const THEMES = [
-  ['Conflit', 3, 'guerre|frappes?|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes? on|airstrikes?|shelling|troops|guerra|ataques?|bombardeos?|cessez-le-feu|ceasefire|alto el fuego'],
+  ['Cyber', 1, 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?'],
+  ['Presse et libertés', 1, "liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|interdite? au|al[- ]jazeera|al[- ]jazira"],
+  ['Conflit', 3, 'guerre|frappes?|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
   ['Catastrophe', 3, 'seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|incendies?|eruption|coulees? de boue|glissements? de terrain|tempetes?|famine|epidemie|storms?|landslides?|mudslides?|crash|earthquake|floods?|hurricane|typhoon|wildfires?|terremoto|inundaciones|huracan|incendios?|sismo'],
-  ['Attentat ou violences', 3, "attentats?|attaque|massacre|fusillade|tues?|morts|killed|dead|shooting|bomb|attack|atentado|muertos|matanza|tiroteo"],
-  ['Crise politique', 2, "coup d'etat|putsch|demission\\w*|destitution|emeutes?|manifestations?|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|protests?|riots?|martial law|dimision|golpe|protestas|disturbios"],
+  ['Attentat ou violences', 3, "attentats?|attaque|massacre|fusillade|tues?|morts|killed|dead|shooting|bomb|bombing|attack|atentado|ataques?|muertos|matanza|tiroteo"],
+  ['Crise politique', 2, "coup d'etat|putsch|demission\\w*|destitution|emeutes?|manifestations?|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|protests?|riots?|martial law|dimision|golpe|protestas|disturbios|political crisis|crise politique"],
   ['Élections', 1, 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
-  ['Diplomatie', 1, 'sommet|accord|sanctions|traite|summit|deal|talks|treaty|cumbre|acuerdo|aranceles|tariffs?|droits de douane'],
+  ['Diplomatie', 1, 'sommet|accord|sanctions|traite|summit|deal|talks|treaty|cumbre|acuerdo|aranceles|tariffs?|droits de douane|ambassadeur|ambassador|embajador'],
 ].map(([nom, gravite, mots]) => ({ nom, gravite, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
+
+// Bilan humain annoncé dans un titre.
+export function bilan(titre) {
+  const t = sansAccents(titre).toLowerCase();
+  const m = t.match(/(\d+)\s+(?:[a-z]+\s+)?(?:morts|tues|dead|killed|muertos)/)
+    ?? t.match(/(?:kills?|killing|depasse|mata)\s+(?:at least\s+|au moins\s+)?(\d+)/);
+  return m ? +m[1] : 0;
+}
 
 export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
 
@@ -87,8 +97,11 @@ export function alertes(articles) {
   const out = {};
   for (const { id, theme: t, liste } of groupes.values()) {
     const medias = new Set(liste.map(a => a.source)).size;
-    const n = t ? niveau(t.gravite, medias) : 0; // sans thème reconnu, pas d'alerte
-    if (n && n > (out[id]?.niveau ?? 0)) out[id] = { niveau: n, theme: t.nom, medias };
+    let n = t ? niveau(t.gravite, medias) : 0; // sans thème reconnu, pas d'alerte
+    // Au moins dix morts : alerte même avec une seule source.
+    if (t?.gravite === 3 && liste.some(a => bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
+    const mieux = n > (out[id]?.niveau ?? 0) || (n === out[id]?.niveau && medias > out[id].medias);
+    if (n && mieux) out[id] = { niveau: n, theme: t.nom, medias };
   }
   return out;
 }

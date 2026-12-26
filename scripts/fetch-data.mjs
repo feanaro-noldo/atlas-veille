@@ -25,7 +25,7 @@ async function wikidata() {
   // Deux requêtes courtes : une seule dépasse le temps permis par Wikidata.
   const lignes = [];
   for (const [role, mandat, fonction] of [['etat', 'P35', 'P1906'], ['gouvernement', 'P6', 'P1313']]) {
-    const q = `SELECT ?iso ?nomLabel ?fonctionLabel ?rang ?debut WHERE {
+    const q = `SELECT ?iso ?nom ?nomLabel ?fonctionLabel ?rang ?debut WHERE {
       ?c wdt:P298 ?iso ; p:${mandat} ?m . ?m ps:${mandat} ?nom ; wikibase:rank ?rang .
       FILTER(?rang != wikibase:DeprecatedRank)
       FILTER NOT EXISTS { ?c wdt:P576 ?dissous }
@@ -40,7 +40,7 @@ async function wikidata() {
   for (const b of lignes) {
     const id = b.iso.value === 'XKX' ? 'UNK' : b.iso.value;
     if (!pays[id]) continue;
-    ((vus[id] ??= {})[b.role.value] ??= []).push({ nom: b.nomLabel.value, fonction: b.fonctionLabel?.value,
+    ((vus[id] ??= {})[b.role.value] ??= []).push({ qid: b.nom.value.split('/').pop(), nom: b.nomLabel.value, fonction: b.fonctionLabel?.value,
       prefere: b.rang.value.endsWith('PreferredRank'), debut: b.debut?.value ?? '' });
   }
   for (const id of Object.keys(pays)) {
@@ -52,12 +52,31 @@ async function wikidata() {
         l = tous.filter(x => x.debut === dernier);
       }
       const uniques = k => [...new Set(l.map(x => x[k]).filter(Boolean))].join(', ');
-      fiche(id)[role] = { nom: uniques('nom'), fonction: uniques('fonction') };
+      fiche(id)[role] = { nom: uniques('nom'), fonction: uniques('fonction'), qid: l.length === 1 ? l[0].qid : undefined };
     }
   }
+  await partisEtParlements();
   // Corrections manuelles, prioritaires sur Wikidata.
   const corrections = JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'));
   for (const [id, roles] of Object.entries(corrections)) Object.assign(fiche(id), roles);
+}
+
+// Parti actuel des dirigeants et nom du Parlement. La majorité n'est pas connue de façon fiable.
+async function partisEtParlements() {
+  const sparql = q => get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q)).then(r => r.results.bindings);
+  const chefs = Object.values(data.pays).flatMap(f => [f.etat, f.gouvernement]).filter(x => x?.qid);
+  const partis = {};
+  for (const b of await sparql(`SELECT ?n ?pLabel WHERE { VALUES ?n { ${[...new Set(chefs.map(x => 'wd:' + x.qid))].join(' ')} }
+      ?n p:P102 ?m . ?m ps:P102 ?p . FILTER NOT EXISTS { ?m pq:P582 ?fin }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
+    (partis[b.n.value.split('/').pop()] ??= new Set()).add(b.pLabel.value);
+  // Plusieurs partis sans date de fin : on n'affiche rien plutôt que de choisir.
+  for (const x of chefs) if (partis[x.qid]?.size === 1) x.parti = [...partis[x.qid]][0];
+  const parlements = {};
+  for (const b of await sparql(`SELECT ?iso ?pLabel WHERE { ?c wdt:P298 ?iso ; wdt:P194 ?p . FILTER NOT EXISTS { ?p wdt:P576 ?fin }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
+    if (pays[b.iso.value]) (parlements[b.iso.value] ??= new Set()).add(b.pLabel.value);
+  for (const [id, l] of Object.entries(parlements)) if (l.size <= 3) fiche(id).parlement = [...l].join(', ');
 }
 
 let echecs = 0;

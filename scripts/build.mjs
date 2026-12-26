@@ -30,6 +30,7 @@ execFileSync('npx', ['mapshaper', 'node_modules/.cache-slim.geojson', '-simplify
 const manual = new Map(fs.readFileSync('scripts/manual/pays.txt', 'utf8').trim().split('\n')
   .map(l => { const [id, regime, religions, officielle] = l.split('|'); return [id, { regime, religions, officielle }]; }));
 const capitales = JSON.parse(fs.readFileSync('scripts/manual/capitales.json'));
+const fetes = JSON.parse(fs.readFileSync('scripts/manual/fetes.json'));
 const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
 const pays = {};
 fs.rmSync('site/flags', { recursive: true, force: true });
@@ -44,7 +45,7 @@ for (const c of world) {
     nom: c.translations.fra?.common ?? c.name.common, code,
     capitale: capitales[c.cca3] ?? c.capital?.[0] ?? '',
     lat: c.latlng[0], lng: c.latlng[1], superficie: c.area,
-    note: notes[c.cca3], ...manual.get(c.cca3),
+    note: notes[c.cca3], fete: fetes[c.cca3], onu: c.unMember || undefined, ...manual.get(c.cca3),
   };
 }
 fs.writeFileSync('site/data/pays.json', JSON.stringify(pays));

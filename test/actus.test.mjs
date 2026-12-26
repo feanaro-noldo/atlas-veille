@@ -29,6 +29,14 @@ test('lecture RSS et Atom', () => {
   assert.equal(lireFlux('<item><title>T</title><link>javascript:alert(1)</link></item>').length, 0);
 });
 
+test('thèmes et bilans', () => {
+  assert.equal(theme('Demand for cash jumps after cyber-attack warning').nom, 'Cyber');
+  assert.equal(theme('Al-Jazira n’a plus le droit de travailler après une attaque').nom, 'Presse et libertés');
+  assert.equal(theme('Why talk of US military action against Cuba is growing').nom, 'Conflit');
+  const t = 'At least 19 people killed in suicide bombing';
+  assert.equal(alertes([{ source: 'a', pays: ['PAK'], theme: theme(t), titre: t }]).PAK.niveau, 2);
+});
+
 test('niveaux d’alerte', () => {
   assert.equal(theme('Huit morts après des inondations').nom, 'Catastrophe');
   const art = (source, titre) => ({ source, pays: ['JPN'], theme: theme(titre) });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050b14">
+<meta name="theme-color" content="#030913">
 <title>Atlas Veille</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone.svg">
@@ -12,15 +12,23 @@
 </head>
 <body>
 <div id="globe"></div>
+<div id="radar" aria-hidden="true"></div>
 <header>
   <div class="titre">ATLAS<span>//VEILLE</span></div>
-  <input id="recherche" type="search" placeholder="Rechercher un pays" autocomplete="off" aria-label="Rechercher un pays">
+  <div class="barre">
+    <input id="recherche" type="search" placeholder="Rechercher un pays" autocomplete="off" aria-label="Rechercher un pays">
+    <button id="fil" type="button">Alertes</button>
+    <button id="calques" type="button" aria-expanded="false" aria-controls="alliances">Calques</button>
+  </div>
   <ul id="resultats" hidden></ul>
-  <button id="fil" type="button">Alertes</button>
-  <nav id="alliances" aria-label="Alliances"></nav>
+  <nav id="alliances" aria-label="Alliances" hidden></nav>
 </header>
-<div id="reticule" hidden></div>
-<section id="fiche" hidden aria-live="polite"></section>
+<div id="reticule" hidden><span>CIBLE VERROUILLÉE</span></div>
+<section id="fiche" hidden aria-live="polite">
+  <div class="tete"><div class="poignee" aria-hidden="true"></div><div id="entete"></div>
+    <button class="fermer" type="button" aria-label="Fermer">×</button><nav id="onglets" role="tablist"></nav></div>
+  <div id="corps"></div>
+</section>
 <script src="vendor/maplibre-gl.js"></script>
 <script src="app.js"></script>
 </body>

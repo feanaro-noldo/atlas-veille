@@ -196,3 +196,44 @@ YEM|Guerre civile (pouvoir divisé)|Islam sunnite et chiite zaïdite|Islam
 ZMB|République présidentielle|Protestantisme ; catholicisme|Christianisme (déclaration)
 ZWE|République présidentielle|Christianisme|
 ESH|Territoire non autonome (ONU), statut disputé|Islam sunnite|
+ABW|Pays autonome du royaume des Pays-Bas|Catholicisme|
+AIA|Territoire britannique d'outre-mer|Protestantisme|
+ALA|Région autonome démilitarisée de Finlande|Luthéranisme|
+ASM|Territoire non incorporé des États-Unis|Protestantisme|
+ATA|Continent sans souveraineté (traité sur l'Antarctique, 1959)|Sans population permanente|
+ATF|Collectivité d'outre-mer française sans habitant permanent|Sans population permanente|
+BLM|Collectivité d'outre-mer française|Catholicisme|
+SHN|Territoire britannique d'outre-mer|Anglicanisme|
+BMU|Territoire britannique d'outre-mer|Protestantisme ; anglicanisme|
+COK|État en libre association avec la Nouvelle-Zélande|Protestantisme|
+CUW|Pays autonome du royaume des Pays-Bas|Catholicisme|
+CYM|Territoire britannique d'outre-mer|Protestantisme|
+FLK|Territoire britannique d'outre-mer, revendiqué par l'Argentine|Christianisme|
+FRO|Pays autonome du royaume de Danemark|Luthéranisme|
+GGY|Dépendance de la Couronne britannique|Christianisme|
+GIB|Territoire britannique d'outre-mer|Catholicisme|
+GRL|Territoire autonome du royaume de Danemark|Luthéranisme|
+GUM|Territoire non incorporé des États-Unis|Catholicisme|
+HKG|Région administrative spéciale de Chine|Sans religion ; bouddhisme ; taoïsme|
+HMD|Territoire extérieur australien inhabité|Sans population permanente|
+IMN|Dépendance de la Couronne britannique|Christianisme ; sans religion|
+IOT|Territoire britannique, souveraineté contestée par Maurice|Sans population civile permanente|
+JEY|Dépendance de la Couronne britannique|Christianisme|
+MAC|Région administrative spéciale de Chine|Bouddhisme ; religions traditionnelles|
+MAF|Collectivité d'outre-mer française|Catholicisme ; protestantisme|
+MNP|Commonwealth associé aux États-Unis|Catholicisme|
+MSR|Territoire britannique d'outre-mer|Protestantisme|
+NCL|Collectivité française à statut particulier|Catholicisme ; protestantisme|
+NFK|Territoire extérieur australien|Protestantisme|
+NIU|État en libre association avec la Nouvelle-Zélande|Protestantisme|
+PCN|Territoire britannique d'outre-mer|Adventisme|
+PRI|Territoire non incorporé des États-Unis|Catholicisme ; protestantisme|
+PYF|Collectivité d'outre-mer française|Protestantisme ; catholicisme|
+SGS|Territoire britannique sans habitant permanent, revendiqué par l'Argentine|Sans population permanente|
+SPM|Collectivité d'outre-mer française|Catholicisme|
+SXM|Pays autonome du royaume des Pays-Bas|Protestantisme ; catholicisme|
+TCA|Territoire britannique d'outre-mer|Protestantisme|
+UMI|Îles inhabitées des États-Unis|Sans population permanente|
+VGB|Territoire britannique d'outre-mer|Protestantisme|
+VIR|Territoire non incorporé des États-Unis|Protestantisme ; catholicisme|
+WLF|Collectivité d'outre-mer française|Catholicisme|

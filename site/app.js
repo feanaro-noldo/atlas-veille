@@ -1,200 +1,328 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1, notation: 'compact', compactDisplay: 'long' });
+const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = () => innerWidth < 700;
+const ICONES = { Conflit: '✕', Catastrophe: '▲', 'Attentat ou violences': '!', 'Crise politique': '↯', 'Élections': '✓',
+  Diplomatie: '⇄', 'Presse et libertés': '✎', Cyber: '#' };
+// Pays sans poste de chef de gouvernement distinct.
+const SANS_POSTE = ['VEN', 'SYR', 'SMR'];
+const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const dateFete = f => new Date(2024, +f.slice(0, 2) - 1, +f.slice(3)).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+// « président de la République française » devient « président », sans tronquer « président du gouvernement ».
+const titreCourt = f => {
+  const t = f.replace(/^liste des Premiers ministres.*/i, 'Premier ministre').replace(/premier ou première ministre/i, 'Premier ministre').replace(' ou reine', '');
+  return t.match(/^(président du (gouvernement|conseil des ministres|conseil)|chef du gouvernement|chef de l['’]exécutif|président, chef du gouvernement|prince héritier et Premier ministre)/i)?.[0]
+    ?? t.replace(/ (de la |de l'|de l’|des |du |de |d'|d’).*$/, '');
+};
 
 (async () => {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-  const [geo, pays, alliances, dyn, actus] = await Promise.all([
+  const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  let actus;
+  const [geo, pays, alliances, dyn] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
-    fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null),
   ]);
-  const petits = { type: 'FeatureCollection', features: Object.entries(pays)
-    .filter(([, p]) => p.superficie < 3000)
-    .map(([id, p]) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })) };
+  actus = await chargerActus();
+  const charge = { t: Date.now() };
+
+  // Rangs mondiaux calculés parmi les États membres de l'ONU.
+  const rangs = valeur => {
+    const l = Object.keys(pays).filter(id => pays[id].onu).map(id => [id, valeur(dyn.pays[id] ?? {})]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+    return new Map(l.map(([id], i) => [id, i + 1]));
+  };
+  const parHab = d => d.pib && d.population ? d.pib.v / d.population.v : 0;
+  const rangPib = rangs(d => d.pib?.v), rangHab = rangs(parHab), rangPop = rangs(d => d.population?.v);
+
+  const reperes = new Map(geo.features.filter(f => pays[f.properties.id]).map(f => [f.properties.id, [f.properties.x, f.properties.y]]));
+  const point = id => reperes.get(id) ?? [pays[id].lng, pays[id].lat];
+  const collection = features => ({ type: 'FeatureCollection', features });
+  const ligne = (coordinates, p = {}) => ({ type: 'Feature', properties: p, geometry: { type: 'LineString', coordinates } });
+  const pas = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+  const grille = collection([
+    ...pas(-180, 160, 17).map(x => ligne(pas(-80, 80, 32).map(y => [x, y]))),
+    ...pas(-60, 60, 6).map(y => ligne(pas(-180, 180, 72).map(x => [x, y]))),
+  ]);
+  const petits = collection(Object.entries(pays).filter(([, p]) => p.superficie < 3000)
+    .map(([id, p]) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })));
 
   const map = new maplibregl.Map({
-    container: 'globe', center: [8, 30], zoom: innerWidth < 700 ? 1.2 : 2, maxZoom: 9,
+    container: 'globe', center: [8, 28], zoom: mobile() ? 1.3 : 2, maxZoom: 9,
     attributionControl: { compact: true, customAttribution: 'Natural Earth' }, dragRotate: false,
     style: {
       version: 8, projection: { type: 'globe' },
-      sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits } },
+      sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .9, 5, 0] },
+      sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits },
+        grille: { type: 'geojson', data: grille }, liens: { type: 'geojson', data: collection([]) } },
       layers: [
-        { id: 'mer', type: 'background', paint: { 'background-color': '#071a2b' } },
-        { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#10324a' } },
-        { id: 'membres', type: 'fill', source: 'pays', filter: ['in', ['get', 'id'], ['literal', []]], paint: { 'fill-color': '#ffb02e', 'fill-opacity': .55 } },
-        { id: 'choisi', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#2fd6e8', 'fill-opacity': .4 } },
-        { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#2fd6e8', 'line-opacity': .65, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
-        { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 4, 'circle-color': '#10324a', 'circle-stroke-color': '#2fd6e8', 'circle-stroke-width': 1.5 } },
+        { id: 'mer', type: 'background', paint: { 'background-color': '#041322' } },
+        { id: 'grille', type: 'line', source: 'grille', paint: { 'line-color': '#4fe3f2', 'line-opacity': .13, 'line-width': .6 } },
+        { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#17455f' } },
+        { id: 'teinte', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#ffb02e', 'fill-opacity': .3 } },
+        { id: 'membres', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#e0c060', 'fill-opacity': .6 } },
+        { id: 'choisi', type: 'fill', source: 'pays', filter: ['==', ['get', 'id'], '-'], paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
+        { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#4fe3f2', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
+        { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': '#ffb02e', 'line-width': 1.5, 'line-dasharray': [2, 2] } },
+        { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#17455f', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
       ],
     },
   });
   map.touchZoomRotate.disableRotation();
 
-  // Étiquettes HTML, sans chevauchement (évite de dépendre d'un serveur de polices).
-  const etiquettes = geo.features.filter(f => pays[f.properties.id])
-    .sort((a, b) => a.properties.z - b.properties.z)
-    .map(f => {
-      const el = document.createElement('div');
-      el.className = 'etiquette';
-      el.textContent = pays[f.properties.id].nom;
-      return { p: f.properties, el, m: new maplibregl.Marker({ element: el, opacityWhenCovered: 0 }).setLngLat([f.properties.x, f.properties.y]) };
-    });
-  function placerEtiquettes() {
-    const z = map.getZoom(), pris = [], c = map.getCenter();
+  /* ---------- Repères et étiquettes ---------- */
+  const etiquettes = geo.features.filter(f => pays[f.properties.id]).sort((a, b) => a.properties.z - b.properties.z).map(f => {
+    const el = document.createElement('div');
+    el.className = 'etiquette';
+    el.textContent = pays[f.properties.id].nom;
+    return { p: f.properties, el, m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat([f.properties.x, f.properties.y]) };
+  });
+  let marques = [];
+  const devant = ll => map.getCenter().distanceTo(new maplibregl.LngLat(...ll)) < 8e6;
+  const chevauche = (b, l) => l.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+  function placer() {
+    const z = map.getZoom(), pris = [], nommes = [];
+    for (const r of marques) {
+      const vu = devant(r.ll) && (r.niveau !== 1 || z >= 2.5);
+      if (vu) r.m.addTo(map); else r.m.remove();
+      if (!vu) continue;
+      const pt = map.project(r.ll);
+      pris.push([pt.x - 12, pt.y - 12, pt.x + 12, pt.y + 12]);
+      const b = r.el.querySelector('b');
+      if (!b) continue;
+      const l = b.textContent.length * 4, boite = [pt.x - l, pt.y + 12, pt.x + l, pt.y + 26];
+      b.hidden = chevauche(boite, nommes);
+      if (!b.hidden) { nommes.push(boite); pris.push(boite); }
+    }
+    const marquesIds = new Set(marques.filter(r => r.niveau !== 1).map(r => r.id));
     for (const e of etiquettes) {
-      const pt = map.project([e.p.x, e.p.y]);
-      const larg = e.el.textContent.length * 8;
-      const boite = [pt.x - larg / 2, pt.y - 8, pt.x + larg / 2, pt.y + 8];
-      const visible = e.p.z <= z + 1.3
-        && new maplibregl.LngLat(c.lng, c.lat).distanceTo(new maplibregl.LngLat(e.p.x, e.p.y)) < 7.5e6
-        && pt.x > 0 && pt.y > 0 && pt.x < innerWidth && pt.y < innerHeight
-        && !pris.some(q => boite[0] < q[2] && boite[2] > q[0] && boite[1] < q[3] && boite[3] > q[1]);
-      if (visible) { pris.push(boite); e.m.addTo(map); } else e.m.remove();
+      const pt = map.project([e.p.x, e.p.y]), l = e.el.textContent.length * 4;
+      const boite = [pt.x - l, pt.y - 8, pt.x + l, pt.y + 8];
+      const vu = e.p.z <= z + 1.3 && !marquesIds.has(e.p.id) && devant([e.p.x, e.p.y])
+        && pt.x > 0 && pt.y > 0 && pt.x < innerWidth && pt.y < innerHeight && !chevauche(boite, pris);
+      if (vu) { pris.push(boite); e.m.addTo(map); } else e.m.remove();
     }
   }
-  map.on('load', placerEtiquettes);
-  map.on('moveend', placerEtiquettes);
+  map.on('moveend', placer);
 
+  const alertesTriees = () => Object.entries(actus?.alertes ?? {}).filter(([id]) => pays[id])
+    .sort((a, b) => b[1].niveau - a[1].niveau || b[1].medias - a[1].medias);
+  const fetesDans = n => {
+    const jours = Array.from({ length: n }, (_, i) => jour(new Date(Date.now() + i * 864e5)));
+    return Object.keys(pays).filter(id => pays[id].onu && jours.includes(pays[id].fete))
+      .sort((a, b) => jours.indexOf(pays[a].fete) - jours.indexOf(pays[b].fete));
+  };
+  function marquer(id, niveau, icone, classe, libelle) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `repere ${classe}`;
+    el.setAttribute('aria-label', `${pays[id].nom} : ${libelle}`);
+    el.innerHTML = `<i>${icone}</i>${niveau === 1 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
+    el.onclick = e => { e.stopPropagation(); aller(id); };
+    return { id, niveau, el, ll: point(id), m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat(point(id)) };
+  }
+  function dessinerAlertes() {
+    marques.forEach(r => r.m.remove());
+    const l = alertesTriees();
+    marques = [
+      ...l.map(([id, a]) => marquer(id, a.niveau, ICONES[a.theme] ?? '!', `n${a.niveau}`, a.theme)),
+      ...fetesDans(1).filter(id => !actus?.alertes?.[id]).map(id => marquer(id, 0, '★', 'fete', 'fête nationale')),
+    ];
+    const forts = l.filter(([, a]) => a.niveau > 1);
+    map.setFilter('teinte', ['in', ['get', 'id'], ['literal', forts.map(x => x[0])]]);
+    map.setPaintProperty('teinte', 'fill-color', ['match', ['get', 'id'],
+      [...forts.filter(x => x[1].niveau === 3).map(x => x[0]), '-'], '#ff3b4e', '#ffb02e']);
+    // Deux pays liés par au moins deux titres communs sur le même thème.
+    const liens = [];
+    forts.forEach(([a, x], i) => forts.slice(i + 1).forEach(([b, y]) => {
+      if (x.theme !== y.theme) return;
+      if (actus.articles.filter(t => t.theme === x.theme && t.pays.includes(a) && t.pays.includes(b)).length < 2) return;
+      const [p, q] = [point(a), point(b)];
+      liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k])));
+    }));
+    map.getSource('liens').setData(collection(liens));
+    $('#fil').textContent = `Alertes ${l.length}`;
+    placer();
+  }
+  map.on('load', dessinerAlertes);
+
+  /* ---------- Fenêtre ---------- */
+  const fiche = $('#fiche'), entete = $('#entete'), onglets = $('#onglets'), corps = $('#corps'), reticule = $('#reticule');
   let choisi = null;
-  const reticule = $('#reticule');
   function suivreReticule() {
     if (!choisi) return;
-    const p = pays[choisi.id], pt = map.project(choisi.lngLat ?? [p.lng, p.lat]);
+    const pt = map.project(choisi.ll);
     reticule.style.left = pt.x + 'px';
     reticule.style.top = pt.y + 'px';
   }
   map.on('move', suivreReticule);
-
-  const fiche = $('#fiche');
   function fermer() {
     fiche.hidden = reticule.hidden = true;
+    fiche.classList.remove('plein');
     choisi = null;
     map.setFilter('choisi', ['==', ['get', 'id'], '-']);
   }
-  function panneau(html) {
-    fiche.innerHTML = `<button class="fermer" aria-label="Fermer">×</button>${html}`;
-    fiche.hidden = false;
-    fiche.scrollTop = 0;
-    fiche.querySelector('.fermer').onclick = fermer;
-  }
-  const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  function blocArticles(titre, liste, id) {
-    const l = (liste ?? []).filter(a => a.pays.includes(id) && /^https?:\/\//.test(a.lien)).slice(0, 8);
-    return l.length ? `<h3>${titre}</h3><ul class="articles">${l.map(a =>
-      `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}</a><small>${esc(a.source)} · ${quand(a.date)}</small></li>`).join('')}</ul>` : '';
-  }
-
-  // Alertes : niveau 3 rouge pulsant, 2 ambre, 1 point discret (visible en zoomant).
-  const enAlerte = Object.entries(actus?.alertes ?? {}).filter(([id]) => pays[id]).sort((a, b) => b[1].niveau - a[1].niveau);
-  const reperes = new Map(geo.features.filter(f => pays[f.properties.id]).map(f => [f.properties.id, [f.properties.x, f.properties.y]]));
-  const marques = enAlerte.map(([id, a]) => {
-    const el = document.createElement('button');
-    el.className = `alerte n${a.niveau}`;
-    el.setAttribute('aria-label', `${pays[id].nom} : ${a.theme}`);
-    el.onclick = e => { e.stopPropagation(); voirAlerte(id); };
-    const lngLat = reperes.get(id);
-    return { a, lngLat, m: new maplibregl.Marker({ element: el, offset: [0, -16] }).setLngLat(lngLat) };
+  fiche.querySelector('.fermer').onclick = fermer;
+  // Tirer l'en-tête vers le haut agrandit, vers le bas réduit puis ferme.
+  let depart = null;
+  fiche.querySelector('.tete').addEventListener('pointerdown', e => { if (!e.target.closest('button')) depart = e.clientY; });
+  addEventListener('pointerup', e => {
+    if (depart === null) return;
+    const d = e.clientY - depart;
+    depart = null;
+    if (d < -40) fiche.classList.add('plein');
+    else if (d > 40) fiche.classList.contains('plein') ? fiche.classList.remove('plein') : fermer();
   });
-  function placerAlertes() {
-    const c = map.getCenter();
-    for (const { a, lngLat, m } of marques) {
-      const devant = new maplibregl.LngLat(c.lng, c.lat).distanceTo(new maplibregl.LngLat(...lngLat)) < 8e6;
-      if (devant && (a.niveau > 1 || map.getZoom() >= 2.5)) m.addTo(map); else m.remove();
-    }
-  }
-  map.on('load', placerAlertes);
-  map.on('moveend', placerAlertes);
-  function voirAlerte(id) {
-    aller(id);
-    const a = actus.alertes[id];
-    fiche.querySelector('h2').insertAdjacentHTML('afterend',
-      `<p class="note">${esc(a.theme)} · ${a.medias} source(s)</p>${blocArticles('Actualités (48 h)', actus.articles, id)}`);
-    const doublons = [...fiche.querySelectorAll('h3')].filter(h => h.textContent === 'Actualités (48 h)').slice(1);
-    for (const h of doublons) { h.nextElementSibling.remove(); h.remove(); }
+  function afficher(tete, vues, active) {
+    entete.innerHTML = tete;
+    onglets.hidden = vues.length < 2;
+    onglets.innerHTML = vues.map(([n], i) => `<button type="button" role="tab" data-i="${i}">${n}</button>`).join('');
+    const choisir = i => {
+      onglets.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-selected', k === i));
+      corps.innerHTML = vues[i][1];
+      corps.scrollTop = 0;
+      corps.querySelectorAll('[data-id]').forEach(b => b.onclick = () => aller(b.dataset.id));
+    };
+    onglets.querySelectorAll('button').forEach(b => b.onclick = () => choisir(+b.dataset.i));
+    choisir(active);
+    fiche.hidden = false;
   }
 
-  const bouton = $('#fil');
-  const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
-  bouton.textContent = `Alertes (${enAlerte.filter(([, a]) => a.niveau > 1).length})`;
-  bouton.onclick = () => {
-    fermer();
-    panneau(`<h2>Alertes</h2>${enAlerte.map(([id, a]) =>
-      `<button class="choix" data-id="${id}"><i class="puce n${a.niveau}"></i>${esc(pays[id].nom)} <small>${esc(a.theme)} · ${a.medias} source(s)</small></button>`).join('') || '<p>Aucune alerte.</p>'}
-      <p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`);
-    fiche.querySelectorAll('.choix').forEach(b => b.onclick = () => voirAlerte(b.dataset.id));
-  };
-
-  function ouvrir(id, lngLat) {
+  const sur = a => /^https?:\/\//.test(a.lien);
+  const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)} · ${quand(a.date)} ↗</small></a></li>`;
+  const liste = (l, n = 3) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
+    ? `<details><summary>Voir ${l.length - n} de plus</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
+  function vueActus(id) {
+    const l = (actus?.articles ?? []).filter(a => a.pays.includes(id) && sur(a));
+    if (!l.length) return `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>`;
+    const chaud = actus.alertes[id]?.theme;
+    const groupes = Map.groupBy ? Map.groupBy(l, a => a.theme ?? 'Autres titres')
+      : l.reduce((m, a) => m.set(a.theme ?? 'Autres titres', [...m.get(a.theme ?? 'Autres titres') ?? [], a]), new Map());
+    const rang = t => t === chaud ? 0 : t === 'Autres titres' ? 2 : 1;
+    return [...groupes].sort((a, b) => rang(a[0]) - rang(b[0]))
+      .map(([t, g]) => `<h3 class="${t === chaud ? 'chaud' : ''}">${esc(t)}</h3>${liste(g)}`).join('');
+  }
+  function vueAnalyses(id) {
+    const l = (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a));
+    return l.length ? liste(l, 5) : '<p class="source">Aucune analyse récente sur ce pays.</p>';
+  }
+  function vuePays(id) {
     const p = pays[id], d = dyn.pays[id] ?? {};
-    choisi = { id, lngLat };
-    map.setFilter('choisi', ['==', ['get', 'id'], id]);
-    const chef = x => x ? `${esc(x.nom)}${x.fonction ? `<br><small>${esc(x.fonction)}</small>` : ''}` : null;
-    const nombre = (x, unite) => x ? `${nf.format(x.v)}${unite} <small>(${esc(x.an)})</small>` : null;
-    const lignes = [
-      ['Capitale', esc(p.capitale)], ['Régime', esc(p.regime ?? '')], ["Chef de l'État", chef(d.etat)],
-      ['Chef du gouv.', chef(d.gouvernement)], ['Population', nombre(d.population, '')], ['PIB', nombre(d.pib, ' $')],
-      ['Religions', esc(p.religions ?? '')], ['Religion officielle', esc(p.officielle || 'Aucune')],
-    ].filter(([k]) => p.regime || k === 'Capitale');
+    const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
+    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
+    const lignes = [['Régime', esc(p.regime ?? '')]];
+    const { etat: e, gouvernement: g } = d;
+    if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
+    else {
+      if (e || p.onu) lignes.push(["Chef de l'État", chef(e) || '<small>donnée manquante</small>']);
+      if (g || p.onu) lignes.push(['Chef du gouv.', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
+    }
+    if (d.parlement) lignes.push(['Parlement', esc(d.parlement)]);
+    if (d.population) lignes.push(['Population', `${(d.population.v < 1e6 ? entier : nf).format(d.population.v)} <small>(${esc(d.population.an)})${rang(rangPop, 'rang')}</small>`]);
+    if (d.pib) lignes.push(['PIB', `${entier.format(d.pib.v / 1e9)} milliards $ <small>(${esc(d.pib.an)})${rang(rangPib, 'mondial')}</small>`]);
+    if (parHab(d)) lignes.push(['PIB par hab.', `${entier.format(parHab(d))} $ <small>${rang(rangHab, 'mondial').slice(3)}</small>`]);
+    lignes.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
+    if (p.fete) lignes.push(['Fête nationale', dateFete(p.fete)]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) lignes.push(['Alliances', esc(groupes.join(', '))]);
-    panneau(`<h2><img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()">${esc(p.nom)}</h2>
-      <dl>${lignes.map(([k, v]) => `<dt>${k}</dt><dd>${v || '<small>non disponible</small>'}</dd>`).join('')}</dl>
+    return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      ${blocArticles('Actualités (48 h)', actus?.articles, id)}${blocArticles('Pour comprendre', actus?.analyses, id)}
-      <p class="source">Régime et religions : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants : Wikidata.${dyn.maj ? ' Mise à jour du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p>`);
+      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Population et PIB : Banque mondiale. Dirigeants, partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+  }
+  function ouvrir(id, ll) {
+    const p = pays[id], a = actus?.alertes?.[id];
+    choisi = { id, ll: ll ?? point(id) };
+    map.setFilter('choisi', ['==', ['get', 'id'], id]);
+    reticule.hidden = true;
+    void reticule.offsetWidth; // relance l'animation
     reticule.hidden = false;
     suivreReticule();
+    const badge = a ? `<span class="badge n${a.niveau}">${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</span>`
+      : p.fete === jour() ? '<span class="badge">★ Fête nationale aujourd’hui</span>' : '';
+    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()"><div><h2>${esc(p.nom)}</h2><p>${esc(p.capitale)}</p>${badge}</div>`,
+      [['Actus', vueActus(id)], ['Pays', vuePays(id)], ['Comprendre', vueAnalyses(id)]], a ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];
+    $('#alliances').hidden = true;
+    $('#calques').setAttribute('aria-expanded', false);
     ouvrir(id);
     const zoom = p.superficie < 3000 ? 6 : p.superficie < 100000 ? 4.5 : p.superficie < 2e6 ? 3 : 2;
-    map.easeTo({ center: [p.lng, p.lat], zoom, duration: mouvement ? 900 : 0, offset: [0, innerWidth < 700 ? -110 : 0] });
+    map.easeTo({ center: point(id), zoom, duration: mouvement ? 900 : 0, offset: [0, mobile() ? -innerHeight * .2 : 0] });
   }
 
   // Au doigt : on cherche autour du point touché ; si plusieurs pays, on demande.
   map.on('click', e => {
-    const { x, y } = e.point, r = 12;
-    const sous = map.queryRenderedFeatures(e.point, { layers: ['petits', 'terres'] });
-    const autour = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers: ['petits', 'terres'] });
+    const { x, y } = e.point, r = 14, layers = ['petits', 'terres'];
+    const sous = map.queryRenderedFeatures(e.point, { layers });
+    const autour = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers });
     const ids = [...new Set([...sous, ...autour].map(f => f.properties.id))].filter(id => pays[id]);
     if (!ids.length) return fermer();
-    if (ids.length === 1 || (map.getZoom() >= 5 && sous.length)) return ouvrir(pays[sous[0]?.properties.id] ? sous[0].properties.id : ids[0], e.lngLat);
+    const direct = sous.map(f => f.properties.id).find(id => pays[id]);
+    if (ids.length === 1 || (map.getZoom() >= 5 && direct)) return ouvrir(direct ?? ids[0], [e.lngLat.lng, e.lngLat.lat]);
     fermer();
-    panneau(`<h2>Quel pays ?</h2>${ids.slice(0, 8).map(id => `<button class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')}`);
-    fiche.querySelectorAll('.choix').forEach(b => b.onclick = () => aller(b.dataset.id));
+    afficher('<div><h2>Quel pays ?</h2></div>', [['', ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]], 0);
   });
+
+  $('#fil').onclick = () => {
+    fermer();
+    const alertes = alertesTriees().map(([id, a]) => `<button type="button" class="choix" data-id="${id}"><i class="puce n${a.niveau}">${ICONES[a.theme] ?? '!'}</i>${esc(pays[id].nom)}<small>${esc(a.theme)} · ${a.medias} source${a.medias > 1 ? 's' : ''}</small></button>`).join('');
+    const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}"><i class="puce">★</i>${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
+    const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
+    afficher('<div><h2>Veille</h2></div>', [
+      ['Alertes', `${alertes || '<p>Aucune alerte.</p>'}<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`],
+      ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
+    ], 0);
+  };
 
   let actif = null;
   for (const nom of Object.keys(alliances)) {
     const b = document.createElement('button');
+    b.type = 'button';
     b.textContent = nom;
     b.setAttribute('aria-pressed', false);
     b.onclick = () => {
       actif = actif === nom ? null : nom;
       $('#alliances').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.textContent === actif));
       map.setFilter('membres', ['in', ['get', 'id'], ['literal', actif ? alliances[actif].split(' ') : []]]);
+      $('#calques').textContent = actif ?? 'Calques';
+      $('#alliances').hidden = true;
+      $('#calques').setAttribute('aria-expanded', false);
     };
     $('#alliances').append(b);
   }
+  $('#calques').onclick = e => {
+    const nav = $('#alliances');
+    nav.hidden = !nav.hidden;
+    e.currentTarget.setAttribute('aria-expanded', !nav.hidden);
+  };
 
-  const champ = $('#recherche'), liste = $('#resultats');
+  const champ = $('#recherche'), resultats = $('#resultats');
   const trouver = () => {
     const q = norm(champ.value.trim());
     return q ? Object.keys(pays).filter(id => norm(pays[id].nom).includes(q))
       .sort((a, b) => norm(pays[b].nom).startsWith(q) - norm(pays[a].nom).startsWith(q)).slice(0, 6) : [];
   };
-  const choisirResultat = id => { liste.hidden = true; champ.value = ''; champ.blur(); aller(id); };
+  const prendre = id => { resultats.hidden = true; champ.value = ''; champ.blur(); aller(id); };
   champ.oninput = () => {
     const ids = trouver();
-    liste.hidden = !ids.length;
-    liste.innerHTML = ids.map(id => `<li><button data-id="${id}">${esc(pays[id].nom)}</button></li>`).join('');
-    liste.querySelectorAll('button').forEach(b => b.onclick = () => choisirResultat(b.dataset.id));
+    resultats.hidden = !ids.length;
+    resultats.innerHTML = ids.map(id => `<li><button type="button" data-id="${id}">${esc(pays[id].nom)}</button></li>`).join('');
+    resultats.querySelectorAll('button').forEach(b => b.onclick = () => prendre(b.dataset.id));
   };
-  champ.onkeydown = e => { const [id] = trouver(); if (e.key === 'Enter' && id) choisirResultat(id); };
+  champ.onkeydown = e => { const [id] = trouver(); if (e.key === 'Enter' && id) prendre(id); };
+
+  // À la réouverture de l'application, on relit les actualités.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || Date.now() - charge.t < 6e5) return;
+    charge.t = Date.now();
+    const neuf = await chargerActus();
+    if (neuf) { actus = neuf; dessinerAlertes(); }
+  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
 })().catch(e => {
   console.error(e);
   document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;bottom:20px;left:20px">Chargement impossible. Rechargez la page.</p>');
