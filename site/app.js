@@ -609,7 +609,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const suite = [];
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
     suite.push(['Religions', [p.statut && `<b>${esc(p.statut)}</b>`, p.religions && esc(p.religions).replace(/\n/g, '<br>')].filter(Boolean).join('<br>')]);
-    if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}<br><small>Source : ${esc(p.feteSource ?? 'Wikipédia')}</small>`]);
+    if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     if (alliancesDe[id]) suite.push(['Alliances', esc(alliancesDe[id].join(', '))]);
     if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id))]);
     const n = nucleaire?.pays[id];
