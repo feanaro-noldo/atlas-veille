@@ -130,7 +130,7 @@ export function recouperDirigeant(actuel, onu, diplo) {
 }
 
 // Date de la dernière présidentielle, d'après la « List of next general elections » de Wikipédia.
-export function lireElections(texte, noms, aujourdhui = new Date()) {
+export function lireElections(texte, noms, aujourdhui = new Date(), articles = {}) {
   const codes = new Map(noms.flatMap(c => [c.name.common, c.name.official].filter(Boolean).map(n => [norm(n), c.cca3])));
   for (const [k, v] of [...Object.entries(ALIAS), [norm('Czech Republic'), 'CZE'], [norm('Turkey'), 'TUR']]) codes.set(k, v);
   const annees = {};
@@ -144,7 +144,11 @@ export function lireElections(texte, noms, aujourdhui = new Date()) {
     // Colonnes : pays, législatives (mandat, dernière, prochaine), puis présidentielle de même.
     const date = cases[5]?.match(/\{\{dts\|([^}]*?(\d{4})[^}]*)\}\}/i);
     const jour = date && new Date(`${date[1].split('|')[0]} 12:00 UTC`);
-    if (jour && !Number.isNaN(+jour) && jour <= aujourdhui) annees[id] = jour.toISOString().slice(0, 10);
+    if (jour && !Number.isNaN(+jour) && jour <= aujourdhui) {
+      annees[id] = jour.toISOString().slice(0, 10);
+      const article = cases[5].match(/\[\[([^\]|#]+)\|\s*\{\{dts/i)?.[1];
+      if (article) articles[id] = article.trim();
+    }
   }
   return annees;
 }
@@ -161,4 +165,13 @@ export function partiEncadre(texte) {
   const lien = actuelle.match(/\[\[([^\]|#]+)/)?.[1]?.trim();
   if (/^\W*independent/i.test(actuelle) || /^Independent (politician|\()/i.test(lien ?? '')) return 'Independent';
   return lien ?? null;
+}
+
+// Vainqueur d'après l'encadré d'un article d'élection : les articles et noms cités dans « after_election ».
+export function vainqueur(texte) {
+  const champ = texte.match(/\n\s*\|\s*after_election\s*=([^\n]*(?:\n(?!\s*\||\}\})[^\n]*)*)/i)?.[1];
+  if (!champ) return [];
+  const sans = champ.replace(/<!--[\s\S]*?-->|<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '');
+  const liens = [...sans.matchAll(/\[\[([^\]|#]+)(?:\|([^\]]+))?\]\]/g)].flatMap(m => [m[1], m[2]]).filter(Boolean);
+  return (liens.length ? liens : [sans.replace(/\{\{[^|{}]*\|/g, ' ').replace(/[{}'[\]]|<[^>]*>/g, ' ')]).map(n => n.trim()).filter(Boolean);
 }

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
 import { execFileSync } from 'node:child_process';
-import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne, lireElections, partiEncadre } from './onu-lib.mjs';
+import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne, lireElections, partiEncadre, vainqueur } from './onu-lib.mjs';
 import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
@@ -104,22 +104,60 @@ async function prisesDeFonctions() {
 }
 
 // La dernière présidentielle, pour les chefs d'État ou de gouvernement qui portent le titre de président.
+// Une personnalité n'est dite élue que si l'article de l'élection, ou à défaut Wikidata, la désigne gagnante.
+const pause = () => new Promise(suite => setTimeout(suite, 2000));
+async function encadres(titres) {
+  const textes = {};
+  for (let i = 0; i < titres.length; i += 50) {
+    const lot = titres.slice(i, i + 50);
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&prop=revisions&rvprop=content&rvslots=main&rvsection=0&titles=' + encodeURIComponent(lot.join('|'));
+    let suite = '';
+    do {
+      const r = await fetch(url + suite, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status} en.wikipedia.org`);
+      const j = await r.json();
+      const origine = Object.fromEntries([...(j.query.normalized ?? []), ...(j.query.redirects ?? [])].map(x => [x.to, x.from]));
+      for (const p of j.query.pages) if (p.revisions) textes[origine[p.title] ?? p.title] = p.revisions[0].slots.main.content;
+      suite = j.continue ? '&' + new URLSearchParams(j.continue) : '';
+      await pause();
+    } while (suite);
+  }
+  return textes;
+}
+
 async function elections() {
   const url = 'https://en.wikipedia.org/w/index.php?title=List_of_next_general_elections&action=raw';
   const r = await fetch(url, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
   if (!r.ok) throw new Error(`HTTP ${r.status} en.wikipedia.org`);
-  const dates = lireElections(await r.text(), JSON.parse(fs.readFileSync('scripts/noms.json')));
+  const articles = {};
+  const dates = lireElections(await r.text(), JSON.parse(fs.readFileSync('scripts/noms.json')), new Date(), articles);
   if (Object.keys(dates).length < 80) throw new Error(`Élections : ${Object.keys(dates).length} pays seulement`);
-  for (const [id, f] of Object.entries(data.pays)) for (const x of [f.etat, f.gouvernement]) {
-    if (!x) continue;
-    delete x.elu;
-    // Wikidata date la prise de fonctions du président irakien de 2022 : elle est de 2026.
-    if (id === 'IRQ' && /Amidi/.test(x.nom)) x.depuis = '2026';
-    if (!dates[id] || !x.depuis || !/président/i.test(x.fonction ?? '') || /ministre|gouvernement|conseil/i.test(x.fonction)) continue;
-    const annee = dates[id].slice(0, 4);
-    // Arrivé bien après le vote : une succession. Vote récent : le vainqueur n'est peut-être pas encore en fonction.
-    if (+x.depuis <= +annee + 1 && (+x.depuis > +annee || Date.now() - Date.parse(dates[id]) > 240 * 864e5)) x.elu = annee;
+
+  const chefs = Object.entries(data.pays).flatMap(([id, f]) => [f.etat, f.gouvernement]
+    .filter(x => x && /président/i.test(x.fonction ?? '') && !/ministre|gouvernement|conseil/i.test(x.fonction)).map(x => [id, x]));
+  // Wikidata date la prise de fonctions du président irakien de 2022 : elle est de 2026.
+  for (const [id, x] of chefs) if (id === 'IRQ' && /Amidi/.test(x.nom)) x.depuis = '2026';
+  const qids = [...new Set(chefs.map(c => c[1].qid).filter(Boolean))].map(q => 'wd:' + q).join(' ');
+  const titres = {}, gagnees = {};
+  for (const b of await sparql(`SELECT ?n ?t WHERE { VALUES ?n { ${qids} } ?a schema:about ?n ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t . }`))
+    titres[b.n.value.split('/').pop()] = b.t.value;
+  for (const b of await sparql(`SELECT ?n ?date ?eLabel WHERE { VALUES ?n { ${qids} } ?e wdt:P991|wdt:P1346 ?n ; wdt:P585 ?date . SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`)) {
+    const q = b.n.value.split('/').pop(), jour = b.date.value;
+    if (/presiden/i.test(b.eLabel.value) && jour < new Date().toISOString() && !(gagnees[q] > jour)) gagnees[q] = jour;
   }
+  const textes = await encadres([...new Set(chefs.map(c => articles[c[0]]).filter(Boolean))]);
+
+  const nus = t => t.replace(/[_\s]+/g, ' ').replace(/ \(.*\)$/, '').toLowerCase();
+  for (const f of Object.values(data.pays)) for (const x of [f.etat, f.gouvernement]) if (x) delete x.elu;
+  const bilan = [];
+  for (const [id, x] of chefs) {
+    const noms = vainqueur(textes[articles[id]] ?? '');
+    if (noms.some(n => (titres[x.qid] && nus(n) === nus(titres[x.qid])) || memePersonne(n, x.nom))) x.elu = dates[id].slice(0, 4);
+    const connue = gagnees[x.qid]?.slice(0, 4);
+    if (connue && !(x.elu >= connue)) x.elu = connue;
+    bilan.push(`${id} ${x.nom} : ${x.elu ? `élection ${x.elu}` : `au pouvoir ${x.depuis ?? '?'}`}${x.elu || !noms.length ? '' : ` (vainqueur cité : ${noms[0]}, ${dates[id].slice(0, 4)})`}`);
+  }
+  console.log(bilan.join('\n'));
 }
 
 // Les trous sont comblés par l'encadré de la biographie Wikipédia du dirigeant.

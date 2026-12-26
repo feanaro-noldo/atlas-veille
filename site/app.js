@@ -241,7 +241,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
         <small>Total des ogives, retirées comprises · SIPRI, ${janvier}</small>` }) };
   // Les territoires passés sous domination française, et depuis quand ou jusqu'à quand.
   const statuts = Object.values(empire?.statuts ?? {});
-  const passe = id => { const s = statuts.find(x => id in x.pays); return s ? `${s.nom.toLowerCase()} · ${s.pays[id]}` : null; };
+  const passe = id => { const s = statuts.find(x => id in x.pays); return s?.pays[id] ?? null; };
   const france = { ...categories('Domination française', statuts.map(s => [s.nom, s.couleur, Object.keys(s.pays).filter(id => pays[id])])),
     dire: id => passe(id) ?? 'jamais sous domination française durable' };
   // Les calques sont rangés par question posée à la carte.
@@ -550,11 +550,11 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
     // Chaque dirigeant dit qui le confirme, ou signale que l'ONU en indique un autre.
     const elu = x => x.elu && !['Parti unique', 'Junte militaire'].includes(casDe(id)) ? x.elu : null;
+    // Élu : l'année de l'élection. Sinon : l'année d'arrivée au pouvoir. Jamais les deux.
     const dates = x => {
-      const l = [elu(x) && `élection en ${elu(x)}`, x.depuis && x.depuis !== elu(x) && `au pouvoir depuis ${x.depuis}`].filter(Boolean);
-      return l.map(t => `<br><small>${esc(t)}</small>`).join('');
+      const t = elu(x) ? `élection en ${elu(x)}` : x.depuis && `au pouvoir depuis ${x.depuis}`;
+      return t ? `<br><small>${esc(t)}</small>` : '';
     };
-    // La même forme partout ; un monarque ou un organe collégial n'a pas de parti à indiquer.
     const partiDe = x => {
       if (!x.parti) return /^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape|direction|renouvelés|Bosniaque)/i.test(x.fonction ?? '') ? null : 'parti non renseigné';
       if (/^(indépendant|non-partisanisme)$/i.test(x.parti)) return 'sans parti';
@@ -591,7 +591,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
-    if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id)[0].toUpperCase() + passe(id).slice(1))]);
+    if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id))]);
     const n = nucleaire?.pays[id];
     if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} utilisables${n.deployees ? ` et ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
     const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
-import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections, partiEncadre } from '../scripts/onu-lib.mjs';
+import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections, partiEncadre, vainqueur } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -272,4 +272,10 @@ test('parti d’une biographie : le parti en cours, ou indépendant', () => {
   assert.equal(partiEncadre(boite('[[Independent politician|Independent]]')), 'Independent');
   assert.equal(partiEncadre(boite('{{plainlist|\n* [[A Party]] (1990–2000)\n* [[B Party]] (since 2001)\n}}')), 'B Party');
   assert.equal(partiEncadre('{{Infobox officeholder\n| name = X\n}}'), null);
+});
+
+test('vainqueur cité par l’article d’une élection', () => {
+  const t = '{{Infobox election\n| before_election = [[Old One]]\n| after_election = {{nowrap|[[Adama Barrow|Barrow]]}}<ref>x</ref>\n| after_party = P\n}}';
+  assert.deepEqual(vainqueur(t), ['Adama Barrow', 'Barrow']);
+  assert.deepEqual(vainqueur('{{Infobox election\n| after_election = \n| after_party = P\n}}'), []);
 });
