@@ -31,6 +31,7 @@ execFileSync('npx', ['mapshaper', 'node_modules/.cache-slim.geojson', '-simplify
 const manual = new Map(fs.readFileSync('scripts/manual/pays.txt', 'utf8').trim().split('\n')
   .map(l => { const [id, regime, religions, officielle] = l.split('|'); return [id, { regime, religions, officielle }]; }));
 const capitales = JSON.parse(fs.readFileSync('scripts/manual/capitales.json'));
+const lieux = JSON.parse(fs.readFileSync('scripts/manual/capitales-lieux.json'));
 const fetes = JSON.parse(fs.readFileSync('scripts/manual/fetes.json'));
 const histoires = new Map(fs.readFileSync('scripts/manual/histoire.txt', 'utf8').trim().split('\n').map(l => l.split('|')));
 const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
@@ -83,6 +84,7 @@ for (const c of world) {
   pays[c.cca3] = {
     nom: c.translations.fra?.common ?? c.name.common, code,
     capitale: capitales[c.cca3] ?? c.capital?.[0] ?? '',
+    cap: lieux[c.cca3],
     lat: c.latlng[0], lng: c.latlng[1], superficie: c.area,
     region: REGIONS[c.region] ?? c.region,
     // Le Sahara occidental est inclus dans le Maroc sur cette carte.

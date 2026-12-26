@@ -145,7 +145,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     el.textContent = pays[f.properties.id].nom;
     return { p: f.properties, el, m: new maplibregl.Marker({ element: el, opacityWhenCovered: '0' }).setLngLat([f.properties.x, f.properties.y]) };
   });
-  let marques = [];
+  // Le pays ouvert porte son nom au-dessus du viseur : ses autres étiquettes s'effacent.
+  let marques = [], cible = null;
   const devant = ll => map.getCenter().distanceTo(new maplibregl.LngLat(...ll)) < 8e6;
   const chevauche = (b, l) => l.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
   function placer() {
@@ -159,14 +160,14 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       const b = r.el.querySelector('b');
       if (!b) continue;
       const l = b.textContent.length * 4, boite = [pt.x - l, pt.y + 12, pt.x + l, pt.y + 26];
-      b.hidden = muette || chevauche(boite, nommes);
+      b.hidden = muette || r.id === cible || chevauche(boite, nommes);
       if (!b.hidden) { nommes.push(boite); pris.push(boite); }
     }
     const marquesIds = new Set(marques.filter(r => r.niveau !== 1 && r.niveau !== 0).map(r => r.id));
     for (const e of etiquettes) {
       const pt = map.project([e.p.x, e.p.y]), l = e.el.textContent.length * 4;
       const boite = [pt.x - l, pt.y - 8, pt.x + l, pt.y + 8];
-      const vu = !muette && e.p.z <= z + 1.3 && !marquesIds.has(e.p.id) && devant([e.p.x, e.p.y])
+      const vu = !muette && e.p.id !== cible && e.p.z <= z + 1.3 && !marquesIds.has(e.p.id) && devant([e.p.x, e.p.y])
         && pt.x > 0 && pt.y > 0 && pt.x < innerWidth && pt.y < innerHeight && !chevauche(boite, pris);
       if (vu) { pris.push(boite); e.m.addTo(map); } else e.m.remove();
     }
@@ -395,6 +396,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function deselectionner() {
     reticule.hidden = true;
     choisi = null;
+    cible = null;
+    placer();
     peindre();
     map.setFilter('choisi', RIEN);
     map.setFilter('voisins', RIEN);
@@ -653,7 +656,11 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const SANS_MARGE = { top: 0, bottom: 0, left: 0, right: 0 };
   function ouvrir(id, ll, zoom) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
-    choisi = { id, ll: ll ?? point(id), zoom, depuis: Date.now() };
+    // La carte se centre toujours sur la capitale, quel que soit l'endroit touché.
+    choisi = { id, ll: p.cap ?? ll ?? point(id), zoom, depuis: Date.now() };
+    cible = id;
+    reticule.firstElementChild.textContent = p.nom;
+    placer();
     peindre();
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
     map.setFilter('voisins', dans(p.voisins ?? []));
@@ -670,7 +677,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
       [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ...(crises.length ? [['Contexte', dossier]] : [])], a || fete || analysesDe(id).length ? 0 : 1);
     history.replaceState(history.state, '', '#' + id); // l'adresse se partage
-    if (mobile() || zoom) cadrer(choisi.ll, zoom, zoom ? 900 : 700);
+    cadrer(choisi.ll, zoom, zoom ? 900 : 700);
   }
   function aller(id) {
     const p = pays[id];

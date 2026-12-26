@@ -98,9 +98,8 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 #reticule::before,#reticule::after{content:"";position:absolute;background:var(--trait)}
 #reticule::before{left:35px;top:-10px;width:1px;height:90px;mask:linear-gradient(#000 20%,transparent 20% 80%,#000 80%)}
 #reticule::after{top:35px;left:-10px;height:1px;width:90px;mask:linear-gradient(90deg,#000 20%,transparent 20% 80%,#000 80%)}
-#reticule span{position:absolute;left:78px;top:2px;white-space:nowrap;font:500 10px var(--mono);letter-spacing:.15em;color:var(--trait);animation:fondu 2.5s forwards}
+#reticule span{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:max-content;max-width:80vw;padding:3px 10px;border:1px solid var(--trait);border-radius:6px;background:rgba(8,14,24,.9);text-align:center;font:700 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff}
 @keyframes verrou{from{transform:scale(2.2);opacity:0}}
-@keyframes fondu{70%{opacity:1}to{opacity:0}}
 #radar{position:fixed;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;border-radius:50%;pointer-events:none;z-index:1;background:conic-gradient(transparent 300deg,rgba(79,227,242,.22) 359deg,transparent);animation:balayage 1.8s linear forwards}
 @keyframes balayage{85%{opacity:1}to{transform:rotate(360deg);opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}#radar{display:none}}
