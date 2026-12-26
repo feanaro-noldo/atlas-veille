@@ -33,8 +33,8 @@
     "GAB": "Colonie, jusqu’en 1960",
     "DJI": "Colonie, 1862–1977",
     "MDG": "Colonie, 1896–1960",
-    "COM": "Colonie, 1841–1975",
-    "VNM": "Colonie, 1858–1954"
+    "COM": "Colonie, jusqu’en 1975",
+    "VNM": "Colonie, jusqu’en 1954"
    }
   },
   "protectorat": {
@@ -56,7 +56,7 @@
    "nom": "Français avant 1815",
    "couleur": "#a78bfa",
    "pays": {
-    "HTI": "Français, 1697–1804",
+    "HTI": "Français, jusqu’en 1804",
     "MUS": "Français, 1715–1810",
     "SYC": "Français, 1756–1810",
     "GRD": "Français, 1650–1763",
@@ -76,5 +76,15 @@
     "KNA": "Île partagée au XVIIe siècle"
    }
   }
+ },
+ "recoupement": {
+  "date": "2026-12-26",
+  "sources": [
+   "https://www.senat.fr/ga/ga80/ga802.html",
+   "https://bibliotheque-numerique.diplomatie.gouv.fr/meae/fr/content/protectorats-et-mandats-francais",
+   "https://www.cvce.eu/content/publication/2017/2/13/ecfa26af-e685-4df5-b9e6-02b6a60d8ee1/publishable_fr.pdf",
+   "https://www.info-droits-etrangers.org/wp-content/uploads/2017/12/Tableau_recap_independance_colonies.pdf",
+   "https://fr.wikipedia.org/wiki/Liste_des_colonies_fran%C3%A7aises"
+  ]
  }
 }
