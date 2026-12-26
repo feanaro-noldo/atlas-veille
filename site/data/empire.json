@@ -53,7 +53,7 @@
    }
   },
   "ancien": {
-   "nom": "Français avant 1815",
+   "nom": "Colonie perdue avant 1815",
    "couleur": "#a78bfa",
    "pays": {
     "HTI": "Français, jusqu’en 1804",
@@ -75,11 +75,55 @@
     "CHN": "Kouang-Tchéou-Wan, 1898–1945",
     "KNA": "Île partagée au XVIIe siècle"
    }
+  },
+  "annexe": {
+   "nom": "Annexé en partie sous la Révolution ou Napoléon",
+   "couleur": "#f472b6",
+   "pays": {
+    "BEL": "Annexée à la fin du XVIIIe siècle, jusqu’en 1814",
+    "LUX": "Annexé à la fin du XVIIIe siècle, jusqu’en 1814",
+    "CHE": "Genève annexée en 1798, jusqu’en 1814",
+    "DEU": "Rive gauche du Rhin conquise en 1795 ; royaume de Westphalie pour Jérôme Bonaparte en 1807",
+    "ITA": "Rome annexée en 1809 ; royaume de Naples pour Murat en 1808"
+   }
+  },
+  "vassal": {
+   "nom": "Royaume confié à un frère de Napoléon",
+   "couleur": "#2dd4bf",
+   "pays": {
+    "NLD": "Louis Bonaparte, roi de Hollande",
+    "ESP": "Joseph Bonaparte, roi d’Espagne à partir de 1808"
+   }
   }
  },
  "recoupement": {
   "date": "2026-12-26",
-  "sources": [
+  "officiel": {
+   "releve": "2026-12-26",
+   "europe": [
+    "https://histoire-image.org/etudes/france-apres-conquetes-revolutionnaires",
+    "https://histoire-image.org/etudes/diplomatie-napoleon",
+    "https://histoire-image.org/etudes/naissance-roi-rome",
+    "https://histoire-image.org/etudes/joachim-caroline-murat-roi-reine-naples",
+    "https://histoire-image.org/etudes/royaume-westphalie",
+    "https://histoire-image.org/etudes/napoleon-prive",
+    "https://histoire-image.org/etudes/bonaparte-glorifie"
+   ],
+   "annee_de_fin_confirmee_par_France_Diplomatie": [
+    "MLI",
+    "BEN",
+    "COG",
+    "MDG",
+    "COM",
+    "TUN",
+    "DMA",
+    "LCA",
+    "SYC",
+    "DZA"
+   ],
+   "non_confirme": "les autres dates ; Pologne, Slovénie et Croatie non ajoutées faute de source officielle lue"
+  },
+  "sources_vues_en_extraits_seulement": [
    "https://www.senat.fr/ga/ga80/ga802.html",
    "https://bibliotheque-numerique.diplomatie.gouv.fr/meae/fr/content/protectorats-et-mandats-francais",
    "https://www.cvce.eu/content/publication/2017/2/13/ecfa26af-e685-4df5-b9e6-02b6a60d8ee1/publishable_fr.pdf",
