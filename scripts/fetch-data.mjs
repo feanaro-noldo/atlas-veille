@@ -61,8 +61,8 @@ async function dirigeants() {
   }
 }
 
-// Parti actuel des dirigeants et nom du Parlement. La majorité n'est pas connue de façon fiable.
-async function partisEtParlements() {
+// Parti actuel des dirigeants.
+async function partisEtDates() {
   const chefs = Object.values(data.pays).flatMap(f => [f.etat, f.gouvernement]).filter(x => x?.qid);
   const partis = {};
   for (const b of await sparql(`SELECT ?n ?pLabel WHERE { VALUES ?n { ${[...new Set(chefs.map(x => 'wd:' + x.qid))].join(' ')} }
@@ -71,11 +71,29 @@ async function partisEtParlements() {
     (partis[b.n.value.split('/').pop()] ??= new Set()).add(b.pLabel.value);
   // Plusieurs partis sans date de fin : on n'affiche rien plutôt que de choisir.
   for (const x of chefs) if (partis[x.qid]?.size === 1) x.parti = [...partis[x.qid]][0];
-  const parlements = {};
-  for (const b of await sparql(`SELECT ?iso ?pLabel WHERE { ?c wdt:P298 ?iso ; wdt:P194 ?p . FILTER NOT EXISTS { ?p wdt:P576 ?fin }
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
-    if (pays[b.iso.value]) (parlements[b.iso.value] ??= new Set()).add(b.pLabel.value);
-  for (const [id, l] of Object.entries(parlements)) if (l.size <= 3) fiche(id).parlement = [...l].join(', ');
+  await prisesDeFonctions();
+}
+
+// Depuis quand chaque dirigeant est au pouvoir : ses mandats à la tête de l'État ou du gouvernement, mis bout à bout.
+async function prisesDeFonctions() {
+  const roles = Object.entries(data.pays).flatMap(([id, f]) => [f.etat, f.gouvernement].filter(x => x?.qid).map(x => [id, x]));
+  const paires = [...new Set(roles.map(([id, x]) => `("${id}" wd:${x.qid})`))], mandats = {};
+  for (let i = 0; i < paires.length; i += 100)
+    for (const b of await sparql(`SELECT ?iso ?n ?d ?f WHERE { VALUES (?iso ?n) { ${paires.slice(i, i + 100).join(' ')} } ?c wdt:P298 ?iso .
+        { ?c wdt:P1906|wdt:P1313 ?poste . ?n p:P39 ?s . ?s ps:P39 ?poste . } UNION { ?c p:P35 ?s . ?s ps:P35 ?n . } UNION { ?c p:P6 ?s . ?s ps:P6 ?n . }
+        ?s pq:P580 ?d . OPTIONAL { ?s pq:P582 ?f } }`))
+      (mandats[`${b.iso.value} ${b.n.value.split('/').pop()}`] ??= []).push([b.d.value.slice(0, 10), b.f?.value.slice(0, 10) ?? '9999']);
+  for (const [id, x] of roles) {
+    let debut, fin;
+    for (const [d, f] of (mandats[`${id} ${x.qid}`] ?? []).sort()) {
+      // Plus de trois mois sans mandat : le pouvoir a été quitté, le compte repart.
+      if (!fin || (fin !== '9999' && (Date.parse(d) - Date.parse(fin)) / 864e5 > 90)) debut = d;
+      if (!fin || f > fin) fin = f;
+    }
+    // Sans mandat en cours, la date n'est pas sûre : on n'affiche rien.
+    if (fin === '9999') x.depuis = debut.slice(0, 4); else delete x.depuis;
+  }
+  for (const f of Object.values(data.pays)) delete f.parlement;
 }
 
 // Sources officielles : la liste du Protocole de l'ONU, puis les fiches de France Diplomatie pour départager.
@@ -180,7 +198,7 @@ for (const tache of [
   () => banqueMondiale('FP.CPI.TOTL.ZG', 'inflation'),
   () => banqueMondiale('SL.UEM.TOTL.ZS', 'chomage'),
   dirigeants,
-  partisEtParlements,
+  partisEtDates,
   recoupement,
   change,
 ]) {
