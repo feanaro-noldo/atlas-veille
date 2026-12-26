@@ -22,10 +22,16 @@ const SYSTEMES = {
   P: ['#4ade80', 'Régime parlementaire', 'Gouvernement responsable devant le Parlement'],
   S: ['#38bdf8', 'Régime semi-présidentiel', 'Président élu et gouvernement responsable devant le Parlement'],
   R: ['#4d94ff', 'Régime présidentiel', 'Exécutif non renversable par le Parlement'],
-  C: ['#ffb02e', 'Pouvoir concentré', 'Monarque qui gouverne, parti unique ou clergé'],
-  T: ['#ff6b6b', 'Armée ou transition', 'Junte, gouvernement provisoire ou guerre civile'],
+  C: ['#ffb02e', 'Pouvoir concentré'],
+  T: ['#ff6b6b', 'Armée ou transition'],
   X: ['#8b95a1', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
 };
+// Sous « Pouvoir concentré » et « Armée ou transition », chaque fiche dit son cas (classement de Wikipédia).
+const POUVOIRS = Object.fromEntries([
+  ['Monarque qui gouverne', 'ARE BHR BTN JOR KWT LIE MAR MCO QAT TON'], ['Monarchie absolue', 'BRN OMN SAU SWZ'],
+  ['Monarchie élective religieuse', 'VAT'], ['Parti unique', 'CHN CUB ERI LAO PRK VNM'], ['Autorité religieuse au sommet', 'AFG IRN'],
+  ['Junte militaire', 'BFA GNB MDG MLI NER SDN'], ['Gouvernement provisoire', 'LBY SOM SSD SYR YEM'],
+].flatMap(([cas, ids]) => ids.split(' ').map(id => [id, cas])));
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const ilya = t => { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? 'à l’instant' : h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`; };
 const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -373,7 +379,8 @@ function nuit(date = new Date()) {
     const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
-    const lignes = [['Système', sys ? `${sys[1]}<br><small>${sys[2]}</small>` : ''],
+    const precision = sys?.[2] ?? POUVOIRS[id];
+    const lignes = [['Système', sys ? `${sys[1]}${precision ? `<br><small>${precision}</small>` : ''}` : ''],
       ['Forme', esc((p.onu ? p.forme : p.regime) ?? '')]];
     const { etat: e, gouvernement: g } = d;
     if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
