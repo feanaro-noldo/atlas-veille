@@ -52,9 +52,10 @@ try {
 } catch (e) { section(anomalies, 'Site injoignable', [e.message]); }
 
 // 4. Affichage sur un écran de téléphone : erreurs et répétitions dans les fiches.
+let b;
 try {
   const { chromium } = await import('playwright');
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await (await b.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' })).newPage();
   const erreurs = [];
   p.on('pageerror', e => erreurs.push(e.message));
@@ -82,11 +83,12 @@ try {
     }
     return { vues, doublons: [...new Set(doublons)] };
   }, Object.keys(pays));
-  await b.close();
   if (res.vues < 190) section(anomalies, 'Fiches', [`Seulement ${res.vues} fiches ouvertes.`]);
   section(anomalies, 'Erreurs d’affichage', [...new Set(erreurs)].slice(0, 10));
   section(anomalies, 'Répétitions dans les fiches', res.doublons.slice(0, 20));
 } catch (e) { section(anomalies, 'Contrôle de l’affichage impossible', [e.message.split('\n')[0]]); }
+// Un navigateur resté ouvert empêcherait le script de se terminer.
+finally { await b?.close(); }
 
 // 5. Cases vides, pour suivi.
 const onu = Object.values(pays).filter(p => p.onu);
@@ -97,3 +99,4 @@ const corps = anomalies.join('\n\n');
 fs.writeFileSync('rapport.md', `${corps || 'Aucune anomalie.'}\n\n## Pour information\n\n${infos.join('\n\n')}\n`);
 if (corps) fs.writeFileSync('anomalies.md', `${corps}\n`);
 console.log(fs.readFileSync('rapport.md', 'utf8'));
+process.exit(0);
