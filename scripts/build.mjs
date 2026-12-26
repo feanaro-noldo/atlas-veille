@@ -33,6 +33,8 @@ const capitales = JSON.parse(fs.readFileSync('scripts/manual/capitales.json'));
 const fetes = JSON.parse(fs.readFileSync('scripts/manual/fetes.json'));
 const histoires = new Map(fs.readFileSync('scripts/manual/histoire.txt', 'utf8').trim().split('\n').map(l => l.split('|')));
 const notes = JSON.parse(fs.readFileSync('scripts/manual/notes.json'));
+const systemes = Object.fromEntries(fs.readFileSync('scripts/manual/systemes.txt', 'utf8').split('\n')
+  .filter(l => l && !l.startsWith('#')).map(l => l.split('|')));
 const pays = {};
 const REGIONS = { Africa: 'Afrique', Americas: 'Amériques', Asia: 'Asie', Europe: 'Europe', Oceania: 'Océanie', Antarctic: 'Antarctique' };
 fs.rmSync('site/flags', { recursive: true, force: true });
@@ -50,6 +52,7 @@ for (const c of world) {
     region: REGIONS[c.region] ?? c.region,
     // Le Sahara occidental est inclus dans le Maroc sur cette carte.
     voisins: [...new Set((c.borders ?? []).map(v => v === 'ESH' ? 'MAR' : v))].filter(v => v !== c.cca3 && geo.features.some(f => f.properties.id === v)),
+    systeme: systemes[c.cca3],
     note: notes[c.cca3], fete: fetes[c.cca3], histoire: fetes[c.cca3] && histoires.get(c.cca3), onu: c.unMember || undefined, ...manual.get(c.cca3),
   };
 }

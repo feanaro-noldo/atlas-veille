@@ -13,11 +13,16 @@ const COULEURS = { rouge: ['#ff3b4e', 'Grave'], jaune: ['#ffd23f', 'Tensions'], 
 const ORDRE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 // Pays sans poste de chef de gouvernement distinct.
 const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
-// Grandes familles de régimes, déduites de la saisie manuelle.
-const FAMILLES = [['Transition, armée ou guerre', '#ff6b6b', /militaire|transition|guerre civile|coup d|armée|pouvoir (divisé|disputé)/i],
-  ['Parti unique', '#c084fc', /parti unique/i], ['Monarchie', '#ffd23f', /monarch|émirat|coprincipauté/i],
-  ['Régime parlementaire', '#4ade80', /parlementaire|collégial/i], ['Régime semi-présidentiel', '#38bdf8', /semi-présidentiel/i],
-  ['Régime présidentiel', '#4d94ff', /présidentiel|présidentialiste|exécutif/i], ['Autre république', '#8fa3b0', /république/i]];
+// Qui tient le gouvernement ? Le critère est institutionnel, pas la monarchie ou la république.
+const SYSTEMES = {
+  P: ['#4ade80', 'Régime parlementaire', 'Gouvernement responsable devant le Parlement'],
+  S: ['#38bdf8', 'Régime semi-présidentiel', 'Président élu et gouvernement responsable devant le Parlement'],
+  R: ['#4d94ff', 'Régime présidentiel', 'Exécutif non renversable par le Parlement'],
+  C: ['#ffb02e', 'Pouvoir concentré', 'Monarque qui gouverne, parti unique ou clergé'],
+  T: ['#ff6b6b', 'Armée ou transition', 'Junte, gouvernement provisoire ou guerre civile'],
+  X: ['#c084fc', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
+};
+const monarchie = (id, p) => id !== 'AND' && id !== 'AFG' && /monarch|^émirat|principauté/i.test(p.regime ?? '');
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const ilya = t => { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? 'à l’instant' : h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`; };
 const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -202,17 +207,23 @@ function nuit(date = new Date()) {
   } });
   const categories = (titre, liste) => ({ titre, peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
     html: liste.map(([n, c]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)}</span>`).join('') }) });
-  const famille = id => FAMILLES.find(f => f[2].test(pays[id].regime ?? ''));
-  const CALQUES = {
-    pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
-    population: degrade('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x)),
-    vie: degrade('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`),
-    inflation: degrade('Inflation annuelle', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
-    chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
-    tension: degrade('Tension sur 30 jours', tension, x => `${x} pt`, ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']),
-    regime: categories('Régime politique', FAMILLES.map(f => [f[0], f[1], Object.keys(pays).filter(id => pays[id].onu && famille(id) === f)])),
-    ...Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, categories(n, [[n, '#e0c060', l.split(' ')]])])),
+  // Les calques sont rangés par question posée à la carte.
+  const ANGLES = {
+    'Géopolitique': { tension: degrade('Tension sur 30 jours', tension, x => `${x} pt`, ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
+    'Institutions': { systeme: categories('Qui tient le gouvernement ?',
+      Object.entries(SYSTEMES).map(([k, [c, nom]]) => [nom, c, Object.keys(pays).filter(id => pays[id].systeme === k)])) },
+    'Économie': {
+      pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
+      inflation: degrade('Inflation annuelle', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+      chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+    },
+    'Population': {
+      population: degrade('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x)),
+      vie: degrade('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`),
+    },
   };
+  const groupes = Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, categories(n, [[n, '#e0c060', l.split(' ')]])]));
+  const CALQUES = Object.assign({}, ...Object.values(ANGLES), groupes);
   function peindre() {
     const c = CALQUES[calque], legende = $('#legende');
     if (!c) calque = null;
@@ -327,7 +338,9 @@ function nuit(date = new Date()) {
     const rang = (m, t) => m.has(id) ? ` · ${m.get(id) === 1 ? '1er' : m.get(id) + 'e'} ${t}` : '';
     const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti].filter(Boolean).join(' · '))}</small>`;
     const an = x => `<small>(${esc(x.an)})</small>`;
-    const lignes = [['Régime', esc(p.regime ?? '')]];
+    const sys = SYSTEMES[p.systeme];
+    const lignes = [['Système', sys ? `${sys[1]}<br><small>${sys[2]}</small>` : ''],
+      ['Forme', `${p.onu ? (monarchie(id, p) ? 'Monarchie' : 'République') + '<br>' : ''}<small>${esc(p.regime ?? '')}</small>`]];
     const { etat: e, gouvernement: g } = d;
     if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
     else {
@@ -349,7 +362,7 @@ function nuit(date = new Date()) {
     return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Régime, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
@@ -412,12 +425,14 @@ function nuit(date = new Date()) {
     ]);
   }
   function panneauCalques() {
-    const bouton = (cle, nom) => `<button type="button" class="choix" data-calque="${esc(cle)}" aria-pressed="${calque === cle}">${esc(nom)}</button>`;
+    const bouton = (cle, nom) => `<button type="button" class="puce" data-calque="${esc(cle)}" aria-pressed="${(calque ?? '') === cle}">${esc(nom)}</button>`;
+    const rangee = l => `<div class="puces">${l.map(([k, nom]) => bouton(k, nom)).join('')}</div>`;
+    const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${rangee(Object.entries(l).map(([k, c]) => [k, c.titre]))}${
+      angle === 'Géopolitique' ? `<details${calque?.startsWith('a:') ? ' open' : ''}><summary>Alliances et organisations</summary>${rangee(Object.keys(alliances).map(n => ['a:' + n, n]))}</details>` : ''}`).join('');
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
     afficher('<div><h2>Calques</h2><p>Colorer le globe</p></div>', [['', `<h3>Notifications</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
       <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}</div>
-      <h3>Carte thématique</h3>${bouton('', 'Actualité (par défaut)')}${Object.entries(CALQUES).filter(([k]) => !k.startsWith('a:')).map(([k, c]) => bouton(k, c.titre)).join('')}
-      <h3>Alliances</h3>${Object.keys(alliances).map(n => bouton('a:' + n, n)).join('')}`]]);
+      <h3>Colorer selon</h3>${rangee([['', 'Actualité (par défaut)']])}${angles}`]]);
     corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
       calque = b.dataset.calque || null;
       regler('calque', calque);

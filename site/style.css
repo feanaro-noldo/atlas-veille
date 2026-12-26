@@ -78,6 +78,7 @@ summary{min-height:36px;display:flex;align-items:center;cursor:pointer;color:var
 .choix{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;text-align:left;padding:4px 8px;margin-bottom:5px;background:none;border:1px solid var(--bord)}
 .choix small{margin-left:auto;color:var(--doux);text-align:right;font-size:12px}
 .choix[aria-pressed=true]{border-color:var(--trait);color:var(--trait)}
+.puce[data-calque][aria-pressed=true]{border-color:var(--trait);background:rgba(79,227,242,.18);color:var(--trait)}
 .bascule{display:flex;gap:6px;flex-wrap:wrap}
 .bascule .puce{color:var(--c,var(--texte));border-color:var(--c,var(--bord))}
 .bascule .puce[aria-pressed=false]{color:var(--doux);border-color:var(--bord);text-decoration:line-through}
