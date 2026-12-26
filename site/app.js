@@ -570,12 +570,13 @@ function nuit(date = new Date()) {
     const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${rangee(Object.entries(l).map(([k, c]) => [k, c.titre]))}${
       angle === 'Géopolitique' ? `<details${calque?.startsWith('a:') ? ' open' : ''}><summary>Alliances et organisations</summary>${rangee(Object.keys(alliances).map(n => ['a:' + n, n]))}</details>` : ''}`).join('');
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
-    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<h3>Colorer selon</h3>${rangee([['', 'Actualité (par défaut)']])}${angles}
+    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<h3>Colorer selon</h3><p class="source">Touchez à nouveau le calque actif pour le retirer.</p>${rangee([['', 'Actualité (par défaut)']])}${angles}
       <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
       <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}${bascule('option', 'tensions', 'Tensions et litiges', montrerTensions)}</div>
       <p class="source">Trait orange : une relation sous tension entre deux voisins. Hachures : un territoire disputé. Touchez-les pour le contexte.</p>`]]);
     corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
-      calque = b.dataset.calque || null;
+      // Toucher à nouveau le calque actif revient à l'affichage par défaut.
+      calque = b.dataset.calque === calque ? null : b.dataset.calque || null;
       regler('calque', calque);
       peindre();
       dessiner();
