@@ -66,11 +66,13 @@ function nuit(date = new Date()) {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers, acteurs] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
     json('data/acteurs.json').catch(() => []),
+    json('data/contextes.json').catch(() => []),
+    json('data/zones.geojson').catch(() => ({ type: 'FeatureCollection', features: [] })),
   ]);
   actus = await chargerActus();
   let chargeA = Date.now();
@@ -304,6 +306,7 @@ function nuit(date = new Date()) {
   });
   function brancher(zone) {
     zone.querySelectorAll('[data-id]').forEach(b => b.onclick = () => aller(b.dataset.id));
+    zone.querySelectorAll('[data-ctx]').forEach(b => b.onclick = () => ouvrirContexte(b.dataset.ctx));
   }
   function afficher(tete, vues, active = 0, apres) {
     entete.innerHTML = tete;
@@ -342,6 +345,56 @@ function nuit(date = new Date()) {
     });
     return `<details class="acteurs"><summary>Les acteurs</summary><dl>${cites.join('')}${etats.join('')}</dl></details>`;
   }
+  /* ---------- Contextes : relations sous tension et territoires disputés ---------- */
+  const contexte = new Map(contextes.map(c => [c.id, c]));
+  const contextesDe = id => contextes.filter(c => c.pays.includes(id));
+  const lienSource = t => `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener noreferrer">${esc(t.replace(/_/g, ' '))} ↗</a>`;
+  function detail(c) {
+    const liste = (titre, l) => l.length ? `<h4>${titre}</h4><dl>${l.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
+    const texte = (titre, t) => t ? `<h4>${titre}</h4><p>${esc(t)}</p>` : '';
+    return liste(c.zone ? 'Situation' : 'Qui', c.qui) + texte(c.zone ? 'Histoire' : 'Pourquoi', c.pourquoi) + liste('Les étapes', c.reperes) + texte('Où on en est', c.maintenant) +
+      `<p class="source">État au ${new Date(c.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. D'après Wikipédia (en anglais) : ${c.sources.map(lienSource).join(', ')}.</p>`;
+  }
+  const bloc = c => `<details class="contexte"><summary>Contexte · ${esc(c.titre)}</summary>${detail(c)}</details>`;
+  function ouvrirContexte(id) {
+    const c = contexte.get(id);
+    fermer();
+    afficher(`<div><h2>${esc(c.titre)}</h2><p>${c.zone ? 'Territoire disputé' : 'Contexte'}</p></div>`,
+      [['', `<div class="contexte">${detail(c)}</div>${puces(c.pays)}`]]);
+  }
+  // Le trait d'une frontière commune : les segments du premier pays qui longent le second.
+  const anneaux = id => geo.features.filter(f => f.properties.id === id)
+    .flatMap(f => f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat());
+  function frontiere([a, b]) {
+    const case_ = (x, y) => `${Math.round(x * 20)},${Math.round(y * 20)}`, grilleB = new Set();
+    for (const [x, y] of anneaux(b).flat()) for (const i of [-.05, 0, .05]) for (const j of [-.05, 0, .05]) grilleB.add(case_(x + i, y + j));
+    return anneaux(a).flatMap(r => r.slice(1).map((p, i) => [r[i], p]).filter(s => s.every(([x, y]) => grilleB.has(case_(x, y)))));
+  }
+  const tensions = collection(contextes.filter(c => c.frontiere)
+    .map(c => ({ type: 'Feature', properties: { id: c.id }, geometry: { type: 'MultiLineString', coordinates: frontiere(c.frontiere) } })));
+  let montrerTensions = reglage('tensions', true);
+  const COUCHES_TENSIONS = ['zones-fond', 'zones-trait', 'tensions'];
+  function poserTensions() {
+    const c = document.createElement('canvas').getContext('2d');
+    c.canvas.width = c.canvas.height = 8;
+    c.strokeStyle = 'rgba(255,159,28,.9)';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    for (const d of [-8, 0, 8]) { c.moveTo(d, 8); c.lineTo(d + 8, 0); }
+    c.stroke();
+    map.addImage('hachures', c.getImageData(0, 0, 8, 8));
+    map.addSource('zones', { type: 'geojson', data: zones });
+    map.addSource('tensions', { type: 'geojson', data: tensions });
+    map.addLayer({ id: 'zones-fond', type: 'fill', source: 'zones', paint: { 'fill-pattern': 'hachures' } }, 'voisins');
+    map.addLayer({ id: 'zones-trait', type: 'line', source: 'zones', paint: { 'line-color': '#ff9f1c', 'line-width': 1.2, 'line-dasharray': [2, 2] } }, 'voisins');
+    map.addLayer({ id: 'tensions', type: 'line', source: 'tensions', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff9f1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 4.5] } }, 'voisins');
+    voirTensions();
+  }
+  const voirTensions = () => COUCHES_TENSIONS.forEach(l => map.setLayoutProperty(l, 'visibility', montrerTensions ? 'visible' : 'none'));
+  // Les contextes touchés sous le doigt.
+  const touches = ({ x, y }) => map.getLayer('tensions') ? [...new Set([...map.queryRenderedFeatures([x, y], { layers: ['zones-fond'] }),
+    ...map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['tensions'] })].map(f => f.properties.id))] : [];
+
   // Une carte par événement : un titre, les autres repliés, l'analyse liée en dessous.
   function carte(e, index, placees, avecPays, ici) {
     const titres = e.liens.map(l => index.get(l)).filter(Boolean);
@@ -362,7 +415,7 @@ function nuit(date = new Date()) {
     liees.forEach(a => placees.add(a.lien));
     const medias = new Set(titres.map(a => a.source)).size;
     return `<article class="evt dossier ${evts.some(e => e.couleur === 'rouge') ? 'rouge' : 'jaune'}"><div class="meta"><span>◆ ${esc(d.nom)}</span><span>${titres.length} titre${titres.length > 1 ? 's' : ''} · ${medias} média${medias > 1 ? 's' : ''} en 48 h</span></div>
-      <p class="depuis">${esc(d.depuis)}</p><p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
+      <p class="depuis">${esc(d.depuis)}</p>${contexte.has(d.contexte) ? bloc(contexte.get(d.contexte)) : ''}<p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
   }
   function frise(id) {
     const h = actus?.historique ?? {};
@@ -443,7 +496,7 @@ function nuit(date = new Date()) {
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
-      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)]], a || fete || analysesDe(id).length ? 0 : 1);
+      [['Actus', bandeau + contextesDe(id).map(bloc).join('') + vueActus(id)], ['Pays', contextesDe(id).map(bloc).join('') + vuePays(id)]], a || fete || analysesDe(id).length ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];
@@ -462,11 +515,15 @@ function nuit(date = new Date()) {
     const sous = map.queryRenderedFeatures(e.point, { layers });
     const autour = map.queryRenderedFeatures([[x - r, y - r], [x + r, y + r]], { layers });
     const ids = [...new Set([...sous, ...autour].map(f => f.properties.id))].filter(id => pays[id]);
-    if (!ids.length) return fermer();
     const direct = sous.map(f => f.properties.id).find(id => pays[id]);
-    if (ids.length === 1 || (map.getZoom() >= 5 && direct)) return ouvrir(direct ?? ids[0], [e.lngLat.lng, e.lngLat.lat]);
+    const ctx = touches(e.point);
+    // De près, toucher un trait ou une zone ouvre son contexte ; de loin, on laisse le choix.
+    if (ctx.length === 1 && (map.getZoom() >= 3 || !ids.length)) return ouvrirContexte(ctx[0]);
+    if (!ids.length && !ctx.length) return fermer();
+    if (!ctx.length && (ids.length === 1 || (map.getZoom() >= 5 && direct))) return ouvrir(direct ?? ids[0], [e.lngLat.lng, e.lngLat.lat]);
     fermer();
-    afficher('<div><h2>Quel pays ?</h2></div>', [['', ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]]);
+    afficher(`<div><h2>${ctx.length ? 'Que voir ?' : 'Quel pays ?'}</h2></div>`, [['', ctx.map(id => `<button type="button" class="choix tension" data-ctx="${id}">${esc(contexte.get(id).titre)}<small>contexte</small></button>`).join('')
+      + ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]]);
   });
 
   /* ---------- Barre du bas ---------- */
@@ -515,7 +572,8 @@ function nuit(date = new Date()) {
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
     afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<h3>Colorer selon</h3>${rangee([['', 'Actualité (par défaut)']])}${angles}
       <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
-      <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}</div>`]]);
+      <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}${bascule('option', 'tensions', 'Tensions et litiges', montrerTensions)}</div>
+      <p class="source">Trait orange : une relation sous tension entre deux voisins. Hachures : un territoire disputé. Touchez-les pour le contexte.</p>`]]);
     corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
       calque = b.dataset.calque || null;
       regler('calque', calque);
@@ -532,6 +590,7 @@ function nuit(date = new Date()) {
     });
     corps.querySelectorAll('[data-option]').forEach(b => b.onclick = () => {
       if (b.dataset.option === 'muette') { muette = !muette; regler('muette', muette); placer(); b.setAttribute('aria-pressed', !muette); }
+      else if (b.dataset.option === 'tensions') { montrerTensions = !montrerTensions; regler('tensions', montrerTensions); voirTensions(); b.setAttribute('aria-pressed', montrerTensions); }
       else { jourNuit = !jourNuit; regler('nuit', jourNuit); map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none'); b.setAttribute('aria-pressed', jourNuit); }
     });
   }
@@ -568,6 +627,7 @@ function nuit(date = new Date()) {
 
   map.on('load', () => {
     map.setLayoutProperty('nuit', 'visibility', jourNuit ? 'visible' : 'none');
+    poserTensions();
     peindre();
     dessiner();
     depuisAdresse();

@@ -1,7 +1,7 @@
 [
-  {"nom": "Guerre en Ukraine", "coeur": "UKR", "pays": ["UKR", "RUS", "BLR"], "depuis": "Invasion russe du 24 février 2022."},
-  {"nom": "Guerre au Soudan", "coeur": "SDN", "pays": ["SDN"], "depuis": "Guerre entre l'armée et les Forces de soutien rapide depuis avril 2023."},
-  {"nom": "Israël et Palestine", "coeur": "PSE", "pays": ["ISR", "PSE"], "depuis": "Guerre de Gaza ouverte par l'attaque du 7 octobre 2023."},
-  {"nom": "Est de la RD Congo", "coeur": "COD", "pays": ["COD", "RWA"], "depuis": "Offensive du M23, soutenu par le Rwanda selon l'ONU, depuis 2021."},
-  {"nom": "Birmanie", "coeur": "MMR", "pays": ["MMR"], "depuis": "Guerre civile consécutive au coup d'État du 1er février 2021."}
+  {"nom": "Guerre en Ukraine", "coeur": "UKR", "contexte": "ukraine", "pays": ["UKR", "RUS", "BLR"], "depuis": "Invasion russe du 24 février 2022."},
+  {"nom": "Guerre au Soudan", "coeur": "SDN", "contexte": "soudan", "pays": ["SDN"], "depuis": "Guerre entre l'armée et les Forces de soutien rapide depuis avril 2023."},
+  {"nom": "Israël et Palestine", "coeur": "PSE", "contexte": "gaza", "pays": ["ISR", "PSE"], "depuis": "Guerre de Gaza ouverte par l'attaque du 7 octobre 2023."},
+  {"nom": "Est de la RD Congo", "coeur": "COD", "contexte": "rdc-rwanda", "pays": ["COD", "RWA"], "depuis": "Offensive du M23, soutenu par le Rwanda selon l'ONU, depuis 2021."},
+  {"nom": "Birmanie", "coeur": "MMR", "contexte": "birmanie", "pays": ["MMR"], "depuis": "Guerre civile consécutive au coup d'État du 1er février 2021."}
 ]

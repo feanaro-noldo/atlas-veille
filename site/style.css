@@ -128,3 +128,13 @@ h3{margin:16px 0 8px;font-weight:600}
 #onglets button{flex:1 0 auto;padding:0 8px;letter-spacing:.02em}
 #legende p{margin:5px 0 0;color:var(--texte)}
 #legende span.cle small{color:var(--doux)}
+/* Contextes */
+details.contexte{border-left:2px solid #ff9f1c;padding-left:10px;margin:8px 0}
+details.contexte>summary{color:#ffc46b}
+.contexte h4{margin:14px 0 4px;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#ffc46b}
+.contexte p{margin:0;line-height:1.55}
+.contexte dl{display:block;margin:0}
+.contexte dt{padding-top:8px}
+.contexte dd{margin:0;line-height:1.45}
+.contexte p.source{margin-top:14px;font-size:12px}
+.choix.tension{border-left:2px solid #ff9f1c}
