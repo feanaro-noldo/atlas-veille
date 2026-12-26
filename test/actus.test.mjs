@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
-import { lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
+import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
 
@@ -173,4 +174,20 @@ test('pas de notification pour une anecdote', () => {
   const a = titre => ({ titre, source: 'France 24', pays: ['COD'], theme: theme(titre), date: Date.now() });
   assert.deepEqual(alertes([a('RD Congo : un Père Noël redonne le sourire aux enfants de Goma malgré la guerre'), a('Un concert pour la paix malgré la guerre')]), {});
   assert.ok(alertes([a('RD Congo : une attaque fait 12 morts pendant un concert')]).COD);
+});
+
+test('la notification ne vise que le pays où le fait se produit', () => {
+  const req = createRequire(import.meta.url), json = f => lire(new URL(f, import.meta.url));
+  const dico = dictionnaire(req('world-countries'), json('../site/data/pays.json'), json('../scripts/manual/alias.json'));
+  const ou = t => lieux(t, dico).sort();
+  assert.deepEqual(ou('Tchad : 56 militaires tués, Emmanuel Macron dénonce un nouvel acte de terrorisme'), ['TCD']);
+  assert.deepEqual(ou('Boko Haram kills 56 Chad soldiers near Niger border'), ['TCD']);
+  assert.deepEqual(ou('La France condamne l’attaque au Tchad'), ['TCD']);
+  assert.deepEqual(ou('Frappes russes sur l’Ukraine : 12 morts'), ['UKR']);
+  assert.deepEqual(ou('Un Français tué en Thaïlande'), ['THA']);
+  assert.deepEqual(ou('Trump menace l’Iran de frappes'), ['IRN']);
+  assert.deepEqual(ou('Macron annonce une réforme'), []);
+  assert.deepEqual(situer('Macron annonce une réforme', dico), { pays: ['FRA'], lieux: [] });
+  const a = { titre: 'x', source: 'Le Monde', pays: ['FRA'], lieux: [], theme: theme('une attaque'), date: 1 };
+  assert.deepEqual(alertes([a]), {});
 });

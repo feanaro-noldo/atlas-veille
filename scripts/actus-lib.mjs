@@ -29,11 +29,16 @@ const echappe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Expressions qui contiennent un nom de pays sans le désigner.
 const PIEGES = /New Mexico|New England|New Jersey|Nouveau-Mexique|Nueva York/g;
 
+// Dirigeants, institutions et groupes : ils ne suffisent jamais à désigner le lieu d'un fait.
+const ACTEURS = new Set(['Trump', 'Poutine', 'Putin', 'Xi Jinping', 'Zelensky', 'Zelenski', 'Netanyahu', 'Netanyahou', 'Macron', 'Lula',
+  'Erdogan', 'Kim Jong-un', 'Kim Jong Un', 'Washington', 'Maison Blanche', 'White House', 'Casa Blanca', 'Pentagone', 'Pentagon',
+  'Kremlin', 'Élysée', 'Elysée', 'Downing Street', 'Hamas', 'Hezbollah', 'Hizbulá']);
+
 export function dictionnaire(world, pays, alias) {
-  const formes = new Map(); // forme -> { id, casse }
-  const ajouter = (forme, id, casse = true) => {
+  const formes = new Map(); // forme -> { id, casse, genre }
+  const ajouter = (forme, id, casse = true, genre = casse ? 'lieu' : 'adjectif') => {
     const f = sansAccents(forme ?? '').trim();
-    if (pays[id] && f.length >= 2) formes.set(casse ? f : f.toLowerCase(), { id, casse, f });
+    if (pays[id] && f.length >= 2) formes.set(casse ? f : f.toLowerCase(), { id, casse, f, genre });
   };
   for (const c of world) {
     const id = c.cca3;
@@ -46,10 +51,13 @@ export function dictionnaire(world, pays, alias) {
         for (const x of [d, d.endsWith('s') ? d : d + 's']) ajouter(x, id, false);
   }
   for (const [id, liste] of Object.entries(alias))
-    for (const a of liste) ajouter(a, id, a[0] !== a[0].toLowerCase());
+    for (const a of liste) {
+      const genre = ACTEURS.has(a) ? 'acteur' : a === 'American' || a === 'British' ? 'adjectif' : undefined;
+      ajouter(a, id, a[0] !== a[0].toLowerCase(), genre);
+    }
   // Les formes longues d'abord : « Soudan du Sud » avant « Soudan ».
-  return [...formes.values()].sort((a, b) => b.f.length - a.f.length).map(({ id, casse, f }) =>
-    ({ id, re: new RegExp(`(?<![\\p{L}\\p{N}-])${echappe(f)}(?![\\p{L}\\p{N}]|-\\p{Lu})`, casse ? 'gu' : 'giu') }));
+  return [...formes.values()].sort((a, b) => b.f.length - a.f.length).map(({ id, casse, f, genre }) =>
+    ({ id, genre, re: new RegExp(`(?<![\\p{L}\\p{N}-])${echappe(f)}(?![\\p{L}\\p{N}]|-\\p{Lu})`, casse ? 'gu' : 'giu') }));
 }
 
 export function reperer(titre, dico) {
@@ -60,6 +68,29 @@ export function reperer(titre, dico) {
     if (apres !== reste) { trouves.add(id); reste = apres; }
   }
   return [...trouves].slice(0, 3);
+}
+
+// « La France condamne… », « Macron dénonce… » : seul ce qui suit le verbe situe le fait.
+const REACTION = /^.*?(?<![a-z])(?:denonce(?:nt)?|condamne(?:nt)?(?! a )|deplore(?:nt)?|salue(?:nt)?|reagit|s'inquiete|condemns?|condemned(?! to )|denounce[sd]?|condena(?! a ))(?![a-z])/i;
+// « près de la frontière avec le Niger » : le voisin situe le fait, il n'en est pas le lieu.
+const FRONTIERE = /near (?:the )?[a-z-]+ border|(?:pres de|non loin de) la frontiere (?:avec (?:le |la |l')?|du |de la |de l'|de )?[a-z-]+/gi;
+// « un Français tué », « a French national » : la nationalité d'une personne n'est pas un lieu.
+const PERSONNE = /(?<![A-Za-z])(?:[Uu]n|[Uu]ne|[Dd]eux|[Tt]rois) (?:ressortissante?s? )?[A-Z][a-z-]*(?:ais|ain|ois|ien|een)[a-z]*|[A-Z][a-z]+ (?:national|citizen|tourist)s?(?![a-z])/g;
+
+// Le ou les pays où le fait se produit, seuls concernés par les notifications.
+export function lieux(titre, dico) {
+  const faits = sansAccents(titre).replace(FRONTIERE, ' ').replace(PERSONNE, ' ')
+    .split(/[,;:]| [-–—] /).map(p => p.replace(REACTION, ' ')).join(' · ');
+  const trouver = genre => reperer(faits, dico.filter(d => (d.genre ?? 'lieu') === genre));
+  // Un nom de pays ou de ville prime sur un adjectif : « frappes russes sur l'Ukraine » se passe en Ukraine.
+  const noms = trouver('lieu');
+  return noms.length ? noms : trouver('adjectif');
+}
+
+// Pays auxquels rattacher un titre : les lieux du fait, sinon les pays cités (sans notification).
+export function situer(titre, dico) {
+  const l = lieux(titre, dico);
+  return { pays: l.length ? l : reperer(titre, dico), lieux: l };
 }
 
 // Chaque thème a une couleur : rouge (grave), jaune (tension), bleu (à connaître), vert (avancées).
@@ -142,7 +173,7 @@ export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.
 
 export function alertes(articles) {
   const groupes = new Map();
-  for (const a of articles.filter(a => !estRappel(a.titre ?? '') && !estAnecdote(a.titre ?? ''))) for (const id of a.pays) {
+  for (const a of articles.filter(a => !estRappel(a.titre ?? '') && !estAnecdote(a.titre ?? ''))) for (const id of a.lieux ?? a.pays) {
     if (!a.theme?.couleur) continue; // sans thème reconnu, pas de notification
     const cle = `${id}|${a.theme.nom}`;
     if (!groupes.has(cle)) groupes.set(cle, { id, theme: a.theme, liste: [] });
@@ -153,7 +184,7 @@ export function alertes(articles) {
     const medias = compterMedias(liste);
     let n = niveau(medias);
     // Au moins dix morts annoncés : repère complet même avec une seule source.
-    if (t.couleur === 'rouge' && liste.some(a => a.pays.length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
+    if (t.couleur === 'rouge' && liste.some(a => (a.lieux ?? a.pays).length === 1 && bilan(a.titre ?? '') >= 10)) n = Math.max(n, 2);
     (parPays[id] ??= []).push({ theme: t.nom, couleur: t.couleur, niveau: n, medias });
   }
   // Le repère du pays montre le plus prioritaire ; les autres restent listés dans sa fiche.

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
-import { THEMES, lireFlux, dictionnaire, reperer, theme, alertes, estRappel, estLeger, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
+import { THEMES, lireFlux, dictionnaire, reperer, situer, theme, alertes, estRappel, estLeger, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -33,10 +33,11 @@ for (const s of lire('scripts/manual/sources.json')) {
   for (const i of items) {
     const date = Number.isNaN(i.date) ? maintenant : i.date;
     if (maintenant - date > age) continue;
-    const ids = s.role === 'alerte' ? reperer(i.titre, dico) : rattacherAnalyse(i, dico);
+    const ou = s.role === 'alerte' ? situer(i.titre, dico) : null;
+    const ids = ou ? ou.pays : rattacherAnalyse(i, dico);
     if (!ids.length || (s.role === 'alerte' && estLeger(i.titre))) continue;
     lies++;
-    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: classement(i.titre) });
+    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, ...ou && { lieux: ou.lieux }, theme: classement(i.titre) });
   }
   etat.push({ nom: s.nom, lus: items.length, lies, erreur });
 }
@@ -53,7 +54,7 @@ try {
 }
 // Pays et thème sont recalculés depuis le titre, avec les règles du jour. GDACS est relu à chaque fois.
 const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typeof a.titre === 'string' && !estLeger(a.titre))
-  .map(a => ({ ...a, pays: reperer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
+  .map(a => ({ ...a, ...situer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
 articles.splice(0, articles.length, ...cumuler(articles, reprises, maintenant,
   { jours: 2, maximum: 1000, plafond: 10, groupe: (id, a) => `${id}|${a.theme?.nom ?? ''}` }));
 const niveaux = alertes(articles);
@@ -87,9 +88,9 @@ const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a })
 const propres = nettoyer(articles);
 const noms = racinesDesNoms(world.flatMap(c => [c.name.common, c.translations.fra?.common, c.translations.spa?.common,
   c.demonyms?.fra?.m, c.demonyms?.fra?.f, c.demonyms?.eng?.m, pays[c.cca3]?.capitale]));
-const liste = evenements(propres, THEMES, noms);
+const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms);
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
   evenements: liste, historique: memoriser(publie.historique, liste, maintenant),
-  maj: maintenant, sources: etat, alertes: niveaux, articles: propres, analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
+  maj: maintenant, sources: etat, alertes: niveaux, articles: propres.map(({ lieux: _, ...a }) => a), analyses: cumuler(nettoyer(analyses), publie.analyses, maintenant),
 }));
 console.log(`${liste.length} événements, ${articles.length} articles, ${analyses.length} analyses collectées (${publie.analyses?.length ?? 0} déjà publiées), ${reprises.length} titres repris, ${Object.keys(niveaux).length} pays en alerte`);

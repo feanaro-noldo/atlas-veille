@@ -553,6 +553,18 @@ function nuit(date = new Date()) {
   }
   document.addEventListener('visibilitychange', rafraichir);
   setInterval(rafraichir, 9e5);
+  // iOS réduit la page quand le clavier s'ouvre et ne la rétablit pas toujours : on la remet en place.
+  const recadrer = () => {
+    if (document.activeElement?.matches('input')) return;
+    const racine = document.documentElement;
+    scrollTo(0, 0);
+    racine.style.height = '101%';
+    requestAnimationFrame(() => { racine.style.height = ''; map.resize(); });
+  };
+  document.addEventListener('focusout', () => setTimeout(recadrer, 300));
+  window.visualViewport?.addEventListener('resize', recadrer);
+  addEventListener('pageshow', recadrer);
+  $('#barre').addEventListener('click', () => { document.activeElement?.blur(); setTimeout(recadrer, 300); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
 })().catch(e => {
   console.error(e);
