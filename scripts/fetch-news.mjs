@@ -1,7 +1,7 @@
 // Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, texte } from './actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -30,7 +30,7 @@ for (const s of lire('scripts/manual/sources.json')) {
   for (const i of items) {
     const date = Number.isNaN(i.date) ? maintenant : i.date;
     if (maintenant - date > age) continue;
-    const ids = reperer(i.titre, dico);
+    const ids = s.role === 'alerte' ? reperer(i.titre, dico) : rattacherAnalyse(i, dico);
     if (!ids.length) continue;
     lies++;
     (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: estRappel(i.titre) ? { nom: 'Rappels et histoire' } : theme(i.titre) });
@@ -60,8 +60,14 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
 } catch (e) { etat.push({ nom: 'GDACS', lus: 0, lies: 0, erreur: e.message }); }
 
 console.table(etat);
+// Analyses déjà publiées sur le site : on les reprend pour étoffer « Comprendre ».
+const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure/atlas-veille').split('/');
+let anciennes = [];
+try {
+  anciennes = JSON.parse(await telecharger(`https://${proprietaire.toLowerCase()}.github.io/${depot}/data/actus.json`)).analyses;
+} catch (e) { console.log('Analyses précédentes indisponibles :', e.message); }
 const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a }) => ({ ...a, theme: t?.nom }));
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
-  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: nettoyer(analyses),
+  maj: maintenant, sources: etat, alertes: niveaux, articles: nettoyer(articles), analyses: cumuler(nettoyer(analyses), anciennes, maintenant),
 }));
-console.log(`${articles.length} articles, ${analyses.length} analyses, ${Object.keys(niveaux).length} pays en alerte`);
+console.log(`${articles.length} articles, ${analyses.length} analyses collectées (${anciennes.length} déjà publiées), ${Object.keys(niveaux).length} pays en alerte`);

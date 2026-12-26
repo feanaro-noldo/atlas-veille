@@ -212,29 +212,39 @@ const titreCourt = f => {
   const sur = a => /^https?:\/\//.test(a.lien);
   const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)} · ${quand(a.date)} ↗</small></a></li>`;
   const liste = (l, n = 3) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
-    ? `<details><summary>Voir ${l.length - n} de plus</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
+    ? `<details><summary>Voir ${l.length - n} autre${l.length - n > 1 ? 's' : ''} titre${l.length - n > 1 ? 's' : ''}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
+  const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a));
+  const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4><ul class="articles">${l.map(article).join('')}</ul></div>` : '';
+  // Un titre par sujet, en français de préférence ; les autres se déplient.
+  const enFrancais = a => ['Le Monde', 'France 24', 'GDACS'].includes(a.source) ? 1 : 0;
   function vueActus(id) {
     const l = (actus?.articles ?? []).filter(a => a.pays.includes(id) && sur(a));
-    if (!l.length) return `<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>`;
-    const a = actus.alertes[id];
+    const analyses = analysesDe(id), placees = new Set();
+    const a = actus?.alertes?.[id];
     const themes = a ? [a, ...a.autres ?? []] : [];
     const chaud = notif(id)?.theme;
-    const groupes = Map.groupBy ? Map.groupBy(l, a => a.theme ?? 'Autres titres')
-      : l.reduce((m, a) => m.set(a.theme ?? 'Autres titres', [...m.get(a.theme ?? 'Autres titres') ?? [], a]), new Map());
+    const groupes = l.reduce((m, x) => m.set(x.theme ?? 'Autres titres', [...m.get(x.theme ?? 'Autres titres') ?? [], x]), new Map());
     const rang = t => {
       if (t === chaud) return 0;
       if (t === 'Rappels et histoire') return 8;
       const c = themes.find(x => x.theme === t)?.couleur;
       return c ? 6 - ordre[c] : 7;
     };
-    return [...groupes].sort((a, b) => rang(a[0]) - rang(b[0])).map(([t, g]) => {
+    const blocs = [...groupes].sort((x, y) => rang(x[0]) - rang(y[0])).map(([t, g]) => {
       const c = themes.find(x => x.theme === t)?.couleur;
-      return `<h3${c ? ` class="${c}"` : ''}>${esc(t)}</h3>${liste(g)}`;
-    }).join('');
+      const tries = [...g].sort((x, y) => enFrancais(y) - enFrancais(x) || y.date - x.date);
+      const liees = analyses.filter(x => x.theme === t && !placees.has(x.lien)).slice(0, 2);
+      liees.forEach(x => placees.add(x.lien));
+      const medias = new Set(g.map(x => x.source)).size;
+      return `<h3${c ? ` class="${c}"` : ''}>${esc(t)}${medias > 1 ? ` · ${medias} médias` : ''}</h3>${liste(tries, 1)}${fond(liees)}`;
+    });
+    if (!l.length) blocs.push(`<p class="source">${actus ? 'Aucun titre sur ce pays depuis 48 h.' : 'Actualités indisponibles.'}</p>`);
+    blocs.push(fond(analyses.filter(x => !placees.has(x.lien)).slice(0, placees.size ? 1 : 2)));
+    return blocs.join('');
   }
   function vueAnalyses(id) {
-    const l = (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a));
-    return l.length ? liste(l, 5) : '<p class="source">Aucune analyse récente sur ce pays.</p>';
+    const l = analysesDe(id);
+    return l.length ? liste(l, 8) : '<p class="source">Aucune analyse sur ce pays pour le moment. Elles s’accumulent au fil des collectes.</p>';
   }
   function vuePays(id) {
     const p = pays[id], d = dyn.pays[id] ?? {};
@@ -271,7 +281,7 @@ const titreCourt = f => {
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau" onerror="this.remove()"><div><h2>${esc(p.nom)}</h2><p>${esc(p.capitale)}</p>${badges}</div>`,
-      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ['Comprendre', vueAnalyses(id)]], a || fete ? 0 : 1);
+      [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], [`Comprendre${analysesDe(id).length ? ' ' + analysesDe(id).length : ''}`, vueAnalyses(id)]], a || fete ? 0 : 1);
   }
   function aller(id) {
     const p = pays[id];

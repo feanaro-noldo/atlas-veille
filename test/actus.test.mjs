@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
-import { lireFlux, dictionnaire, reperer, theme, alertes, bilan, estRappel } from '../scripts/actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
 
@@ -81,4 +81,13 @@ test('rappels', () => {
     assert.equal(estRappel(t, le), false, t);
   const titre = 'Anniversaire du séisme : 200 morts';
   assert.deepEqual(alertes([{ source: 'a', pays: ['JPN'], theme: theme(titre), titre }]), {});
+});
+
+test('analyses : rattachement et cumul', () => {
+  assert.deepEqual(rattacherAnalyse({ titre: 'La puissance et le droit', rubriques: '', resume: 'Comment la Turquie redéfinit sa diplomatie.' }, dico), ['TUR']);
+  assert.deepEqual(rattacherAnalyse({ titre: 'Le Japon réarme', rubriques: '', resume: 'Face à la Chine.' }, dico), ['JPN']);
+  const a = (lien, date) => ({ lien, date, titre: 't', pays: ['FRA'] });
+  const jour = 864e5;
+  const r = cumuler([a('https://x.test/1', 200 * jour)], [a('https://x.test/1', 199 * jour), a('https://x.test/2', 150 * jour), a('https://x.test/3', 10 * jour), a('javascript:x', 199 * jour)], 201 * jour);
+  assert.deepEqual(r.map(x => x.lien), ['https://x.test/1', 'https://x.test/2']);
 });

@@ -16,6 +16,9 @@ export function lireFlux(xml) {
     titre: texte(champ(bloc, 'title')),
     lien: texte(champ(bloc, 'link')) || texte(bloc.match(/<link[^>]*href="([^"]+)"/i)?.[1]),
     date: Date.parse(texte(champ(bloc, 'pubDate') ?? champ(bloc, 'dc:date') ?? champ(bloc, 'published') ?? champ(bloc, 'updated'))),
+    // Résumé et rubriques : servent au rattachement, ne sont ni conservés ni affichés.
+    resume: texte(champ(bloc, 'description') ?? champ(bloc, 'summary')).slice(0, 600),
+    rubriques: [...bloc.matchAll(/<category(?:\s[^>]*)?>([\s\S]*?)<\/category>/gi)].map(m => texte(m[1])).join(' · '),
     bloc,
   })).filter(a => a.titre && /^https?:\/\//.test(a.lien));
 }
@@ -134,4 +137,18 @@ export function alertes(articles) {
     l.sort(classer);
     return [id, { ...l[0], autres: l.slice(1) }];
   }));
+}
+
+// Une analyse nomme rarement le pays dans son titre : on regarde ensuite rubriques et résumé.
+export function rattacherAnalyse(article, dico) {
+  const direct = reperer(`${article.titre} · ${article.rubriques}`, dico);
+  return direct.length ? direct : reperer(article.resume, dico);
+}
+
+// Les analyses s'accumulent d'une collecte à l'autre : les plus récentes d'abord, sans doublon.
+export function cumuler(nouvelles, anciennes, maintenant, jours = 120, maximum = 500) {
+  const parLien = new Map();
+  for (const a of [...anciennes ?? [], ...nouvelles])
+    if (/^https?:\/\//.test(a?.lien) && Array.isArray(a.pays) && typeof a.titre === 'string') parLien.set(a.lien, a);
+  return [...parLien.values()].filter(a => maintenant - a.date < jours * 864e5).sort((a, b) => b.date - a.date).slice(0, maximum);
 }
