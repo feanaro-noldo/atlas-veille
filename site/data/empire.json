@@ -1,0 +1,80 @@
+{
+ "statuts": {
+  "present": {
+   "nom": "Toujours français",
+   "couleur": "#4f8cff",
+   "pays": {
+    "FRA": "métropole et outre-mer",
+    "NCL": "depuis 1853",
+    "PYF": "depuis 1842",
+    "SPM": "collectivité d’outre-mer",
+    "BLM": "collectivité d’outre-mer",
+    "MAF": "collectivité d’outre-mer",
+    "WLF": "collectivité d’outre-mer",
+    "ATF": "terres australes françaises"
+   }
+  },
+  "colonie": {
+   "nom": "Colonie",
+   "couleur": "#ff7a29",
+   "pays": {
+    "DZA": "1830–1962",
+    "SEN": "jusqu’en 1960",
+    "MRT": "jusqu’en 1960",
+    "MLI": "jusqu’en 1960",
+    "GIN": "jusqu’en 1958",
+    "CIV": "jusqu’en 1960",
+    "BFA": "jusqu’en 1960",
+    "BEN": "jusqu’en 1960",
+    "NER": "jusqu’en 1960",
+    "TCD": "jusqu’en 1960",
+    "CAF": "jusqu’en 1960",
+    "COG": "jusqu’en 1960",
+    "GAB": "jusqu’en 1960",
+    "DJI": "1862–1977",
+    "MDG": "1896–1960",
+    "COM": "1841–1975",
+    "VNM": "1858–1954"
+   }
+  },
+  "protectorat": {
+   "nom": "Protectorat ou mandat",
+   "couleur": "#ffd23f",
+   "pays": {
+    "TUN": "protectorat, 1881–1956",
+    "MAR": "protectorat, 1912–1956",
+    "KHM": "protectorat, 1863–1953",
+    "LAO": "protectorat, 1893–1953",
+    "SYR": "mandat, 1920–1946",
+    "LBN": "mandat, 1920–1943",
+    "CMR": "mandat puis tutelle sur la plus grande partie, 1919–1960",
+    "TGO": "mandat puis tutelle, 1919–1960",
+    "VUT": "condominium avec le Royaume-Uni, 1906–1980"
+   }
+  },
+  "ancien": {
+   "nom": "Français avant 1815",
+   "couleur": "#a78bfa",
+   "pays": {
+    "HTI": "1697–1804",
+    "MUS": "1715–1810",
+    "SYC": "1756–1810",
+    "GRD": "1650–1763",
+    "DMA": "XVIIIe siècle, jusqu’en 1763",
+    "LCA": "par intermittence, jusqu’en 1814",
+    "DOM": "1795–1809"
+   }
+  },
+  "partie": {
+   "nom": "Une partie seulement",
+   "couleur": "#b08968",
+   "pays": {
+    "CAN": "Nouvelle-France, jusqu’en 1763",
+    "USA": "Louisiane, jusqu’en 1803",
+    "IND": "comptoirs, jusqu’en 1954",
+    "CHN": "Kouang-Tchéou-Wan, 1898–1945",
+    "KNA": "île partagée au XVIIe siècle"
+   }
+  }
+ }
+}

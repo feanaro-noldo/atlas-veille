@@ -48,7 +48,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire, partis] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire, partis, empire] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
@@ -57,6 +57,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     json('data/zones.geojson').catch(() => ({ type: 'FeatureCollection', features: [] })),
     json('data/nucleaire.json').catch(() => null),
     json('data/partis.json').catch(() => ({})),
+    json('data/empire.json').catch(() => null),
   ]);
   actus = await chargerActus();
   const NOMS_FR = { 'Leo XIV': 'Léon XIV' };
@@ -97,7 +98,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
         { id: 'mer', type: 'background', paint: { 'background-color': '#0c2a4a' } },
         { id: 'grille', type: 'line', source: 'grille', paint: { 'line-color': '#4fe3f2', 'line-opacity': .13, 'line-width': .6 } },
         { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#22597a' } },
-        { id: 'teinte', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#ffd23f', 'fill-opacity': .3 } },
+        { id: 'teinte', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#17455f' } },
         { id: 'choisi', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
         { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#4fe3f2', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
         { id: 'voisins', type: 'line', source: 'pays', filter: RIEN, paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } },
@@ -186,7 +187,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       ...fetesDans(1).map(confettis)];
     const forts = l.filter(([, a]) => a.niveau > 1);
     map.setFilter('teinte', calque ? RIEN : dans(forts.map(x => x[0])));
-    map.setPaintProperty('teinte', 'fill-color', forts.length ? ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, COULEURS[a.couleur][0]]), '#ffd23f'] : '#ffd23f');
+    // Teinte opaque, mélangée d'avance : en transparence, le globe la superposait par endroits et coupait les grands pays.
+    const voile = c => '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .3 + parseInt('#17455f'.slice(i, i + 2), 16) * .7).toString(16).padStart(2, '0')).join('');
+    if (forts.length) map.setPaintProperty('teinte', 'fill-color', ['match', ['get', 'id'], ...forts.flatMap(([id, a]) => [id, voile(COULEURS[a.couleur][0])]), '#17455f']);
     const liens = [];
     for (const e of actus?.evenements ?? []) {
       const [a, b] = e.pays.filter(id => pays[id]);
@@ -236,10 +239,16 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     peindre: () => ({ couleurs: ogives.map(([id, x]) => [id, arme(x.total)]),
       html: `<div class="ogives">${ogives.map(([id, x]) => `<span><i style="background:${arme(x.total)}"></i>${esc(pays[id].nom)}</span><b>${entier.format(x.total)}</b>`).join('')}</div>
         <small>Total des ogives, retirées comprises · SIPRI, ${janvier}</small>` }) };
+  // Les territoires passés sous domination française, et depuis quand ou jusqu'à quand.
+  const statuts = Object.values(empire?.statuts ?? {});
+  const passe = id => { const s = statuts.find(x => id in x.pays); return s ? `${s.nom.toLowerCase()} · ${s.pays[id]}` : null; };
+  const france = { ...categories('Domination française', statuts.map(s => [s.nom, s.couleur, Object.keys(s.pays).filter(id => pays[id])])),
+    dire: id => passe(id) ?? 'jamais sous domination française durable' };
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
     'Politique': { systeme: categories('Modèle politique', modeles), tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
     ...(ogives.length && { 'Défense': { nucleaire: atome } }),
+    ...(statuts.length && { 'Histoire': { empire: france } }),
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
       dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, POIDS),
@@ -582,6 +591,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
+    if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id)[0].toUpperCase() + passe(id).slice(1))]);
     const n = nucleaire?.pays[id];
     if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} utilisables${n.deployees ? ` et ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
     const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
