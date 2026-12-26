@@ -213,7 +213,7 @@ const titreCourt = f => {
   const article = a => `<li><a href="${esc(a.lien)}" target="_blank" rel="noopener noreferrer">${esc(a.titre)}<small>${esc(a.source)} · ${quand(a.date)} ↗</small></a></li>`;
   const liste = (l, n = 3) => `<ul class="articles">${l.slice(0, n).map(article).join('')}</ul>${l.length > n
     ? `<details><summary>Voir ${l.length - n} autre${l.length - n > 1 ? 's' : ''} titre${l.length - n > 1 ? 's' : ''}</summary><ul class="articles">${l.slice(n).map(article).join('')}</ul></details>` : ''}`;
-  const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a));
+  const analysesDe = id => (actus?.analyses ?? []).filter(a => a.pays.includes(id) && sur(a)).slice(0, 12);
   const fond = l => l.length ? `<div class="fond"><h4>Pour comprendre</h4><ul class="articles">${l.map(article).join('')}</ul></div>` : '';
   // Un titre par sujet, en français de préférence ; les autres se déplient.
   const enFrancais = a => ['Le Monde', 'France 24', 'GDACS'].includes(a.source) ? 1 : 0;

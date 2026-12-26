@@ -2,6 +2,7 @@
 const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘',
   laquo: '«', raquo: '»', hellip: '…', ndash: '–', mdash: '—', eacute: 'é', egrave: 'è', agrave: 'à', ccedil: 'ç' };
 export const texte = s => (s ?? '')
+  .replace(/&amp;(?=#x?[0-9a-f]+;)/gi, '&')
   .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === '#'
     ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1))
@@ -146,9 +147,15 @@ export function rattacherAnalyse(article, dico) {
 }
 
 // Les analyses s'accumulent d'une collecte à l'autre : les plus récentes d'abord, sans doublon.
-export function cumuler(nouvelles, anciennes, maintenant, jours = 120, maximum = 500) {
+export function cumuler(nouvelles, anciennes, maintenant, jours = 120, maximum = 500, parPays = 12) {
   const parLien = new Map();
   for (const a of [...anciennes ?? [], ...nouvelles])
     if (/^https?:\/\//.test(a?.lien) && Array.isArray(a.pays) && typeof a.titre === 'string') parLien.set(a.lien, a);
-  return [...parLien.values()].filter(a => maintenant - a.date < jours * 864e5).sort((a, b) => b.date - a.date).slice(0, maximum);
+  // Plafond par pays : un article n'est gardé que s'il reste de la place pour l'un de ses pays.
+  const places = {};
+  return [...parLien.values()].filter(a => maintenant - a.date < jours * 864e5).sort((a, b) => b.date - a.date).filter(a => {
+    const utile = a.pays.some(id => (places[id] ?? 0) < parPays);
+    if (utile) for (const id of a.pays) places[id] = (places[id] ?? 0) + 1;
+    return utile;
+  }).slice(0, maximum);
 }

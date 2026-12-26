@@ -91,3 +91,12 @@ test('analyses : rattachement et cumul', () => {
   const r = cumuler([a('https://x.test/1', 200 * jour)], [a('https://x.test/1', 199 * jour), a('https://x.test/2', 150 * jour), a('https://x.test/3', 10 * jour), a('javascript:x', 199 * jour)], 201 * jour);
   assert.deepEqual(r.map(x => x.lien), ['https://x.test/1', 'https://x.test/2']);
 });
+
+test('plafond par pays et apostrophes', () => {
+  const l = Array.from({ length: 30 }, (_, i) => ({ lien: `https://x.test/${i}`, date: 1000 - i, titre: 't', pays: ['USA'] }));
+  l.push({ lien: 'https://x.test/fr', date: 1, titre: 't', pays: ['FRA'] });
+  const r = cumuler(l, [], 2000);
+  assert.equal(r.filter(a => a.pays[0] === 'USA').length, 12);
+  assert.ok(r.some(a => a.pays[0] === 'FRA'));
+  assert.equal(lireFlux('<item><title>L&amp;#039;Europe</title><link>https://x.test/a</link></item>')[0].titre, "L'Europe");
+});
