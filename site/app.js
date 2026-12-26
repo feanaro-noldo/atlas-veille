@@ -545,7 +545,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       const l = [elu(x) && `élection en ${elu(x)}`, x.depuis && x.depuis !== elu(x) && `au pouvoir depuis ${x.depuis}`].filter(Boolean);
       return l.map(t => `<br><small>${esc(t)}</small>`).join('');
     };
-    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), x.parti && (partis[x.parti] ? `${x.parti} (${partis[x.parti]})` : x.parti)].filter(Boolean).join(' · '))}</small>${dates(x)}`;
+    // La même forme partout ; un monarque ou un organe collégial n'a pas de parti à indiquer.
+    const partiDe = x => {
+      if (!x.parti) return /^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape|direction|renouvelés|Bosniaque)/i.test(x.fonction ?? '') ? null : 'parti non renseigné';
+      if (/^(indépendant|non-partisanisme)$/i.test(x.parti)) return 'sans parti';
+      return `${x.parti} (${partis[x.parti] ?? 'orientation non classée'})`;
+    };
+    const chef = x => x && `${esc(x.nom)}<br><small>${esc([x.fonction && titreCourt(x.fonction), partiDe(x)].filter(Boolean).join(' · '))}</small>${dates(x)}`;
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const precision = sys?.[2] ?? POUVOIRS[id];

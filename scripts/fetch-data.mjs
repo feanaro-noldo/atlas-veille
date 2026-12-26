@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
 import { execFileSync } from 'node:child_process';
-import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne, lireElections } from './onu-lib.mjs';
+import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne, lireElections, partiEncadre } from './onu-lib.mjs';
 import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
@@ -65,12 +65,19 @@ async function dirigeants() {
 async function partisEtDates() {
   const chefs = Object.values(data.pays).flatMap(f => [f.etat, f.gouvernement]).filter(x => x?.qid);
   const partis = {};
-  for (const b of await sparql(`SELECT ?n ?pLabel WHERE { VALUES ?n { ${[...new Set(chefs.map(x => 'wd:' + x.qid))].join(' ')} }
-      ?n p:P102 ?m . ?m ps:P102 ?p . FILTER NOT EXISTS { ?m pq:P582 ?fin }
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
-    (partis[b.n.value.split('/').pop()] ??= new Set()).add(b.pLabel.value);
-  // Plusieurs partis sans date de fin : on n'affiche rien plutôt que de choisir.
-  for (const x of chefs) if (partis[x.qid]?.size === 1) x.parti = [...partis[x.qid]][0];
+  for (const b of await sparql(`SELECT ?n ?pLabel ?rang WHERE { VALUES ?n { ${[...new Set(chefs.map(x => 'wd:' + x.qid))].join(' ')} }
+      ?n p:P102 ?m . ?m ps:P102 ?p ; wikibase:rank ?rang . FILTER NOT EXISTS { ?m pq:P582 ?fin }
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`)) {
+    const l = partis[b.n.value.split('/').pop()] ??= { tous: new Set(), preferes: new Set() };
+    l.tous.add(b.pLabel.value);
+    if (b.rang.value.endsWith('PreferredRank')) l.preferes.add(b.pLabel.value);
+  }
+  // Plusieurs partis : seul celui que Wikidata met en avant est retenu ; sinon l'encadré de Wikipédia tranche.
+  for (const x of chefs) {
+    const l = partis[x.qid], choix = l?.preferes.size === 1 ? l.preferes : l?.tous;
+    delete x.parti;
+    if (choix?.size === 1) x.parti = [...choix][0];
+  }
   await prisesDeFonctions();
 }
 
@@ -113,6 +120,41 @@ async function elections() {
     // Arrivé bien après le vote : une succession. Vote récent : le vainqueur n'est peut-être pas encore en fonction.
     if (+x.depuis <= +annee + 1 && (+x.depuis > +annee || Date.now() - Date.parse(dates[id]) > 240 * 864e5)) x.elu = annee;
   }
+}
+
+// Les trous sont comblés par l'encadré de la biographie Wikipédia du dirigeant.
+async function partisWikipedia() {
+  const manquants = Object.values(data.pays).flatMap(f => [f.etat, f.gouvernement]).filter(x => x?.qid && !x.parti
+    && !/^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape)/i.test(x.fonction ?? ''));
+  const qids = [...new Set(manquants.map(x => 'wd:' + x.qid))];
+  const titres = {};
+  for (const b of await sparql(`SELECT ?n ?t WHERE { VALUES ?n { ${qids.join(' ')} } ?a schema:about ?n ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t . }`))
+    titres[b.t.value] = b.n.value.split('/').pop();
+  const liste = Object.keys(titres), trouves = {};
+  for (let i = 0; i < liste.length; i += 50) {
+    const url = 'https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=revisions&rvprop=content&rvslots=main&rvsection=0&titles=' + encodeURIComponent(liste.slice(i, i + 50).join('|'));
+    const r = await fetch(url, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status} en.wikipedia.org`);
+    for (const p of (await r.json()).query.pages) {
+      const parti = p.revisions && partiEncadre(p.revisions[0].slots.main.content);
+      if (parti) trouves[titres[p.title]] = parti;
+    }
+    await new Promise(suite => setTimeout(suite, 2000));
+  }
+  const noms = { Independent: 'indépendant' };
+  const articles = [...new Set(Object.values(trouves))].filter(t => !noms[t]);
+  if (articles.length) for (const b of await sparql(`SELECT ?t ?pLabel WHERE { VALUES ?t { ${articles.map(t => `${JSON.stringify(t[0].toUpperCase() + t.slice(1).replace(/_/g, ' '))}@en`).join(' ')} }
+      ?a schema:name ?t ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?p . SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
+    noms[b.t.value] = b.pLabel.value;
+  let n = 0;
+  for (const x of manquants) {
+    const t = trouves[x.qid], nom = t && (noms[t] ?? noms[t[0].toUpperCase() + t.slice(1).replace(/_/g, ' ')]);
+    if (nom) { x.parti = nom; n++; }
+  }
+  console.log(`Partis complétés par Wikipédia : ${n} sur ${manquants.length}`);
+  const connus = JSON.parse(fs.readFileSync('site/data/partis.json'));
+  const sans = new Set(Object.values(data.pays).flatMap(f => [f.etat?.parti, f.gouvernement?.parti]).filter(p => p && p !== 'indépendant' && !connus[p]));
+  console.log(`Partis sans orientation : ${[...sans].join(' | ')}`);
 }
 
 // Sources officielles : la liste du Protocole de l'ONU, puis les fiches de France Diplomatie pour départager.
@@ -218,6 +260,7 @@ for (const tache of [
   () => banqueMondiale('SL.UEM.TOTL.ZS', 'chomage'),
   dirigeants,
   partisEtDates,
+  partisWikipedia,
   elections,
   recoupement,
   change,

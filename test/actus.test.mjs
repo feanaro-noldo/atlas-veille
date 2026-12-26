@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
-import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections } from '../scripts/onu-lib.mjs';
+import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections, partiEncadre } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -264,4 +264,12 @@ test('élections : la colonne présidentielle, sans les dates à venir', () => {
   const noms = [{ name: { common: 'France' }, cca3: 'FRA' }, { name: { common: 'Canada' }, cca3: 'CAN' }];
   const t = '{|\n|-\n|{{Flag|France}}\n|5\n|[[x|{{dts|30 Jun 2024}}]]\n|{{dts|Jun 2029}}\n|5\n|[[y|{{dts|10 Apr 2022}}]]\n|{{dts|18 Apr 2027}}\n|-\n|{{Flag|Canada}}\n|4\n|[[z|{{dts|28 Apr 2025}}]]\n|{{dts|Oct 2029}}\n| colspan=3 {{n/a}}\n|}';
   assert.deepEqual(lireElections(t, noms, new Date('2026-12-26')), { FRA: '2022-04-10' });
+});
+
+test('parti d’une biographie : le parti en cours, ou indépendant', () => {
+  const boite = v => `{{Infobox officeholder\n| name = X\n| party = ${v}\n| spouse = Y\n}}`;
+  assert.equal(partiEncadre(boite('[[Civic Coalition (Poland)|Civic Coalition]] (2025–present)<br />[[Civic Platform]] (2001–2025)')), 'Civic Coalition (Poland)');
+  assert.equal(partiEncadre(boite('[[Independent politician|Independent]]')), 'Independent');
+  assert.equal(partiEncadre(boite('{{plainlist|\n* [[A Party]] (1990–2000)\n* [[B Party]] (since 2001)\n}}')), 'B Party');
+  assert.equal(partiEncadre('{{Infobox officeholder\n| name = X\n}}'), null);
 });

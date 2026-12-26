@@ -148,3 +148,17 @@ export function lireElections(texte, noms, aujourdhui = new Date()) {
   }
   return annees;
 }
+
+// Parti actuel d'après l'encadré d'une biographie Wikipédia : titre de l'article du parti, ou « Independent ».
+export function partiEncadre(texte) {
+  const t = texte.replace(/<!--[\s\S]*?-->|<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, '').replace(/\{\{(?:efn|refn|sfn)[^{}]*(?:\{\{[^{}]*\}\}[^{}]*)*\}\}/gi, '');
+  const champ = t.match(/\n\s*\|\s*party\s*=([\s\S]*?)(?=\n\s*\|\s*[a-z_0-9 ]+=|\n\}\})/i)?.[1];
+  if (!champ) return null;
+  // La ligne « à ce jour », sinon la première qui n'est pas close par une année de fin.
+  const lignes = champ.split(/<br\s*\/?>|\n\s*\*|\{\{(?:plainlist|ubl|unbulleted list)\s*\|/i).filter(l => /\[\[|independent/i.test(l));
+  const actuelle = lignes.find(l => /present/i.test(l)) ?? lignes.find(l => !/(?:–|—|-|ndash\}\})\s*\d{4}/.test(l));
+  if (!actuelle) return null;
+  const lien = actuelle.match(/\[\[([^\]|#]+)/)?.[1]?.trim();
+  if (/^\W*independent/i.test(actuelle) || /^Independent (politician|\()/i.test(lien ?? '')) return 'Independent';
+  return lien ?? null;
+}
