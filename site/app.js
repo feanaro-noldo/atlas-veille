@@ -243,8 +243,7 @@ function nuit(date = new Date()) {
   }).concat(CAS.map(([nom, c]) => [nom, c, ids(id => casDe(id) === nom)]));
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
-    'Géopolitique': { tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
-    'Institutions': { systeme: categories('Modèle politique', modeles) },
+    'Politique': { systeme: categories('Modèle politique', modeles), tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
       dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, POIDS),
@@ -322,6 +321,7 @@ function nuit(date = new Date()) {
     onglets.querySelectorAll('button').forEach(b => b.onclick = () => choisir(+b.dataset.i));
     choisir(active);
     fiche.hidden = false;
+    corps.scrollTop = 0; // sans effet tant que la fenêtre était masquée
   }
 
   const sur = a => /^https?:\/\//.test(a?.lien);
@@ -566,11 +566,11 @@ function nuit(date = new Date()) {
   }
   function panneauCalques() {
     const bouton = (cle, nom) => `<button type="button" class="puce" data-calque="${esc(cle)}" aria-pressed="${(calque ?? '') === cle}">${esc(nom)}</button>`;
-    const rangee = l => `<div class="puces">${l.map(([k, nom]) => bouton(k, nom)).join('')}</div>`;
-    const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${rangee(Object.entries(l).map(([k, c]) => [k, c.titre]))}${
-      angle === 'Géopolitique' ? `<details${calque?.startsWith('a:') ? ' open' : ''}><summary>Alliances et organisations</summary>${rangee(Object.keys(alliances).map(n => ['a:' + n, n]))}</details>` : ''}`).join('');
+    const grille = (l, n = 2) => `<div class="grille g${n}">${l.map(([k, nom]) => bouton(k, nom)).join('')}</div>`;
+    const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${grille(Object.entries(l).map(([k, c]) => [k, c.titre]))}`).join('');
+    const unions = `<h3>Alliances et organisations</h3>${grille(Object.keys(alliances).map(n => ['a:' + n, n]), 3)}`;
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
-    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<h3>Colorer selon</h3><p class="source">Touchez à nouveau le calque actif pour le retirer.</p>${rangee([['', 'Actualité (par défaut)']])}${angles}
+    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<p class="source">Un calque colore le globe. Touchez-le à nouveau pour le retirer.</p>${grille([['', 'Actualité (par défaut)']], 1)}${unions}${angles}
       <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
       <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}${bascule('option', 'tensions', 'Tensions et litiges', montrerTensions)}</div>
       <p class="source">Trait orange : une relation sous tension entre deux voisins. Hachures : un territoire disputé. Touchez-les pour le contexte.</p>`]]);
