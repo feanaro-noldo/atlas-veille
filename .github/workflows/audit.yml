@@ -19,8 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm install --no-package-lock && npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
       - run: node scripts/audit.mjs
       - run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
       # Une seule fiche de suivi ; un commentaire (donc un courriel) seulement quand les anomalies changent.
