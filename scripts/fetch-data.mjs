@@ -141,7 +141,8 @@ async function partisWikipedia() {
     }
     await new Promise(suite => setTimeout(suite, 2000));
   }
-  const noms = { Independent: 'indépendant' };
+  // Les articles sans titre français sur Wikidata sont traduits ici.
+  const noms = { Independent: 'indépendant' }, francais = { 'Civic Coalition': 'Coalition civique' };
   const articles = [...new Set(Object.values(trouves))].filter(t => !noms[t]);
   if (articles.length) for (const b of await sparql(`SELECT ?t ?pLabel WHERE { VALUES ?t { ${articles.map(t => `${JSON.stringify(t[0].toUpperCase() + t.slice(1).replace(/_/g, ' '))}@en`).join(' ')} }
       ?a schema:name ?t ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?p . SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,mul,en". } }`))
@@ -149,7 +150,7 @@ async function partisWikipedia() {
   let n = 0;
   for (const x of manquants) {
     const t = trouves[x.qid], nom = t && (noms[t] ?? noms[t[0].toUpperCase() + t.slice(1).replace(/_/g, ' ')]);
-    if (nom) { x.parti = nom; n++; }
+    if (nom) { x.parti = francais[nom] ?? nom; n++; }
   }
   console.log(`Partis complétés par Wikipédia : ${n} sur ${manquants.length}`);
   const connus = JSON.parse(fs.readFileSync('site/data/partis.json'));
