@@ -54,7 +54,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire, partis, empire] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire, partis, empire, empireZones] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
@@ -64,6 +64,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     json('data/nucleaire.json').catch(() => null),
     json('data/partis.json').catch(() => ({})),
     json('data/empire.json').catch(() => null),
+    json('data/empire-zones.geojson').catch(() => null),
   ]);
   actus = await chargerActus();
   const NOMS_FR = { 'Leo XIV': 'Léon XIV' };
@@ -263,6 +264,12 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const passe = id => { const s = statuts.find(x => id in x.pays); return s?.pays[id] ?? null; };
   const france = { ...categories('Domination française', statuts.map(s => [s.nom, s.couleur, Object.keys(s.pays).filter(id => pays[id])])),
     dire: id => passe(id) ?? 'jamais sous domination française durable' };
+  // Là où la France n'a tenu qu'une partie d'un pays, seules la région ou les villes prennent la couleur.
+  const partiels = new Set((empireZones?.features ?? []).map(f => f.properties.id));
+  const peindrePays = france.peindre;
+  france.peindre = () => { const r = peindrePays();
+    return { ...r, couleurs: r.couleurs.filter(([id]) => !partiels.has(id)), zones: r.couleurs.filter(([id]) => partiels.has(id)) }; };
+  france.note = 'Les zones partielles suivent les régions actuelles : leurs limites sont approximatives.';
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
     'Politique': { systeme: categories('Modèle politique', modeles), tension: { ...degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']), note: 'Points cumulés des jours signalés dans la presse suivie : 2 par jour grave, 1 par jour à surveiller.' } },
@@ -331,7 +338,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (donnees) {
       const c = CALQUES[donnees], ensemble = noms.join(' + ');
       return { titre: `${c.titre} · ${ensemble}`, dire: id => communs.includes(id) ? c.dire(id) : `hors ${ensemble}`,
-        peindre: () => { const r = c.peindre(); return { couleurs: r.couleurs.filter(([id]) => communs.includes(id)),
+        peindre: () => { const r = c.peindre(); return { couleurs: r.couleurs.filter(([id]) => communs.includes(id)), zones: r.zones?.filter(([id]) => communs.includes(id)),
           html: `${r.html}<small> · membres ${unions.length > 1 ? 'communs à' : 'de'} ${esc(noms.join(' et '))} seulement</small>` }; } };
     }
     const cas = noms.length === 2
@@ -346,6 +353,15 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const reste = calque && estAlliance(calque) ? '#132c40' : '#39424f';
     // Aucun pays commun : tout est neutre, pour ne pas laisser croire que le calque est absent.
     map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), reste] : actifs.length > 1 ? reste : '#17455f');
+    const zonees = rendu?.zones ?? [];
+    for (const [couche, propriete] of [['empire-zones', 'fill-color'], ['empire-points', 'circle-color']]) {
+      if (!map.getLayer(couche)) continue;
+      map.setLayoutProperty(couche, 'visibility', zonees.length ? 'visible' : 'none');
+      if (zonees.length) {
+        map.setFilter(couche, ['all', ['==', ['geometry-type'], couche === 'empire-points' ? 'Point' : 'Polygon'], ['in', ['get', 'id'], ['literal', zonees.map(([id]) => id)]]]);
+        map.setPaintProperty(couche, propriete, ['match', ['get', 'id'], ...zonees.flat(), 'transparent']);
+      }
+    }
     legende.hidden = !rendu;
     const ici = choisi && c?.dire ? `<p><b>${esc(pays[choisi.id].nom)}</b> : ${esc(c.dire(choisi.id))}</p>` : '';
     if (!rendu) return decadrer();
@@ -513,6 +529,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     map.addLayer({ id: 'tensions', type: 'line', source: 'tensions', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff9f1c', 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 2, 6, 4.5] } }, 'voisins');
     voirTensions();
     neutraliser();
+    if (empireZones) {
+      map.addSource('empire-zones', { type: 'geojson', data: empireZones });
+      map.addLayer({ id: 'empire-zones', type: 'fill', source: 'empire-zones', layout: { visibility: 'none' } }, 'voisins');
+      map.addLayer({ id: 'empire-points', type: 'circle', source: 'empire-zones', layout: { visibility: 'none' },
+        paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3, 5, 6], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1 } }, 'voisins');
+      peindre();
+    }
   }
   // Un territoire disputé ne prend la couleur d'aucun camp.
   const neutraliser = () => map.getLayer('zones-neutre') && map.setLayoutProperty('zones-neutre', 'visibility', calque ? 'visible' : 'none');
