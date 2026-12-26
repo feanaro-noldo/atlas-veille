@@ -20,10 +20,10 @@ const SANS_POSTE = ['VEN', 'SYR', 'SMR', 'VAT'];
 // Qui tient le gouvernement ? Le critère est institutionnel, pas la monarchie ou la république.
 const SYSTEMES = {
   P: ['#4ade80', 'Régime parlementaire', 'Gouvernement responsable devant le Parlement'],
-  S: ['#38bdf8', 'Régime semi-présidentiel', 'Président élu et gouvernement responsable devant le Parlement'],
-  R: ['#4d94ff', 'Régime présidentiel', 'Exécutif non renversable par le Parlement'],
+  S: ['#a5f3fc', 'Régime semi-présidentiel', 'Président élu et gouvernement responsable devant le Parlement'],
+  R: ['#2563eb', 'Régime présidentiel', 'Exécutif non renversable par le Parlement'],
   C: ['#ffb02e', 'Pouvoir concentré'],
-  T: ['#ff6b6b', 'Armée ou transition'],
+  T: ['#9f1239', 'Armée ou transition'],
   X: ['#8b95a1', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
 };
 // Sous « Pouvoir concentré » et « Armée ou transition », chaque fiche dit son cas (classement de Wikipédia).
@@ -216,21 +216,23 @@ function nuit(date = new Date()) {
   /* ---------- Calques de données ---------- */
   const historique = () => Object.entries(actus?.historique ?? {});
   const tension = id => historique().reduce((n, [, h]) => n + (h[id]?.couleur === 'rouge' ? 2 : h[id]?.couleur === 'jaune' ? 1 : 0), 0);
-  const degrade = (titre, valeur, format, couleurs = ['#12324a', '#1f7a8c', '#4fe3f2', '#f4f7a1']) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
+  // Cinq teintes bien séparées : du violet (bas) au jaune (haut) ; et, pour ce qui pèse, du crème au lie-de-vin.
+  const QUANTITE = ['#8b3fbf', '#2f6fe4', '#12b5a5', '#8fd14f', '#ffe14d'], POIDS = ['#fff1b8', '#ffc145', '#ff7a29', '#e5383b', '#8f1456'];
+  const degrade = (titre, valeur, format, couleurs = QUANTITE) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
     const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null && x[1] !== 0);
     if (!v.length) return { couleurs: [], html: 'Pas encore de données : ce calque se remplit au fil des jours.' };
     const tries = v.map(x => x[1]).sort((a, b) => a - b);
     // Couleur selon le rang : un pays hors norme n'écrase pas les autres.
     const teinte = x => couleurs[Math.min(couleurs.length - 1, Math.floor(tries.indexOf(x) / tries.length * couleurs.length))];
-    return { couleurs: v.map(([id, x]) => [id, teinte(x)]), html: `<div class="degrade" style="background:linear-gradient(90deg,${couleurs})"></div>
-      <div class="bornes"><span>${format(tries[0])}</span><span>médiane ${format(tries[tries.length >> 1])}</span><span>${format(tries.at(-1))}</span></div>` };
+    return { couleurs: v.map(([id, x]) => [id, teinte(x)]), html: `<div class="degrade" style="background:linear-gradient(90deg,${couleurs.map((x, i) => `${x} ${i * 100 / couleurs.length}% ${(i + 1) * 100 / couleurs.length}%`)})"></div>
+      <div class="bornes"><span>${format(tries[0])}</span><span>médiane ${format(tries[tries.length >> 1])}</span><span>${format(tries.at(-1))}</span></div><small>gris : pas de donnée</small>` };
   } });
   const categories = (titre, liste) => ({ titre, dire: id => liste.find(([, , ids]) => ids.includes(id))?.[0] ?? (liste.length > 1 ? 'pas de donnée' : 'non membre'),
     peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
       html: liste.filter(x => x[2].length).map(([n, c, ids]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)} <small>${ids.length}</small></span>`).join('') }) });
   // Le calque politique distingue chaque cas, au lieu de les réunir sous une même couleur.
-  const CAS = [['Monarque qui gouverne', '#ffb02e'], ['Monarchie absolue', '#c2660c'], ['Parti unique', '#e879f9'], ['Autorité religieuse au sommet', '#a78bfa'],
-    ['Junte militaire', '#ff6b6b'], ['Gouvernement provisoire', '#fca5a5']];
+  const CAS = [['Monarque qui gouverne', '#ffb02e'], ['Monarchie absolue', '#92561a'], ['Parti unique', '#d946ef'], ['Autorité religieuse au sommet', '#8b5cf6'],
+    ['Junte militaire', '#ef4444'], ['Gouvernement provisoire', '#f9a8d4']];
   const casDe = id => POUVOIRS[id] === 'Monarchie élective religieuse' ? 'Monarchie absolue' : POUVOIRS[id];
   const ids = garde => Object.keys(pays).filter(id => pays[id].onu || id === 'VAT').filter(garde);
   const modeles = Object.entries(SYSTEMES).flatMap(([k, [c, nom]]) => {
@@ -243,8 +245,8 @@ function nuit(date = new Date()) {
     'Institutions': { systeme: categories('Modèle politique', modeles) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
-      dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
-      chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+      dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, POIDS),
+      chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, POIDS),
     },
     'Population': {
       population: degrade('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x)),
@@ -257,7 +259,7 @@ function nuit(date = new Date()) {
     const c = CALQUES[calque], legende = $('#legende');
     if (!c) calque = null;
     const rendu = c?.peindre();
-    map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), '#132c40'] : '#17455f');
+    map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), calque.startsWith('a:') ? '#132c40' : '#39424f'] : '#17455f');
     legende.hidden = !rendu;
     const ici = choisi && c?.dire ? `<p><b>${esc(pays[choisi.id].nom)}</b> : ${esc(c.dire(choisi.id))}</p>` : '';
     if (rendu) legende.innerHTML = `<strong>${esc(c.titre)}</strong>${rendu.html}${ici}`;
