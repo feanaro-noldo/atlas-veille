@@ -1,11 +1,19 @@
 // Regroupe les titres d'un même événement et tient la mémoire des 30 derniers jours.
-import { PRIORITE, estRappel } from './actus-lib.mjs';
+import { PRIORITE, estRappel, bilan } from './actus-lib.mjs';
 
 const VIDES = new Set(('apres avant entre contre depuis pendant selon leurs cette comme leur plus moins dans pour avec sans sous chez ' +
   'after before about against their there which would could should says said from with over into more than have been will ' +
   'sobre entre desde hasta contra segun para como este esta porque direct direc en directo live update').split(' '));
 // Racines des mots significatifs : les cinq premières lettres suffisent à rapprocher « attaque » et « attack ».
-const decouper = t => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/[^a-z0-9]+/);
+// Mêmes notions en français, anglais et espagnol, pour rapprocher les titres d'une langue à l'autre.
+const NOTIONS = [['qatt', 'frappes?|strikes?|attaques?|attacks?|ataques?|atacad[ao]s?|bombard\\w*|shelling'], ['qmis', 'missiles?|misil(?:es)?'],
+  ['qino', 'inondations?|floods?|inundaciones|crues?'], ['qgli', 'glissements?|landslides?|mudslides?|coulees?|aludes?'],
+  ['qtre', 'treve|truce|ceasefire|tregua|cessez-le-feu|alto el fuego'], ['qtem', 'tempetes?|storms?|tormentas?'],
+  ['qpuc', 'puces?|chips?'], ['qpre', 'al[- ]?jazeera|al[- ]?jazira'], ['qexp', 'explosions?|blast'], ['qinc', 'incendies?|fire|incendios?']]
+  .map(([n, m]) => [n, new RegExp(`(?<![a-z])(?:${m})(?![a-z])`, 'g')]);
+const decouper = t => NOTIONS.reduce((s, [n, re]) => s.replace(re, ` ${n} `), t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()).split(/[^a-z0-9]+/);
+// Pour ces thèmes, un même théâtre (mêmes pays) forme un seul dossier.
+const DOSSIERS = ['Conflit armé', 'Catastrophe naturelle', 'Libertés et presse'];
 export const racines = (titre, ignorer = new Set()) => new Set(decouper(titre)
   .filter(m => (m.length >= 4 || /^\d{2,}$/.test(m)) && !VIDES.has(m)).map(m => m.slice(0, 5)).filter(m => !ignorer.has(m)));
 export const racinesDesNoms = noms => new Set(noms.flatMap(n => [...racines(n ?? '')]));
@@ -16,30 +24,38 @@ export function memeEvenement(a, b, ignorer) {
   if (a.theme !== b.theme || Math.abs(a.date - b.date) > 48 * 3600e3) return false;
   const pays = a.pays.filter(p => b.pays.includes(p)).length;
   if (!pays) return false;
+  if (DOSSIERS.includes(a.theme) && (pays === a.pays.length || pays === b.pays.length)) return true;
   const mots = communs(racines(a.titre, ignorer), racines(b.titre, ignorer));
   const memesPays = pays === a.pays.length && pays === b.pays.length;
   return mots >= 2 || (memesPays && mots >= 1);
 }
+
+// Ordre « À la une » : nombre de médias, gravité du thème, bilan humain, puis fraîcheur.
+export const importance = (e, maintenant = Date.now()) =>
+  3 * e.medias + PRIORITE[e.couleur] + Math.min(3, Math.log10(e.morts + 1)) - (maintenant - e.date) / (12 * 36e5);
 
 // Les titres français d'abord pour servir de libellé.
 const FRANCAIS = ['Le Monde', 'France 24'];
 export function evenements(articles, themes, ignorer) {
   const couleurs = new Map(themes.map(t => [t.nom, t.couleur]));
   const groupes = [];
-  for (const a of [...articles].sort((x, y) => y.date - x.date)) {
+  // Les titres citant le plus de pays ouvrent les dossiers ; on compare au premier pour éviter les chaînes.
+  for (const a of [...articles].sort((x, y) => y.pays.length - x.pays.length || y.date - x.date)) {
     if (!couleurs.has(a.theme) || estRappel(a.titre)) continue;
-    const g = groupes.find(g => g.some(b => memeEvenement(a, b, ignorer)));
+    const g = groupes.find(g => memeEvenement(a, g[0], ignorer));
     g ? g.push(a) : groupes.push([a]);
   }
   return groupes.map(g => {
+    g.sort((a, b) => b.date - a.date);
     const tete = g.find(a => FRANCAIS.includes(a.source)) ?? g[0];
     const compte = new Map();
     for (const a of g) for (const p of a.pays) compte.set(p, (compte.get(p) ?? 0) + 1);
     // Un pays cité par un seul titre d'un long dossier n'est pas au cœur de l'événement.
     const pays = [...compte].filter(([, n]) => n >= Math.max(1, Math.floor(g.length / 3))).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     return { titre: tete.titre, theme: tete.theme, couleur: couleurs.get(tete.theme), pays,
-      medias: new Set(g.map(a => a.source)).size, date: Math.max(...g.map(a => a.date)), liens: g.map(a => a.lien) };
-  }).sort((a, b) => b.medias - a.medias || PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.date - a.date);
+      medias: new Set(g.map(a => a.source)).size, date: g[0].date, liens: g.map(a => a.lien),
+      morts: Math.max(...g.map(a => bilan(a.titre))) };
+  }).sort((a, b) => importance(b) - importance(a) || b.date - a.date);
 }
 
 // Un événement marquant par pays et par jour, gardé 30 jours.

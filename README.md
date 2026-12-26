@@ -48,6 +48,8 @@ leurs rubriques ou leur résumé, conservées 120 jours (12 au plus par pays) et
 
 ## Événements et mémoire
 
-Les titres qui parlent du même fait (même thème, mêmes pays, mots communs hors noms de pays) sont réunis en un
+Pour les conflits, les catastrophes naturelles et la presse, les titres d'un même thème sur les mêmes pays forment un
+dossier ; ailleurs, les titres qui parlent du même fait (même thème, mêmes pays, mots communs hors noms de pays) sont réunis en un
 événement, classé par nombre de médias. Le regroupement est automatique : il peut séparer un même fait raconté
-dans deux langues ou réunir deux faits proches. Un événement marquant par pays et par jour est gardé 30 jours.
+dans deux langues ou réunir deux faits proches. Les guerres au long cours (`site/data/dossiers.json`, saisie manuelle) ont leur propre rubrique dans « Le point ».
+Un événement marquant par pays et par jour est gardé 30 jours.

@@ -66,15 +66,15 @@ export function reperer(titre, dico) {
 // L'ordre compte : le premier thème reconnu l'emporte. Titres sans accents, en minuscules.
 export const THEMES = [
   ['Mouvement social', 'jaune', 'greves?|huelgas?|(?:workers?|rail|doctors?|teachers?|nurses?|general) strikes?|strike action'],
-  ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique'],
+  ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique|espace aerien|airspace|espacio aereo'],
   ['Cyberattaque', 'jaune', 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?|piratage|piratees?|hack(?:ed|ers?)?'],
   ['Libertés et presse', 'jaune', 'liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
-  ['Conflit armé', 'rouge', 'guerre(?! froide)|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
+  ['Conflit armé', 'rouge', 'guerre(?! froide)|misil(?:es)?|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
   ['Catastrophe naturelle', 'rouge', 'intemperies|seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
   ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
   ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
   ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
-  ['Mouvement social', 'jaune', 'emeutes?|manifestations?|mobilisation|protests?|riots?|protestas|disturbios'],
+  ['Mouvement social', 'jaune', 'emeutes?|manifestations?|manifestent|manifestants?|manifestantes|demonstrat\\w*|mobilisation|protests?|riots?|protestas|disturbios'],
   ['Crise politique', 'jaune', "coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
   ['Élections', 'bleu', 'elections?|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
   ['Loi et institutions', 'bleu', 'projet de loi|proposition de loi|loi|reforme|constitution|parlement adopte|law|bill|reform|ley|reforma|decret|decree'],
@@ -85,6 +85,13 @@ export const THEMES = [
 
 export const PRIORITE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
+
+// Titres légers (fêtes, réseaux sociaux, sport-spectacle) : écartés quand aucun thème ne les retient.
+export function estLeger(titre) {
+  const t = sansAccents(titre).toLowerCase();
+  return /(?<![a-z])(?:influencers?|youtubers?|tiktokers?)(?![a-z])/.test(t)
+    || (!theme(titre) && /(?<![a-z])(?:santa|christmas|noel|navidad|memes?|cricket|snowfall|horoscope)(?![a-z])/.test(t));
+}
 
 // Bilan humain annoncé dans un titre.
 export function bilan(titre) {

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
-import { lireFlux, dictionnaire, reperer, theme, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
 
@@ -134,6 +134,18 @@ test('événements : regroupement entre langues et mémoire', () => {
 
 test('événements : le nom du pays ne suffit pas à regrouper', () => {
   const t = Date.now(), noms = racinesDesNoms(['Ukraine', 'Russie', 'Russia']);
-  const a = (titre, n) => ({ titre, source: 'BBC News', pays: ['UKR', 'RUS'], theme: 'Conflit armé', date: t, lien: `https://x.test/${n}` });
+  const a = (titre, n) => ({ titre, source: 'BBC News', pays: ['UKR', 'RUS'], theme: 'Crise diplomatique', date: t, lien: `https://x.test/${n}` });
   assert.equal(evenements([a('Ukraine : la Russie frappe une gare', 1), a('Russie : un dépôt brûle après un tir de l’Ukraine', 2)], THEMES, noms).length, 2);
+});
+
+test('dossier de guerre réuni entre langues, titres légers écartés', () => {
+  const t = Date.now();
+  const a = (titre, source, pays) => ({ titre, source, pays, theme: 'Conflit armé', date: t, lien: `https://x.test/${source}` });
+  const l = evenements([a('Guerre en Ukraine : la trêve n’a pas survécu', 'Le Monde', ['UKR', 'RUS']),
+    a('Russia resumes strikes across Ukraine', 'BBC News', ['UKR', 'RUS']), a('El alcalde de Kiev denuncia misiles', 'El País', ['UKR']),
+    a('Missile russe abattu en Finlande', 'France 24', ['FIN', 'RUS'])], THEMES);
+  assert.equal(l.length, 2);
+  assert.equal(l[0].medias, 3);
+  assert.ok(estLeger('South African influencer found dead') && estLeger("Where's Santa? Trump answers"));
+  assert.ok(!estLeger('Noël : trêve dans la guerre en Birmanie') && !estLeger('Le Bangladesh vote'));
 });

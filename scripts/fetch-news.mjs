@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
-import { THEMES, lireFlux, dictionnaire, reperer, theme, alertes, estRappel, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
+import { THEMES, lireFlux, dictionnaire, reperer, theme, alertes, estRappel, estLeger, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -34,7 +34,7 @@ for (const s of lire('scripts/manual/sources.json')) {
     const date = Number.isNaN(i.date) ? maintenant : i.date;
     if (maintenant - date > age) continue;
     const ids = s.role === 'alerte' ? reperer(i.titre, dico) : rattacherAnalyse(i, dico);
-    if (!ids.length) continue;
+    if (!ids.length || (s.role === 'alerte' && estLeger(i.titre))) continue;
     lies++;
     (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: classement(i.titre) });
   }
@@ -52,7 +52,7 @@ try {
   try { publie = lire('site/data/actus.json'); } catch { console.log('Aucune copie locale.'); }
 }
 // Pays et thème sont recalculés depuis le titre, avec les règles du jour. GDACS est relu à chaque fois.
-const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typeof a.titre === 'string')
+const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typeof a.titre === 'string' && !estLeger(a.titre))
   .map(a => ({ ...a, pays: reperer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
 articles.splice(0, articles.length, ...cumuler(articles, reprises, maintenant,
   { jours: 2, maximum: 1000, plafond: 10, groupe: (id, a) => `${id}|${a.theme?.nom ?? ''}` }));
@@ -66,7 +66,12 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
     const enCours = texte(i.bloc.match(/<gdacs:iscurrent>([^<]*)/i)?.[1]) !== 'false';
     if (!pays[id] || !enCours || !['Orange', 'Red'].includes(couleur) || maintenant - i.date > 7 * 24 * HEURE) continue;
     lies++;
-    articles.push({ titre: i.titre, lien: i.lien, source: 'GDACS', date: i.date || maintenant, pays: [id] });
+    // Titre reconstruit en français à partir des champs GDACS.
+    const champ = nom => texte(i.bloc.match(new RegExp(`<gdacs:${nom}[^>]*>([^<]*)`, 'i'))?.[1]);
+    const type = { EQ: 'Séisme', TC: 'Cyclone', FL: 'Inondations', VO: 'Éruption volcanique', DR: 'Sécheresse', WF: 'Feux de forêt' }[champ('eventtype')];
+    const magnitude = champ('eventtype') === 'EQ' && i.titre.match(/Magnitude ([\d.]+)/i)?.[1];
+    const titre = type ? `${type}${magnitude ? ` de magnitude ${magnitude.replace('.', ',').replace(/M$/, '')}` : ''} : alerte ${couleur === 'Red' ? 'rouge' : 'orange'} GDACS (${pays[id].nom})` : i.titre;
+    articles.push({ titre, lien: i.lien, source: 'GDACS', date: i.date || maintenant, pays: [id] });
     const n = couleur === 'Red' ? 3 : 2;
     const gdacs = { theme: 'Catastrophe naturelle', couleur: 'rouge', niveau: n, medias: 1 };
     const l = [gdacs, ...niveaux[id] ? [niveaux[id], ...niveaux[id].autres] : []].sort(classer)

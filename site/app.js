@@ -20,9 +20,8 @@ const SYSTEMES = {
   R: ['#4d94ff', 'Régime présidentiel', 'Exécutif non renversable par le Parlement'],
   C: ['#ffb02e', 'Pouvoir concentré', 'Monarque qui gouverne, parti unique ou clergé'],
   T: ['#ff6b6b', 'Armée ou transition', 'Junte, gouvernement provisoire ou guerre civile'],
-  X: ['#c084fc', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
+  X: ['#8b95a1', 'Cas particulier', 'Exécutif élu par le Parlement, sans pouvoir être renversé'],
 };
-const monarchie = (id, p) => id !== 'AND' && id !== 'AFG' && /monarch|^émirat|principauté/i.test(p.regime ?? '');
 const quand = t => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const ilya = t => { const h = Math.round((Date.now() - t) / 36e5); return h < 1 ? 'à l’instant' : h < 48 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`; };
 const jour = (d = new Date()) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -57,9 +56,10 @@ function nuit(date = new Date()) {
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
+    json('data/dossiers.json').catch(() => []),
   ]);
   actus = await chargerActus();
   let chargeA = Date.now();
@@ -198,7 +198,7 @@ function nuit(date = new Date()) {
   const tension = id => historique().reduce((n, [, h]) => n + (h[id]?.couleur === 'rouge' ? 2 : h[id]?.couleur === 'jaune' ? 1 : 0), 0);
   const degrade = (titre, valeur, format, couleurs = ['#12324a', '#1f7a8c', '#4fe3f2', '#f4f7a1']) => ({ titre, peindre() {
     const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null && x[1] !== 0);
-    if (!v.length) return { couleurs: [], html: 'Données indisponibles.' };
+    if (!v.length) return { couleurs: [], html: 'Pas encore de données : ce calque se remplit au fil des jours.' };
     const tries = v.map(x => x[1]).sort((a, b) => a - b);
     // Couleur selon le rang : un pays hors norme n'écrase pas les autres.
     const teinte = x => couleurs[Math.min(couleurs.length - 1, Math.floor(tries.indexOf(x) / tries.length * couleurs.length))];
@@ -307,6 +307,18 @@ function nuit(date = new Date()) {
     return `<article class="evt ${e.couleur}"><div class="meta"><span>${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
       ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${fond(liees)}</article>`;
   }
+  // Guerre au long cours : ses événements sont réunis à part pour ne pas occuper la une chaque jour.
+  const MILITAIRE = ['Conflit armé', 'Accord et diplomatie', 'Crise diplomatique'];
+  const dossierDe = e => MILITAIRE.includes(e.theme) && dossiers.find(d => e.pays.includes(d.coeur) && e.pays.every(p => d.pays.includes(p)));
+  function carteDossier(d, evts, index, placees) {
+    const titres = evts.flatMap(e => e.liens).map(l => index.get(l)).filter(Boolean).sort((a, b) => b.date - a.date);
+    if (!titres.length) return '';
+    const liees = (actus.analyses ?? []).filter(a => sur(a) && !placees.has(a.lien) && a.pays.includes(d.coeur));
+    liees.forEach(a => placees.add(a.lien));
+    const medias = new Set(titres.map(a => a.source)).size;
+    return `<article class="evt dossier ${evts.some(e => e.couleur === 'rouge') ? 'rouge' : 'jaune'}"><div class="meta"><span>◆ ${esc(d.nom)}</span><span>${titres.length} titre${titres.length > 1 ? 's' : ''} · ${medias} média${medias > 1 ? 's' : ''} en 48 h</span></div>
+      <p class="depuis">${esc(d.depuis)}</p><p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${fond(liees)}</article>`;
+  }
   function frise(id) {
     const h = actus?.historique ?? {};
     const jours = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
@@ -319,7 +331,7 @@ function nuit(date = new Date()) {
   function vueActus(id) {
     const index = parLien(), placees = new Set();
     const evts = (actus?.evenements ?? []).filter(e => e.pays.includes(id))
-      .sort((a, b) => ORDRE[b.couleur] - ORDRE[a.couleur] || b.medias - a.medias || b.date - a.date);
+;
     const pris = new Set(evts.flatMap(e => e.liens));
     const reste = [...index.values()].filter(a => a.pays.includes(id) && !pris.has(a.lien));
     const rappels = reste.filter(a => a.theme === 'Rappels et histoire'), autres = reste.filter(a => a.theme !== 'Rappels et histoire');
@@ -336,7 +348,7 @@ function nuit(date = new Date()) {
     const an = x => `<small>(${esc(x.an)})</small>`;
     const sys = SYSTEMES[p.systeme];
     const lignes = [['Système', sys ? `${sys[1]}<br><small>${sys[2]}</small>` : ''],
-      ['Forme', `${p.onu ? (monarchie(id, p) ? 'Monarchie' : 'République') + '<br>' : ''}<small>${esc(p.regime ?? '')}</small>`]];
+      ['Forme', esc(p.regime ?? '')]];
     const { etat: e, gouvernement: g } = d;
     if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
     else {
@@ -344,21 +356,26 @@ function nuit(date = new Date()) {
       if (g || p.onu) lignes.push(['Chef du gouv.', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
     }
     if (d.parlement) lignes.push(['Parlement', esc(d.parlement)]);
-    if (d.population) lignes.push(['Population', `${(d.population.v < 1e6 ? entier : nf).format(d.population.v)} <small>(${esc(d.population.an)})${rang(rangPop, 'rang')}</small>`]);
-    if (p.superficie > 0) lignes.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
-    if (d.pib) lignes.push(['PIB', `${entier.format(d.pib.v / 1e9)} milliards $ <small>(${esc(d.pib.an)})${rang(rangPib, 'mondial')}</small>`]);
-    if (parHab(d)) lignes.push(['PIB par hab.', `${entier.format(parHab(d))} $ <small>${rang(rangHab, 'mondial').slice(3)}</small>`]);
-    if (d.esperance) lignes.push(['Espérance de vie', `${dec.format(d.esperance.v)} ans <small>(${esc(d.esperance.an)})${rang(rangVie, 'mondial')}</small>`]);
-    if (d.inflation) lignes.push(['Inflation', `${dec.format(d.inflation.v)} % ${an(d.inflation)}`]);
-    if (d.chomage) lignes.push(['Chômage', `${dec.format(d.chomage.v)} % ${an(d.chomage)}`]);
-    lignes.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
-    if (p.fete) lignes.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
+    const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
+    const tuiles = [
+      d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'rang')}`),
+      parHab(d) && tuile('PIB par habitant', `${entier.format(parHab(d))} $`, rang(rangHab, 'mondial').slice(3)),
+      d.pib && tuile('PIB', `${nf.format(d.pib.v)} $`, `${esc(d.pib.an)}${rang(rangPib, 'mondial')}`),
+      d.esperance && tuile('Espérance de vie', `${dec.format(d.esperance.v)} ans`, `${esc(d.esperance.an)}${rang(rangVie, 'mondial')}`),
+      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, esc(d.inflation.an)),
+      d.chomage && tuile('Chômage', `${dec.format(d.chomage.v)} %`, esc(d.chomage.an)),
+    ].filter(Boolean).join('');
+    const suite = [];
+    if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
+    suite.push(['Religions', `${esc(p.religions ?? '')}${p.officielle ? `<br><small>Officielle : ${esc(p.officielle)}</small>` : p.onu ? '<br><small>Pas de religion officielle</small>' : ''}`]);
+    if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
-    if (groupes.length) lignes.push(['Alliances', esc(groupes.join(', '))]);
-    return `<dl>${lignes.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
+    const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+    return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système de gouvernement : Wikipédia. Forme de l'État, religions et fête nationale : saisie indicative, à vérifier. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Frontières : Natural Earth. Partis et Parlement : Wikidata. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
@@ -406,7 +423,10 @@ function nuit(date = new Date()) {
   function lePoint() {
     const index = parLien(), placees = new Set();
     const evts = (actus?.evenements ?? []).filter(e => !masquees.has(e.couleur));
-    const majeurs = evts.slice(0, 7).map(e => carte(e, index, placees, true)).join('');
+    const suivis = new Map();
+    for (const e of evts) { const d = dossierDe(e); if (d) suivis.set(d, [...suivis.get(d) ?? [], e]); }
+    const longs = [...suivis].map(([d, l]) => carteDossier(d, l, index, placees)).join('');
+    const majeurs = evts.filter(e => !dossierDe(e)).slice(0, 8).map((e, i) => carte(e, index, placees, true).replace('class="evt ', i ? 'class="evt ' : 'class="evt une ')).join('');
     const alertes = alertesTriees(), parCouleur = Object.entries(COULEURS).map(([c, [, nom]]) => {
       const g = alertes.filter(x => x[1].couleur === c);
       return g.length ? `<h3 class="${c}">${nom} (${g.length})</h3>` + g.map(([id, a]) => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}<small>${ICONES[a.theme] ?? ''} ${esc(a.theme)}</small></button>`).join('') : '';
@@ -415,7 +435,7 @@ function nuit(date = new Date()) {
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
     afficher(`<div><h2>Le point</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
-      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
+      ['À la une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + (longs ? `<h3>Guerres au long cours</h3>${longs}` : '') + pied],
       [`Pays ${alertes.length}`, parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
     ]);
@@ -426,9 +446,9 @@ function nuit(date = new Date()) {
     const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${rangee(Object.entries(l).map(([k, c]) => [k, c.titre]))}${
       angle === 'Géopolitique' ? `<details${calque?.startsWith('a:') ? ' open' : ''}><summary>Alliances et organisations</summary>${rangee(Object.keys(alliances).map(n => ['a:' + n, n]))}</details>` : ''}`).join('');
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
-    afficher('<div><h2>Calques</h2><p>Colorer le globe</p></div>', [['', `<h3>Notifications</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
-      <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}</div>
-      <h3>Colorer selon</h3>${rangee([['', 'Actualité (par défaut)']])}${angles}`]]);
+    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<h3>Colorer selon</h3>${rangee([['', 'Actualité (par défaut)']])}${angles}
+      <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
+      <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'nuit', 'Jour et nuit', jourNuit)}</div>`]]);
     corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
       calque = b.dataset.calque || null;
       regler('calque', calque);
