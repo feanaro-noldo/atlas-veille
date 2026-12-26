@@ -446,14 +446,15 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return `<article class="evt dossier ${evts.some(e => e.couleur === 'rouge') ? 'rouge' : 'jaune'}"><div class="meta"><span>◆ ${esc(d.nom)}</span><span>${titres.length} titre${titres.length > 1 ? 's' : ''} · ${medias} média${medias > 1 ? 's' : ''} en 48 h</span></div>
       ${contexte.has(d.contexte) ? bloc(contexte.get(d.contexte)) : `<p class="depuis">${esc(d.depuis)}</p>`}<p class="dernier">Dernier développement</p>${liste(titres, 1)}${puces([d.coeur])}${lesActeurs(d.pays, titres)}${fond(liees)}</article>`;
   }
+  // Chronologie : un fait marquant par jour, daté, dit en toutes lettres.
   function frise(id) {
-    const h = actus?.historique ?? {};
-    const jours = Array.from({ length: 30 }, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
-    const faits = jours.filter(j => h[j]?.[id]).reverse();
+    const h = actus?.historique ?? {}, jours = Object.keys(h).sort(), vus = new Set();
+    const faits = [...jours].reverse().map(j => [j, h[j][id]]).filter(([, e]) => sur(e) && !vus.has(e.titre) && vus.add(e.titre));
     if (!faits.length) return '';
-    return `<h3>30 derniers jours</h3><div class="frise" role="img" aria-label="${faits.length} jour(s) signalé(s) sur 30">${jours.map(j => `<i${h[j]?.[id] ? ` class="${h[j][id].couleur}"` : ''}></i>`).join('')}</div>
-      <details><summary>Chronologie (${faits.length} j)</summary><ul class="articles">${faits.filter(j => sur(h[j][id])).map(j =>
-    `<li><a href="${esc(h[j][id].lien)}" target="_blank" rel="noopener noreferrer">${esc(h[j][id].titre)}<small>${new Date(j).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} · ${esc(h[j][id].theme)} ↗</small></a></li>`).join('')}</ul></details>`;
+    const date = (j, mois = 'short') => new Date(j).toLocaleDateString('fr-FR', { day: 'numeric', month: mois, timeZone: 'UTC' });
+    const liste_ = l => `<ol class="chrono">${l.map(([j, e]) => `<li class="${e.couleur}"><time datetime="${j}">${date(j)}</time><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${esc(e.titre)}<small>${esc(e.theme)} ↗</small></a></li>`).join('')}</ol>`;
+    return `<h3>Chronologie</h3><p class="source">Le fait le plus marquant de chaque jour signalé, depuis le ${date(jours[0], 'long')} (30 jours au plus).</p>${liste_(faits.slice(0, 5))}${faits.length > 5
+      ? `<details><summary>Jours précédents (${faits.length - 5})</summary>${liste_(faits.slice(5))}</details>` : ''}`;
   }
   function vueActus(id) {
     const index = parLien(), placees = new Set();

@@ -81,9 +81,11 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var
 .bascule .puce{color:var(--c,var(--texte));border-color:var(--c,var(--bord))}
 .bascule .puce[aria-pressed=false]{color:var(--doux);border-color:var(--bord);text-decoration:line-through}
 #recherche{width:100%;min-height:44px;padding:0 10px;font-size:16px;background:#06101e;border:1px solid var(--bord);margin-bottom:8px}
-.frise{display:flex;gap:2px;margin:4px 0 8px}
-.frise i{flex:1;height:22px;background:#12293d}
-.frise i[class]{background:var(--c)}
+.chrono{list-style:none;margin:6px 0;padding:0}
+.chrono li{display:grid;grid-template-columns:52px 1fr;gap:10px}
+.chrono time{font-size:12px;font-weight:700;text-align:right;padding-top:10px}
+.chrono a{display:block;border-left:3px solid var(--c);padding:8px 0 8px 12px;color:var(--texte);text-decoration:none;line-height:1.35}
+.chrono small{display:block;margin-top:2px;font-size:12px;color:var(--c)}
 
 .etiquette{font:500 12px var(--ui);text-transform:uppercase;letter-spacing:.06em;color:#cdeff7;text-shadow:0 0 4px #000,0 0 2px #000;pointer-events:none}
 .repere{width:44px;height:44px;padding:0;border:0;background:none}
