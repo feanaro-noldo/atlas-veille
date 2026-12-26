@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { lireSdmx, recouper } from '../scripts/eco-lib.mjs';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
@@ -198,4 +199,12 @@ test('la notification ne vise que le pays où le fait se produit', () => {
 test('un navire de guerre ou une menace militaire ne valent pas un conflit armé', () => {
   assert.notEqual(theme('Le navire de guerre américain repéré au large de Cuba')?.nom, 'Conflit armé');
   assert.equal(theme('Trump évoque une action militaire à Cuba')?.nom, 'Crise diplomatique');
+});
+
+test('un chiffre contredit par le FMI est écarté', () => {
+  const s = lireSdmx('<Series COUNTRY="FRA" INDICATOR="PCPIPCH"><Obs TIME_PERIOD="2025" OBS_VALUE="0.9"/><Obs TIME_PERIOD="2026" OBS_VALUE="2.4"/></Series>');
+  assert.equal(s.PCPIPCH.FRA['2026'], 2.4);
+  assert.deepEqual(recouper({ v: .94, an: '2025' }, s.PCPIPCH.FRA, 2026).donnee, { v: .94, an: '2025', recoupe: true, estimation: { v: 2.4, an: '2026' } });
+  assert.equal(recouper({ v: 8, an: '2025' }, s.PCPIPCH.FRA, 2026).donnee, undefined);
+  assert.equal(recouper({ v: 8, an: '2025' }, undefined, 2026).donnee.recoupe, false);
 });

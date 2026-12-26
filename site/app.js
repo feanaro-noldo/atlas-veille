@@ -378,13 +378,14 @@ function nuit(date = new Date()) {
     }
     if (d.parlement && !/^parlement\b/i.test(d.parlement)) lignes.push(['Parlement', esc(d.parlement)]);
     const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
+    const fiabilite = x => `${x.recoupe ? ' · confirmé FMI' : ' · non recoupé'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
     const tuiles = [
       d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'rang')}`),
       parHab(d) && tuile('PIB par habitant', `${entier.format(parHab(d))} $`, rang(rangHab, 'mondial').slice(3)),
       d.pib && tuile('PIB', `${nf.format(d.pib.v)} $`, `${esc(d.pib.an)}${rang(rangPib, 'mondial')}`),
       d.esperance && tuile('Espérance de vie', `${dec.format(d.esperance.v)} ans`, `${esc(d.esperance.an)}${rang(rangVie, 'mondial')}`),
-      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, `moyenne ${esc(d.inflation.an)}`),
-      d.chomage && tuile('Chômage', `${dec.format(d.chomage.v)} %`, esc(d.chomage.an)),
+      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, `moyenne ${esc(d.inflation.an)}${fiabilite(d.inflation)}`),
+      d.chomage && tuile('Chômage', `${dec.format(d.chomage.v)} %`, `${esc(d.chomage.an)}${fiabilite(d.chomage)}`),
     ].filter(Boolean).join('');
     const suite = [];
     if (p.superficie > 0) suite.push(['Superficie', `${entier.format(p.superficie)} km²${d.population ? ` <small>· ${entier.format(d.population.v / p.superficie)} hab./km²</small>` : ''}`]);
@@ -396,7 +397,7 @@ function nuit(date = new Date()) {
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Inflation et chômage : Banque mondiale, recoupés avec le FMI ; un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();

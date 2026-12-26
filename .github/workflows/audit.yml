@@ -1,0 +1,40 @@
+name: Audit hebdomadaire
+on:
+  schedule:
+    # Le lundi vers 6 h UTC.
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/audit.mjs', '.github/workflows/audit.yml']
+permissions:
+  contents: read
+  issues: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node scripts/audit.mjs
+      - run: cat rapport.md >> "$GITHUB_STEP_SUMMARY"
+      # Une seule fiche de suivi ; un commentaire (donc un courriel) seulement quand les anomalies changent.
+      - if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          titre="Audit hebdomadaire"
+          num=$(gh issue list --state open --search "$titre in:title" --json number --jq '.[0].number')
+          if [ ! -f anomalies.md ]; then
+            [ -z "$num" ] || gh issue close "$num" --comment "Plus aucune anomalie."
+          elif [ -z "$num" ]; then
+            gh issue create --title "$titre" --body-file anomalies.md
+          elif ! diff -q <(gh issue view "$num" --json body --jq .body | tr -d '\r' | sed '/^$/d') <(sed '/^$/d' anomalies.md) >/dev/null; then
+            gh issue edit "$num" --body-file anomalies.md
+            gh issue comment "$num" --body-file anomalies.md
+          fi

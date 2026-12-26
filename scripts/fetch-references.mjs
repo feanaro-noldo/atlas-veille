@@ -14,8 +14,11 @@ Object.entries({ 'ivory coast': 'CIV', "côte d'ivoire": 'CIV', 'congo dr': 'COD
 const trouver = n => noms.get((n ?? '').replace(/\s*\(.*\)$/, '').trim().toLowerCase()) ?? noms.get((n ?? '').trim().toLowerCase());
 const drapeau = l => trouver(l.match(/\{\{flag ?(?:icon|country)?\|([^}|]+)/i)?.[1]);
 
-async function page(titre) {
+let file = Promise.resolve();
+const page = titre => (file = file.then(() => lirePage(titre)));
+async function lirePage(titre) {
   if (dossier && fs.existsSync(`${dossier}/${titre}.txt`)) return fs.readFileSync(`${dossier}/${titre}.txt`, 'utf8');
+  await new Promise(suite => setTimeout(suite, 8000));
   const r = await fetch(`https://en.wikipedia.org/w/index.php?title=${titre}&action=raw`, { headers: { 'User-Agent': 'atlas-veille/0.1' } });
   if (!r.ok) throw new Error(`${titre} : HTTP ${r.status}`);
   return r.text();

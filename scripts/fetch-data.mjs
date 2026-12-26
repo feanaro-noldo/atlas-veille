@@ -2,6 +2,7 @@
 // noms français, partis et Parlements (Wikidata).
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
+import { lireSdmx, recouper } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
 const out = 'site/data/dynamique.json';
@@ -75,6 +76,22 @@ async function partisEtParlements() {
   for (const [id, l] of Object.entries(parlements)) if (l.size <= 3) fiche(id).parlement = [...l].join(', ');
 }
 
+// Inflation et chômage ne sont gardés que si le FMI ne les contredit pas.
+async function recoupement() {
+  const an = new Date().getFullYear();
+  const r = await fetch(`https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/.PCPIPCH+LUR.A?startPeriod=${an - 2}&endPeriod=${an}`, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} api.imf.org`);
+  const series = lireSdmx(await r.text());
+  if (Object.keys(series.PCPIPCH ?? {}).length < 100) throw new Error('réponse du FMI incomplète');
+  data.ecarts = [];
+  for (const [cle, indicateur] of [['inflation', 'PCPIPCH'], ['chomage', 'LUR']])
+    for (const [id, f] of Object.entries(data.pays)) {
+      const { donnee, ecart } = recouper(f[cle], series[indicateur]?.[id], an);
+      if (ecart) { delete f[cle]; data.ecarts.push({ id, cle, ...ecart }); } else if (donnee) f[cle] = donnee;
+    }
+  console.log(`Recoupement FMI : ${data.ecarts.length} chiffres écartés`);
+}
+
 let echecs = 0;
 for (const tache of [
   () => banqueMondiale('SP.POP.TOTL', 'population'),
@@ -84,13 +101,14 @@ for (const tache of [
   () => banqueMondiale('SL.UEM.TOTL.ZS', 'chomage'),
   dirigeants,
   partisEtParlements,
+  recoupement,
 ]) {
   try { await tache(); } catch (e) { echecs++; console.error(e.message); }
 }
 // Corrections manuelles, prioritaires, appliquées même si une source a échoué.
 for (const [id, roles] of Object.entries(JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'))))
   for (const [role, v] of Object.entries(roles)) fiche(id)[role] = { parti: fiche(id)[role]?.nom === v.nom ? fiche(id)[role].parti : undefined, ...v };
-if (echecs < 7) {
+if (echecs < 8) {
   data.maj = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(out, JSON.stringify(data));
 }
