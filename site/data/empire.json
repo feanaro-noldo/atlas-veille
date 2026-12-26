@@ -1,7 +1,7 @@
 {
  "statuts": {
   "present": {
-   "nom": "Toujours français",
+   "nom": "France aujourd’hui",
    "couleur": "#4f8cff",
    "pays": {
     "FRA": "Métropole et outre-mer",
@@ -15,7 +15,7 @@
    }
   },
   "colonie": {
-   "nom": "Colonie",
+   "nom": "Colonies et protectorats",
    "couleur": "#ff7a29",
    "pays": {
     "DZA": "Colonie, 1830–1962",
@@ -34,13 +34,7 @@
     "DJI": "Colonie, 1862–1977",
     "MDG": "Colonie, 1896–1960",
     "COM": "Colonie, jusqu’en 1975",
-    "VNM": "Colonie, jusqu’en 1954"
-   }
-  },
-  "protectorat": {
-   "nom": "Protectorat ou mandat",
-   "couleur": "#ffd23f",
-   "pays": {
+    "VNM": "Colonie, jusqu’en 1954",
     "TUN": "Protectorat, 1881–1956",
     "MAR": "Protectorat, 1912–1956",
     "KHM": "Protectorat, 1863–1953",
@@ -53,7 +47,7 @@
    }
   },
   "ancien": {
-   "nom": "Colonie perdue avant 1815",
+   "nom": "Amériques, îles et comptoirs",
    "couleur": "#a78bfa",
    "pays": {
     "HTI": "Français, jusqu’en 1804",
@@ -62,13 +56,7 @@
     "GRD": "Français, 1650–1763",
     "DMA": "Français au XVIIIe siècle, jusqu’en 1763",
     "LCA": "Français par intermittence, jusqu’en 1814",
-    "DOM": "Français, 1795–1809"
-   }
-  },
-  "partie": {
-   "nom": "Une partie seulement",
-   "couleur": "#b08968",
-   "pays": {
+    "DOM": "Français, 1795–1809",
     "CAN": "Nouvelle-France, jusqu’en 1763",
     "USA": "Louisiane, jusqu’en 1803",
     "IND": "Comptoirs, jusqu’en 1954",
@@ -76,21 +64,15 @@
     "KNA": "Île partagée au XVIIe siècle"
    }
   },
-  "annexe": {
-   "nom": "Annexé en partie sous la Révolution ou Napoléon",
+  "europe": {
+   "nom": "Europe de Napoléon",
    "couleur": "#f472b6",
    "pays": {
     "BEL": "Annexée à la fin du XVIIIe siècle, jusqu’en 1814",
     "LUX": "Annexé à la fin du XVIIIe siècle, jusqu’en 1814",
     "CHE": "Genève annexée en 1798, jusqu’en 1814",
     "DEU": "Rive gauche du Rhin conquise en 1795 ; royaume de Westphalie pour Jérôme Bonaparte en 1807",
-    "ITA": "Rome annexée en 1809 ; royaume de Naples pour Murat en 1808"
-   }
-  },
-  "vassal": {
-   "nom": "Royaume confié à un frère de Napoléon",
-   "couleur": "#2dd4bf",
-   "pays": {
+    "ITA": "Rome annexée en 1809 ; royaume de Naples pour Murat en 1808",
     "NLD": "Louis Bonaparte, roi de Hollande",
     "ESP": "Joseph Bonaparte, roi d’Espagne à partir de 1808"
    }
