@@ -1,7 +1,7 @@
 // Audit hebdomadaire, sans aucun appel à une IA. Écrit rapport.md et, s'il y a des anomalies, anomalies.md.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure/atlas-veille').split('/');
+const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'feanaro-noldo/atlas-veille').split('/');
 const SITE = `https://${proprietaire.toLowerCase()}.github.io/${depot}/`;
 const lire = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const pays = lire('site/data/pays.json');

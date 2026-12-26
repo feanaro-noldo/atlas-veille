@@ -43,7 +43,7 @@ for (const s of lire('scripts/manual/sources.json')) {
 }
 
 // On reprend ce que le site publie déjà : les actualités restent 48 h, les analyses 120 jours.
-const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'Dodo-La-Saumure/atlas-veille').split('/');
+const [proprietaire, depot] = (process.env.GITHUB_REPOSITORY ?? 'feanaro-noldo/atlas-veille').split('/');
 let publie = {};
 try {
   publie = JSON.parse(await telecharger(`https://${proprietaire.toLowerCase()}.github.io/${depot}/data/actus.json?t=${maintenant}`));
