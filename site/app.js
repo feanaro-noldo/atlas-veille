@@ -378,7 +378,7 @@ function nuit(date = new Date()) {
     }
     if (d.parlement && !/^parlement\b/i.test(d.parlement)) lignes.push(['Parlement', esc(d.parlement)]);
     const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
-    const fiabilite = x => `${x.recoupe ? ' · confirmé FMI' : ' · non recoupé'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
+    const fiabilite = x => `${x.recoupe ? '<br>confirmé FMI' : '<br>non recoupé'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
     const tuiles = [
       d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'rang')}`),
       parHab(d) && tuile('PIB par habitant', `${entier.format(parHab(d))} $`, rang(rangHab, 'mondial').slice(3)),

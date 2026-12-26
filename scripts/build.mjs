@@ -39,8 +39,8 @@ const majuscule = t => t && t[0].toUpperCase() + t.slice(1);
 // La religion officielle n'est pas répétée dans la liste des courants.
 const BRANCHE = { catholicisme: 'catholique', orthodoxie: 'orthodoxe', luthéranisme: 'protestant', protestantisme: 'protestant' };
 const avec = (nom, l) => l?.length ? `${nom} (${l.join(', ')})` : nom;
-const part = x => x.part >= .995 ? 'plus de 99 %' : `${Math.round(x.part * 100)} %`;
-const chiffre = (texte, x) => x ? `${texte} · ${part(x)}` : texte;
+const part = x => x.part >= .995 ? 'plus de 99\u00a0%' : `${Math.round(x.part * 100)}\u00a0%`;
+const chiffre = (texte, x) => x ? `${texte} ·\u00a0${part(x)}` : texte;
 function cultes(r) {
   const officielle = r.officielle, branche = BRANCHE[officielle];
   const famille = branche ? 'christianisme' : officielle;

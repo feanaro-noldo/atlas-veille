@@ -59,6 +59,15 @@ religieux (Pew Research 2020, à partir de 10 %) et leurs branches (tableaux par
 relevé (`scripts/manual/references.json`). Une fête n'est affichée que si la saisie et la liste concordent ; un champ
 non confirmé reste absent.
 
+## Chiffres économiques et audit
+
+Inflation et chômage viennent de la Banque mondiale et sont recoupés avec le FMI : un chiffre contredit n'est pas
+affiché, un chiffre sans second relevé est marqué « non recoupé ».
+
+Chaque lundi, `audit.yml` contrôle sans aucune IA la collecte des chiffres, les changements sur Wikipédia (à valider à la
+main), les flux de presse et l'affichage. S'il trouve une anomalie, il ouvre ou complète la fiche « Audit hebdomadaire »
+dans les *issues* du dépôt.
+
 ## Événements et mémoire
 
 Pour les conflits, les catastrophes naturelles et la presse, les titres d'un même thème sur les mêmes pays forment un

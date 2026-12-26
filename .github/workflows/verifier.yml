@@ -21,8 +21,3 @@ jobs:
       # Permet de relire la collecte réelle depuis le journal (le site de développement n'a pas accès aux flux).
       - name: Collecte complète
         run: echo "DEBUT_ACTUS"; gzip -9c site/data/actus.json | base64 -w 200; echo "FIN_ACTUS"
-      - name: Chiffres et recoupement (temporaire)
-        continue-on-error: true
-        run: |
-          node scripts/fetch-data.mjs
-          node -e 'const d=require("./site/data/dynamique.json");for(const k of ["inflation","chomage"]){const v=Object.values(d.pays).map(p=>p[k]).filter(Boolean);console.log("BILAN",k,v.length,"confirmés",v.filter(x=>x.recoupe).length,"estimations",v.filter(x=>x.estimation).length)}for(const e of d.ecarts)console.log("ECART",e.id,e.cle,e.an,e.banque.toFixed(1),e.fmi.toFixed(1))'
