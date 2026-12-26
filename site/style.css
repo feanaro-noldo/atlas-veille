@@ -1,8 +1,8 @@
-:root{--fond:#030913;--panneau:#06101e;--bord:#1d4a63;--trait:#4fe3f2;--texte:#e2f3f9;--doux:#86abbc;--ambre:#ffb02e;
+:root{--fond:#0d2140;--panneau:#06101e;--bord:#1d4a63;--trait:#4fe3f2;--texte:#e2f3f9;--doux:#86abbc;--ambre:#ffb02e;
   --ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--barre:calc(56px + env(safe-area-inset-bottom))}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#0c2238,var(--fond) 70%);color:var(--texte);font:15px/1.4 system-ui,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a5d92,#16345c 45%,var(--fond) 80%);color:var(--texte);font:15px/1.4 system-ui,sans-serif}
 #globe{position:fixed;inset:0 0 var(--barre) 0}
 input,button{font:inherit;color:var(--texte)}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -176,5 +176,5 @@ details.contexte[open]{padding-bottom:10px}
 details.contexte .source a{color:inherit}
 small.confirme{color:#4ade80}small.ecart{color:#ffd23f}
 /* iPhone, appli d'écran d'accueil : la page est calculée trop courte de la hauteur de la barre d'état. */
-html{background-color:#030913}
+html{background-color:#0d2140}
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){html{min-height:calc(100% + env(safe-area-inset-top))}}}

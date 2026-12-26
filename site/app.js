@@ -92,15 +92,15 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits }, grille: { type: 'geojson', data: grille },
         liens: { type: 'geojson', data: collection([]) } },
       layers: [
-        { id: 'mer', type: 'background', paint: { 'background-color': '#041322' } },
+        { id: 'mer', type: 'background', paint: { 'background-color': '#0c2a4a' } },
         { id: 'grille', type: 'line', source: 'grille', paint: { 'line-color': '#4fe3f2', 'line-opacity': .13, 'line-width': .6 } },
-        { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#17455f' } },
+        { id: 'terres', type: 'fill', source: 'pays', paint: { 'fill-color': '#22597a' } },
         { id: 'teinte', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#ffd23f', 'fill-opacity': .3 } },
         { id: 'choisi', type: 'fill', source: 'pays', filter: RIEN, paint: { 'fill-color': '#4fe3f2', 'fill-opacity': .4 } },
         { id: 'frontieres', type: 'line', source: 'pays', paint: { 'line-color': '#4fe3f2', 'line-opacity': .7, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, .5, 6, 1.4] } },
         { id: 'voisins', type: 'line', source: 'pays', filter: RIEN, paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } },
         { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': ['get', 'couleur'], 'line-width': 1.5, 'line-dasharray': [2, 2] } },
-        { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#17455f', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
+        { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#22597a', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
       ],
     },
   });
@@ -294,6 +294,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function fermer() {
     const ouverte = history.state?.fenetre;
     masquer();
+    decadrer();
     if (ouverte) history.back();
   }
   function masquer() {
@@ -381,11 +382,12 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       `<p class="source">État au ${new Date(c.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. D'après Wikipédia (en anglais) : ${c.sources.map(lienSource).join(', ')}.</p>`;
   }
   const bloc = c => `<details class="contexte"><summary>Contexte · ${esc(c.titre)}</summary>${detail(c)}</details>`;
-  function ouvrirContexte(id) {
+  function ouvrirContexte(id, ll) {
     const c = contexte.get(id);
     masquer();
     afficher(`<div><h2>${esc(c.titre)}</h2><p>${c.zone ? 'Territoire disputé' : 'Contexte'}</p></div>`,
       [['', `<div class="contexte">${detail(c)}</div>${puces(c.pays)}`]]);
+    if (ll && mobile()) cadrer(ll);
   }
   // Le trait d'une frontière commune : les segments du premier pays qui longent le second.
   const anneaux = id => geo.features.filter(f => f.properties.id === id)
@@ -511,9 +513,19 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
       <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia, vérifiés avec la liste du Protocole de l\'ONU${dyn.onu ? ' du ' + new Date(dyn.onu).toLocaleDateString('fr-FR') : ''} et, en cas de désaccord, les fiches de France Diplomatie. Ces listes officielles retardent parfois sur les faits : en cas de désaccord, le nom n\'est pas remplacé et les deux sont montrés. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
-  function ouvrir(id, ll) {
+  // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
+  function cadrer(ll, zoom = map.getZoom(), duree = 700) {
+    const legende = $('#legende'), haut = Math.max(document.querySelector('header').offsetHeight, legende.hidden ? 0 : legende.offsetTop + legende.offsetHeight);
+    // Une marge de carte plutôt qu'un décalage : sur un globe, elle seule place le point exactement.
+    const marge = mobile() ? { top: haut, bottom: Math.max(0, map.getContainer().clientHeight - fiche.offsetTop), left: 0, right: 0 } : SANS_MARGE;
+    map.easeTo({ center: ll, zoom, padding: marge, duration: mouvement ? duree : 0 });
+  }
+  const SANS_MARGE = { top: 0, bottom: 0, left: 0, right: 0 };
+  // Fenêtre refermée : la carte reprend tout l'écran.
+  const decadrer = () => { if (map.getPadding().bottom) map.easeTo({ padding: SANS_MARGE, duration: mouvement ? 400 : 0 }); };
+  function ouvrir(id, ll, zoom) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
-    choisi = { id, ll: ll ?? point(id) };
+    choisi = { id, ll: ll ?? point(id), zoom, depuis: Date.now() };
     peindre();
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
     map.setFilter('voisins', dans(p.voisins ?? []));
@@ -528,12 +540,11 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
       [['Actus', bandeau + contextesDe(id).map(bloc).join('') + vueActus(id)], ['Pays', contextesDe(id).map(bloc).join('') + vuePays(id)]], a || fete || analysesDe(id).length ? 0 : 1);
     history.replaceState(history.state, '', '#' + id); // l'adresse se partage
+    if (mobile() || zoom) cadrer(choisi.ll, zoom, zoom ? 900 : 700);
   }
   function aller(id) {
     const p = pays[id];
-    ouvrir(id);
-    const zoom = p.superficie < 3000 ? 6 : p.superficie < 100000 ? 4.5 : p.superficie < 2e6 ? 3 : 2;
-    map.easeTo({ center: point(id), zoom, duration: mouvement ? 900 : 0, offset: [0, mobile() ? -innerHeight * .3 : 0] });
+    ouvrir(id, undefined, p.superficie < 3000 ? 6 : p.superficie < 100000 ? 4.5 : p.superficie < 2e6 ? 3 : 2);
   }
   // Lien direct vers un pays : la page garde une entrée sans fenêtre pour le retour.
   const depuisAdresse = () => {
@@ -544,7 +555,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   };
   addEventListener('popstate', e => {
     if (e.state?.fenetre) return;
-    if (!fiche.hidden) { masquer(); history.replaceState(null, '', location.pathname + location.search); }
+    if (!fiche.hidden) { masquer(); decadrer(); history.replaceState(null, '', location.pathname + location.search); }
     else depuisAdresse();
   });
 
@@ -556,12 +567,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const direct = sous.map(f => f.properties.id).find(id => pays[id]);
     const ctx = touches(e.point);
     // De près, toucher un trait ou une zone ouvre son contexte ; de loin, on laisse le choix.
-    if (ctx.length === 1 && (map.getZoom() >= 3 || !ids.length)) return ouvrirContexte(ctx[0]);
+    if (ctx.length === 1 && (map.getZoom() >= 3 || !ids.length)) return ouvrirContexte(ctx[0], [e.lngLat.lng, e.lngLat.lat]);
     if (!ids.length && !ctx.length) return fermer();
     if (!ctx.length && (ids.length === 1 || (map.getZoom() >= 5 && direct))) return ouvrir(direct ?? ids[0], [e.lngLat.lng, e.lngLat.lat]);
     masquer();
     afficher(`<div><h2>${ctx.length ? 'Que voir ?' : 'Quel pays ?'}</h2></div>`, [['', ctx.map(id => `<button type="button" class="choix tension" data-ctx="${id}">${esc(contexte.get(id).titre)}<small>contexte</small></button>`).join('')
       + ids.slice(0, 8).map(id => `<button type="button" class="choix" data-id="${id}">${esc(pays[id].nom)}</button>`).join('')]]);
+    if (mobile()) cadrer([e.lngLat.lng, e.lngLat.lat]);
   });
 
   /* ---------- Barre du bas ---------- */
@@ -652,7 +664,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     };
     champ.onkeydown = e => { const [id] = trouver(norm(champ.value.trim())); if (e.key === 'Enter' && champ.value.trim() && id) { champ.blur(); fiche.classList.remove('plein'); aller(id); } };
   }
-  const VUES = { globe: () => { fermer(); map.easeTo({ zoom: mobile() ? 1.3 : 2, duration: mouvement ? 700 : 0 }); }, point: lePoint, calques: panneauCalques, chercher };
+  const VUES = { globe: () => { fermer(); map.easeTo({ zoom: mobile() ? 1.3 : 2, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: mouvement ? 700 : 0 }); }, point: lePoint, calques: panneauCalques, chercher };
   document.querySelectorAll('#barre button').forEach(b => b.onclick = () => {
     const vue = b.dataset.vue, ouverte = b.getAttribute('aria-current') === 'true' && !fiche.hidden;
     fiche.classList.remove('plein');
@@ -692,7 +704,11 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const racine = document.documentElement;
     scrollTo(0, 0);
     racine.style.height = '101%';
-    requestAnimationFrame(() => { racine.style.height = ''; map.resize(); });
+    requestAnimationFrame(() => {
+      racine.style.height = ''; map.resize();
+      // La page vient de changer de taille pendant l'ouverture d'un pays : on le replace.
+      if (!fiche.hidden && choisi && mobile() && Date.now() - choisi.depuis < 2000) cadrer(choisi.ll, choisi.zoom, 0);
+    });
   };
   document.addEventListener('focusout', () => setTimeout(recadrer, 300));
   window.visualViewport?.addEventListener('resize', recadrer);
