@@ -23,14 +23,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Dirigeants, population et PIB : une collecte par semaine, gardée en cache.
+      # Dirigeants, population et PIB : une collecte par jour, gardée en cache.
       - id: semaine
-        run: echo "n=$(date +%G-%V)" >> "$GITHUB_OUTPUT"
+        run: echo "n=$(date +%F)" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache/restore@v4
         with:
           path: site/data/dynamique.json
-          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/onu-lib.mjs', 'scripts/manual/dirigeants.json', 'site/data/pays.json') }}
+          key: dynamique-${{ steps.semaine.outputs.n }}-${{ hashFiles('scripts/fetch-data.mjs', 'scripts/dirigeants-lib.mjs', 'scripts/onu-lib.mjs', 'scripts/eco-lib.mjs', 'scripts/manual/*.json', 'site/data/pays.json') }}
           # À défaut, la dernière collecte sert de point de départ : une panne ne fait rien perdre.
           restore-keys: dynamique-
       # Une source en panne ne doit pas bloquer la publication des actualités.

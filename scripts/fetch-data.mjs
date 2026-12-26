@@ -194,6 +194,7 @@ async function partisWikipedia() {
     if (nom) { x.parti = francais[nom] ?? nom; n++; }
   }
   console.log(`Partis complétés par Wikipédia : ${n} sur ${manquants.length}`);
+  console.log(`Sans parti connu : ${manquants.filter(x => !x.parti).map(x => x.nom).join(' | ')}`);
   const connus = JSON.parse(fs.readFileSync('site/data/partis.json'));
   const sans = new Set(Object.values(data.pays).flatMap(f => [f.etat?.parti, f.gouvernement?.parti]).filter(p => p && p !== 'indépendant' && !connus[p]));
   console.log(`Partis sans orientation : ${[...sans].join(' | ')}`);

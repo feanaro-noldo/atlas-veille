@@ -4,7 +4,11 @@ const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1, notation: 
 const entier = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 const dec = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 const grand = v => v >= 1e10 ? `${entier.format(v / 1e9)} milliards` : v >= 1e9 ? `${dec.format(v / 1e9)} milliard${v >= 2e9 ? 's' : ''}` : `${entier.format(v / 1e6)} millions`;
-const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').replace(/[-’'().]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+// Autres noms sous lesquels un pays est cherché.
+const AUTRES_NOMS = { USA: 'usa amerique', GBR: 'angleterre grande bretagne uk', COD: 'rdc zaire congo kinshasa', COG: 'congo brazzaville',
+  MMR: 'myanmar', NLD: 'hollande', ARE: 'emirats uae', PRK: 'coree du nord', KOR: 'coree du sud', CZE: 'republique tcheque', CIV: 'ivory coast',
+  SWZ: 'swaziland', MKD: 'macedoine', BLR: 'belarus', CPV: 'cap vert', TUR: 'turkiye', VAT: 'saint siege', PSE: 'gaza cisjordanie' };
 const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => innerWidth < 700;
 const ICONES = { 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accident ou catastrophe industrielle': '✱', 'Crise sanitaire': '✚',
@@ -63,6 +67,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const NOMS_FR = { 'Leo XIV': 'Léon XIV' };
   for (const f of Object.values(dyn.pays)) for (const x of [f.etat, f.gouvernement]) if (NOMS_FR[x?.nom]) x.nom = NOMS_FR[x.nom];
   let chargeA = Date.now();
+  const ouverteA = Date.now();
 
   const parHab = d => d.pib && d.population ? d.pib.v / d.population.v : 0;
   // Les montants sont publiés en dollars : convertis au cours moyen de leur année, sinon laissés en dollars.
@@ -198,7 +203,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[e.couleur][0] }));
     }
     map.getSource('liens').setData(collection(liens));
-    $('#compte').textContent = l.filter(([, a]) => a.couleur === 'rouge' && a.niveau > 1).length || '';
+    $('#compte').textContent = l.filter(([, a]) => a.couleur === 'rouge').length || '';
     const etat = $('#etat'), age = actus ? Date.now() - actus.maj : null;
     etat.textContent = (navigator.onLine ? '' : 'hors ligne · ') + (actus ? `collecte ${ilya(actus.maj)}` : 'actualités indisponibles');
     etat.classList.toggle('vieux', !navigator.onLine || !actus || age > 6 * 36e5);
@@ -229,6 +234,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const ids = garde => Object.keys(pays).filter(id => pays[id].onu || id === 'VAT').filter(garde);
   const modeles = Object.entries(SYSTEMES).flatMap(([k, [c, nom]]) => {
     const reste = ids(id => pays[id].systeme === k && !casDe(id));
+    // Dans la légende, chaque couleur dit ce qu'elle désigne.
+    nom = { T: 'Régime dominé par l’armée', X: 'Exécutif élu, non renversable' }[k] ?? nom;
     return k === 'C' || k === 'T' ? [[nom, c, reste]] : [[nom, c, ids(id => pays[id].systeme === k)]];
   }).concat(CAS.map(([nom, c]) => [nom, c, ids(id => casDe(id) === nom)]));
   // Puissances nucléaires : le nombre d'ogives de chacune, estimé par le SIPRI.
@@ -246,7 +253,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     dire: id => passe(id) ?? 'jamais sous domination française durable' };
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
-    'Politique': { systeme: categories('Modèle politique', modeles), tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
+    'Politique': { systeme: categories('Modèle politique', modeles), tension: { ...degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']), note: 'Points cumulés des jours signalés dans la presse suivie : 2 par jour grave, 1 par jour à surveiller.' } },
     ...(ogives.length && { 'Défense': { nucleaire: atome } }),
     ...(statuts.length && { 'Histoire': { empire: france } }),
     'Économie': {
@@ -333,7 +340,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     // Repliée d'office sur téléphone quand les catégories sont nombreuses ; le choix est retenu.
     legende.open = reglage('legende', !(mobile() && (rendu.html.match(/class="cle"/g)?.length ?? 0) > 4));
     const puces = actifs.length > 1 ? `<div class="actifs">${actifs.map(k => `<button type="button" class="outil retire" data-retire="${esc(k)}">${esc(nomCalque(k))} ×</button>`).join('')}</div>` : '';
-    legende.innerHTML = `<summary><span>${esc(c.titre)}</span>${actifs.length < MAX_CALQUES ? '<button type="button" class="outil" data-outil="plus" aria-label="Ajouter un calque">+</button>' : ''}<button type="button" class="outil" data-outil="retirer" aria-label="Retirer les calques">×</button></summary>${puces}${rendu.html}${ici}`;
+    const note = c.note ? `<p class="source">${esc(c.note)}</p>` : '';
+    legende.innerHTML = `<summary><span>${esc(c.titre)}</span>${actifs.length < MAX_CALQUES ? '<button type="button" class="outil" data-outil="plus" aria-label="Ajouter un calque">+</button>' : ''}<button type="button" class="outil" data-outil="retirer" aria-label="Retirer les calques">×</button></summary>${puces}${rendu.html}${note}${ici}`;
     legende.firstElementChild.onclick = () => regler('legende', !legende.open);
     legende.querySelectorAll('.outil').forEach(b => b.onclick = e => {
       // Le bouton agit sans replier la légende.
@@ -455,7 +463,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return liste(c.zone ? 'Situation' : 'Qui', c.qui) + texte(c.zone ? 'Histoire' : 'Pourquoi', c.pourquoi) + liste('Les étapes', c.reperes) + texte('Où on en est', c.maintenant) + filDe(c) +
       `<p class="source">État au ${new Date(c.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. D'après Wikipédia (en anglais) : ${c.sources.map(lienSource).join(', ')}.</p>`;
   }
-  const bloc = c => `<details class="contexte"><summary>Contexte · ${esc(c.titre)}</summary>${detail(c)}</details>`;
+  const bloc = (c, prefixe = 'Contexte · ') => `<details class="contexte"><summary>${prefixe}${esc(c.titre)}</summary>${detail(c)}</details>`;
   function ouvrirContexte(id, ll) {
     const c = contexte.get(id);
     masquer();
@@ -529,7 +537,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (!faits.length) return '';
     const date = (j, mois = 'short') => new Date(j).toLocaleDateString('fr-FR', { day: 'numeric', month: mois, timeZone: 'UTC' });
     const liste_ = l => `<ol class="chrono">${l.map(([j, e]) => `<li class="${e.couleur}"><time datetime="${j}">${date(j)}</time><a href="${esc(e.lien)}" target="_blank" rel="noopener noreferrer">${esc(e.titre)}<small>${esc(e.theme)} ↗</small></a></li>`).join('')}</ol>`;
-    return `<h3>Chronologie</h3><p class="source">Le fait le plus marquant de chaque jour signalé, depuis le ${date(jours[0], 'long')} (30 jours au plus).</p>${liste_(faits.slice(0, 5))}${faits.length > 5
+    return `<h3>Chronologie</h3><p class="source">Un fait par jour signalé, depuis le ${date(jours[0], 'long')} (30 jours au maximum).</p>${liste_(faits.slice(0, 5))}${faits.length > 5
       ? `<details><summary>Jours précédents (${faits.length - 5})</summary>${liste_(faits.slice(5))}</details>` : ''}`;
   }
   function vueActus(id) {
@@ -556,7 +564,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       return t ? `<br><small>${esc(t)}</small>` : '';
     };
     const partiDe = x => {
-      if (!x.parti) return /^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape|direction|renouvelés|Bosniaque)/i.test(x.fonction ?? '') ? null : 'parti non renseigné';
+      if (!x.parti) return /^(roi|reine|prince|princesse|coprince|sultan|émir|empereur|grand-duc|pape|direction|renouvelés|Bosniaque)/i.test(x.fonction ?? '') ? null : 'parti non précisé par les sources';
       if (/^(indépendant|non-partisanisme)$/i.test(x.parti)) return 'sans parti';
       return `${x.parti} (${partis[x.parti] ?? 'orientation non classée'})`;
     };
@@ -567,17 +575,17 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const lignes = [['Système', sys ? `${sys[1]}${precision ? `<br><small>${precision}</small>` : ''}` : ''],
       ['Forme', esc((p.onu ? p.forme : p.regime) ?? '')]];
     const { etat: e, gouvernement: g } = d;
-    if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouv.", chef({ ...e, parti: e.parti ?? g.parti })]);
+    if (e && g && e.nom === g.nom) lignes.push(["Chef de l'État et du gouvernement", chef({ ...e, parti: e.parti ?? g.parti })]);
     else {
       if (e || p.onu) lignes.push(["Chef de l'État", chef(e) || '<small>donnée manquante</small>']);
-      if (g || p.onu) lignes.push(['Chef du gouv.', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
+      if (g || p.onu) lignes.push(['Chef du gouvernement', chef(g) || `<small>${SANS_POSTE.includes(id) ? 'pas de poste distinct' : 'donnée manquante'}</small>`]);
     }
     if (d.premier) lignes.push(['Premier ministre', esc(d.premier)]);
     const tuile = (nom, valeur, detail) => `<div><span>${nom}</span><b>${valeur}</b><small>${detail}</small></div>`;
-    const fiabilite = x => `${x.recoupe ? '<br>confirmé FMI' : '<br>non recoupé'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
+    const fiabilite = x => `${x.recoupe ? '<br>Banque mondiale, confirmé par le FMI' : '<br>Banque mondiale seule'}${x.estimation ? `<br>${esc(x.estimation.an)} : ${dec.format(x.estimation.v)} % (estim. FMI)` : ''}`;
     const tuiles = [
-      d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'rang')}`),
-      parHab(d) && tuile('PIB par habitant', `${entier.format(converti(parHab(d), d.pib.an))} ${monnaie(d.pib.an)}`, rang(rangHab, 'mondial').slice(3)),
+      d.population && tuile('Population', (d.population.v < 1e6 ? entier : nf).format(d.population.v), `${esc(d.population.an)}${rang(rangPop, 'mondial')}`),
+      parHab(d) && tuile('PIB par habitant', `${entier.format(converti(parHab(d), d.pib.an))} ${monnaie(d.pib.an)}`, `${esc(d.pib.an)}${rang(rangHab, 'mondial')}`),
       d.pib && tuile('PIB', `${grand(converti(d.pib.v, d.pib.an))} ${monnaie(d.pib.an)}`, `${esc(d.pib.an)}${rang(rangPib, 'mondial')}`),
       d.esperance && tuile('Espérance de vie', `${dec.format(d.esperance.v)} ans`, `${esc(d.esperance.an)}${rang(rangVie, 'mondial')}`),
       d.dette && tuile('Dette publique', `${entier.format(d.dette.v)} % du PIB`, `${esc(d.dette.an)}<br>${d.dette.recoupe ? 'confirmé Eurostat' : 'source FMI'}`),
@@ -593,12 +601,12 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
     if (id !== 'FRA' && passe(id)) suite.unshift(['Lien avec la France', esc(passe(id))]);
     const n = nucleaire?.pays[id];
-    if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} utilisables${n.deployees ? ` et ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
+    if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} en stock militaire${n.deployees ? `, parmi lesquelles ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
     const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">${dyn.maj ? `Données des fiches relevées le ${new Date(dyn.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
   }
   // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
   function cadrer(ll, zoom = map.getZoom(), duree = 700) {
@@ -623,7 +631,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       fete && '<span class="badge fete">★ Fête nationale</span>'].filter(Boolean).join(' ');
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     const crises = contextesDe(id);
-    const dossier = crises.length === 1 ? bloc(crises[0]).replace('<details', '<details open') : crises.map(bloc).join('');
+    const dossier = crises.length === 1 ? bloc(crises[0], '').replace('<details', '<details open') : crises.map(c => bloc(c, '')).join('');
     afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
       [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ...(crises.length ? [['Contexte', dossier]] : [])], a || fete || analysesDe(id).length ? 0 : 1);
     history.replaceState(history.state, '', '#' + id); // l'adresse se partage
@@ -707,7 +715,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${grille(Object.entries(l).map(([k, c]) => [k, c.titre]))}`).join('');
     const unions = `<h3>Alliances et organisations</h3>${grille(Object.keys(alliances).map(n => ['a:' + n, n]), 3)}`;
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
-    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<p class="source">Cochez jusqu’à 3 calques (un seul de données) ; touchez un calque coché pour le retirer.</p>${grille([['', 'Actualité (par défaut)']], 1)}${unions}${angles}
+    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<p class="source">Jusqu’à 3 calques superposés : des alliances, et au plus une carte thématique. Touchez un calque coché pour le retirer.</p>${grille([['', 'Actualité (par défaut)']], 1)}${unions}${angles}
       <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
       <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'tensions', 'Tensions et litiges', montrerTensions)}</div>
       <p class="source">Trait orange : une relation sous tension entre deux voisins. Hachures : un territoire disputé. Touchez-les pour le contexte.</p>`]]);
@@ -734,7 +742,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       const l = tous.filter(id => pays[id].onu && pays[id].region === r);
       return `<details><summary>${r} (${l.length})</summary>${l.map(bouton).join('')}</details>`;
     }).join('');
-    const trouver = q => tous.filter(id => norm(pays[id].nom).includes(q) || norm(pays[id].capitale).includes(q))
+    // On cherche en début de mot : « usa » ne doit pas trouver Jérusalem ni Lusaka.
+    const commence = (texte, q) => ` ${norm(texte)}`.includes(` ${q}`);
+    const trouver = q => !q ? [] : tous.filter(id => commence(pays[id].nom, q) || commence(pays[id].capitale, q) || commence(AUTRES_NOMS[id] ?? '', q))
       .sort((a, b) => norm(pays[b].nom).startsWith(q) - norm(pays[a].nom).startsWith(q)).slice(0, 20);
     afficher('<div><h2>Pays</h2><p>Par nom ou capitale</p></div>', [['', `<input id="recherche" type="search" placeholder="Rechercher un pays ou une capitale" autocomplete="off" aria-label="Rechercher"><div id="resultats">${parRegion()}</div>`]]);
     fiche.classList.add('plein');
@@ -760,7 +770,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
 
   // La légende du globe : ce que veulent dire les points, les traits et les zones.
   $('#cle-liste').innerHTML = [...Object.values(COULEURS).map(([c, n]) => `<div><i style="--c:${c}"></i>${esc(n)}</div>`),
-    '<div><i style="--c:#cdeff7"></i>Autre titre (en zoomant)</div>', '<div><i class="lien"></i>Un même événement</div>',
+    '<div><i style="--c:#cdeff7"></i>Actualité sans alerte (en zoomant)</div>', '<div><i class="lien"></i>Deux pays, un même événement</div>',
     '<div><i class="fete">★</i>Fête nationale</div>', '<div><i class="trait"></i>Relation sous tension</div>', '<div><i class="zone"></i>Territoire disputé</div>'].join('');
 
   addEventListener('online', () => dessiner());
@@ -775,6 +785,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   // Actualités relues au retour sur l'application et toutes les 15 minutes à l'écran.
   async function rafraichir() {
     if (document.visibilityState !== 'visible' || Date.now() - chargeA < 6e5) return;
+    // Les fiches et l'application ne sont lues qu'au démarrage : après douze heures, on repart de zéro.
+    if (navigator.onLine && Date.now() - ouverteA > 432e5) return location.reload();
     chargeA = Date.now();
     const neuf = await chargerActus();
     if (neuf) { actus = neuf; peindre(); dessiner(); }

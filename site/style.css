@@ -203,3 +203,6 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 #legende .outil.retire{width:auto;margin:0;padding:0 10px;height:30px;border-radius:15px;font-size:12px}
 .puce:disabled{opacity:.35;cursor:default}
 @media(max-width:699px){body:has(#fiche:not([hidden])) #legende .actifs{display:none}}
+
+/* Cinq onglets tiennent sur un petit écran. */
+#onglets button{padding:0 5px;letter-spacing:0}

@@ -141,7 +141,7 @@ export function estLeger(titre) {
 }
 
 // Reportage d'ambiance, culture ou sport : pas de notification, sauf si des morts sont annoncés.
-const ANECDOTE = /(?<![a-z])(?:pere noel|santa|concerts?|festivals?|cuisine|gastronomie|recettes?|creche|sapin|reveillon|football|tournoi|redonne le sourire)(?![a-z])/;
+const ANECDOTE = /(?<![a-z])(?:pere noel|santa|concerts?|festivals?|cuisine|gastronomie|recettes?|creche|sapin|reveillon|football|tournoi|redonne le sourire|netflix|box[- ]office)(?![a-z])/;
 export const estAnecdote = titre => ANECDOTE.test(sansAccents(titre).toLowerCase()) && !bilan(titre);
 
 // Bilan humain annoncé dans un titre.

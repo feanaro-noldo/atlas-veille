@@ -1,5 +1,5 @@
 // Réseau d'abord, copie locale si le réseau manque.
-const CACHE = 'atlas-v49';
+const CACHE = 'atlas-v50';
 // Les drapeaux changent rarement : gardés à part, ils ne sont pas retéléchargés à chaque version.
 const DRAPEAUX = 'atlas-drapeaux';
 const drapeaux = () => Promise.all([caches.open(DRAPEAUX), fetch('data/pays.json').then(r => r.json())])
@@ -13,8 +13,12 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys()
 self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-  e.respondWith(fetch(request).then(r => {
+  const reseau = fetch(request).then(r => {
     if (r.ok) { const copie = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(request, copie))); }
     return r;
-  }).catch(() => caches.match(request).then(r => r ?? Response.error())));
+  });
+  e.waitUntil(reseau.catch(() => {}));
+  // Sur un réseau qui traîne, la copie locale répond au bout de 4 secondes ; le réseau finit de la mettre à jour.
+  const attente = new Promise(suite => setTimeout(suite, 4000)).then(() => caches.match(request)).then(r => r ?? reseau);
+  e.respondWith(Promise.race([reseau, attente]).catch(() => caches.match(request).then(r => r ?? Response.error())));
 });
