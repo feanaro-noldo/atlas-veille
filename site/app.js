@@ -219,7 +219,7 @@ function nuit(date = new Date()) {
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
     'Géopolitique': { tension: degrade('Tension sur 30 jours', tension, x => `${x} pt`, ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
-    'Institutions': { systeme: categories('Qui tient le gouvernement ?',
+    'Institutions': { systeme: categories('Modèle politique',
       Object.entries(SYSTEMES).map(([k, [c, nom]]) => [nom, c, Object.keys(pays).filter(id => pays[id].systeme === k)])) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
