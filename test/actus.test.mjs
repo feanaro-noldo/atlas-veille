@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
@@ -177,8 +176,12 @@ test('pas de notification pour une anecdote', () => {
 });
 
 test('la notification ne vise que le pays où le fait se produit', () => {
-  const req = createRequire(import.meta.url), json = f => lire(new URL(f, import.meta.url));
-  const dico = dictionnaire(req('world-countries'), json('../site/data/pays.json'), json('../scripts/manual/alias.json'));
+  // Liste réduite de pays : le contrôle en ligne tourne sans dépendances installées.
+  const json = f => lire(new URL(f, import.meta.url));
+  const monde = [['TCD', 'Chad', 'Tchad'], ['NER', 'Niger', 'Niger'], ['UKR', 'Ukraine', 'Ukraine'], ['THA', 'Thailand', 'Thaïlande'],
+    ['IRN', 'Iran', 'Iran'], ['FRA', 'France', 'France', 'Français']].map(([cca3, en, fr, g]) =>
+    ({ cca3, name: { common: en }, translations: { fra: { common: fr } }, demonyms: { fra: { m: g } } }));
+  const dico = dictionnaire(monde, json('../site/data/pays.json'), json('../scripts/manual/alias.json'));
   const ou = t => lieux(t, dico).sort();
   assert.deepEqual(ou('Tchad : 56 militaires tués, Emmanuel Macron dénonce un nouvel acte de terrorisme'), ['TCD']);
   assert.deepEqual(ou('Boko Haram kills 56 Chad soldiers near Niger border'), ['TCD']);

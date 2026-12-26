@@ -17,7 +17,10 @@ async function banqueMondiale(indicateur, cle) {
   const [, lignes] = await get(`https://api.worldbank.org/v2/country/all/indicator/${indicateur}?format=json&mrnev=1&per_page=400`);
   for (const l of lignes) {
     const id = l.countryiso3code === 'XKX' ? 'UNK' : l.countryiso3code;
-    if (pays[id] && l.value != null) fiche(id)[cle] = { v: l.value, an: l.date };
+    // Une inflation ou un chômage de plus de deux ans ne renseigne plus : on ne les affiche pas.
+    const perime = ['inflation', 'chomage'].includes(cle) && +l.date < new Date().getFullYear() - 2;
+    if (pays[id] && perime) delete data.pays[id]?.[cle];
+    else if (pays[id] && l.value != null) fiche(id)[cle] = { v: l.value, an: l.date };
   }
 }
 

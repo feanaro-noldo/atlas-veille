@@ -223,7 +223,7 @@ function nuit(date = new Date()) {
       Object.entries(SYSTEMES).map(([k, [c, nom]]) => [nom, c, Object.keys(pays).filter(id => pays[id].systeme === k)])) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
-      inflation: degrade('Inflation annuelle', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+      inflation: degrade('Inflation, moyenne annuelle (dernière publiée)', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
       chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
     },
     'Population': {
@@ -383,7 +383,7 @@ function nuit(date = new Date()) {
       parHab(d) && tuile('PIB par habitant', `${entier.format(parHab(d))} $`, rang(rangHab, 'mondial').slice(3)),
       d.pib && tuile('PIB', `${nf.format(d.pib.v)} $`, `${esc(d.pib.an)}${rang(rangPib, 'mondial')}`),
       d.esperance && tuile('Espérance de vie', `${dec.format(d.esperance.v)} ans`, `${esc(d.esperance.an)}${rang(rangVie, 'mondial')}`),
-      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, esc(d.inflation.an)),
+      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, `moyenne ${esc(d.inflation.an)}`),
       d.chomage && tuile('Chômage', `${dec.format(d.chomage.v)} %`, esc(d.chomage.an)),
     ].filter(Boolean).join('');
     const suite = [];
