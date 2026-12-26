@@ -2,7 +2,7 @@
 // noms français, partis et Parlements (Wikidata).
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
-import { lireSdmx, recouper } from './eco-lib.mjs';
+import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
 const out = 'site/data/dynamique.json';
@@ -79,7 +79,7 @@ async function partisEtParlements() {
 // Inflation et chômage ne sont gardés que si le FMI ne les contredit pas.
 async function recoupement() {
   const an = new Date().getFullYear();
-  const r = await fetch(`https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/.PCPIPCH+LUR.A?startPeriod=${an - 2}&endPeriod=${an}`, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+  const r = await fetch(`https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/.PCPIPCH+LUR+GGXWDG_NGDP.A?startPeriod=${an - 2}&endPeriod=${an}`, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
   if (!r.ok) throw new Error(`HTTP ${r.status} api.imf.org`);
   const series = lireSdmx(await r.text());
   if (Object.keys(series.PCPIPCH ?? {}).length < 100) throw new Error('réponse du FMI incomplète');
@@ -89,7 +89,17 @@ async function recoupement() {
       const { donnee, ecart } = recouper(f[cle], series[indicateur]?.[id], an);
       if (ecart) { delete f[cle]; data.ecarts.push({ id, cle, ...ecart }); } else if (donnee) f[cle] = donnee;
     }
-  console.log(`Recoupement FMI : ${data.ecarts.length} chiffres écartés`);
+  // Eurostat ne couvre que l'Union : sans réponse, les chiffres du FMI restent marqués comme non recoupés.
+  let union = {};
+  try { union = lireEurostat(await get(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10dd_edpt1?format=JSON&unit=PC_GDP&sector=S13&na_item=GD&time=${an - 1}`)); }
+  catch (e) { console.error(`Eurostat : ${e.message}`); }
+  for (const id of Object.keys(pays)) {
+    const { donnee, ecart } = dette(series.GGXWDG_NGDP?.[id], union[id], an - 1);
+    if (donnee) fiche(id).dette = donnee; else delete data.pays[id]?.dette;
+    if (ecart) data.ecarts.push({ id, cle: 'dette', ...ecart });
+  }
+  console.log(`Dette : ${Object.values(data.pays).filter(f => f.dette).length} pays, dont ${Object.values(data.pays).filter(f => f.dette?.recoupe).length} confirmés par Eurostat`);
+  console.log(`Recoupement : ${data.ecarts.length} chiffres écartés`);
 }
 
 let echecs = 0;

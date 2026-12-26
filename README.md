@@ -61,7 +61,8 @@ non confirmé reste absent.
 
 ## Chiffres économiques et audit
 
-Inflation et chômage viennent de la Banque mondiale et sont recoupés avec le FMI : un chiffre contredit n'est pas
+La dette publique vient du FMI (recoupée avec Eurostat dans l'Union). L'inflation, affichée à partir de 10 %, et le
+chômage viennent de la Banque mondiale et sont recoupés avec le FMI : un chiffre contredit n'est pas
 affiché, un chiffre sans second relevé est marqué « non recoupé ».
 
 Chaque lundi, `audit.yml` contrôle sans aucune IA la collecte des chiffres, les changements sur Wikipédia (à valider à la

@@ -21,3 +21,7 @@ jobs:
       # Permet de relire la collecte réelle depuis le journal (le site de développement n'a pas accès aux flux).
       - name: Collecte complète
         run: echo "DEBUT_ACTUS"; gzip -9c site/data/actus.json | base64 -w 200; echo "FIN_ACTUS"
+      - name: Contrôle de la dette (temporaire)
+        run: |
+          node scripts/fetch-data.mjs
+          node -e 'const d=require("./site/data/dynamique.json");for(const i of ["FRA","DEU","ITA","GRC","USA","JPN","DZA","SEN"])console.log("DETTE",i,JSON.stringify(d.pays[i]?.dette));for(const e of d.ecarts.filter(e=>e.cle==="dette"))console.log("ECART",e.id,e.fmi,e.eurostat)'

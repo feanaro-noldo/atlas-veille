@@ -223,7 +223,7 @@ function nuit(date = new Date()) {
       Object.entries(SYSTEMES).map(([k, [c, nom]]) => [nom, c, Object.keys(pays).filter(id => pays[id].systeme === k)])) },
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(x)} $`),
-      inflation: degrade('Inflation, moyenne annuelle (dernière publiée)', id => dyn.pays[id]?.inflation?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
+      dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
       chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, ['#1f7a8c', '#4fe3f2', '#ffd23f', '#ff3b4e']),
     },
     'Population': {
@@ -384,7 +384,9 @@ function nuit(date = new Date()) {
       parHab(d) && tuile('PIB par habitant', `${entier.format(parHab(d))} $`, rang(rangHab, 'mondial').slice(3)),
       d.pib && tuile('PIB', `${nf.format(d.pib.v)} $`, `${esc(d.pib.an)}${rang(rangPib, 'mondial')}`),
       d.esperance && tuile('Espérance de vie', `${dec.format(d.esperance.v)} ans`, `${esc(d.esperance.an)}${rang(rangVie, 'mondial')}`),
-      d.inflation && tuile('Inflation', `${dec.format(d.inflation.v)} %`, `moyenne ${esc(d.inflation.an)}${fiabilite(d.inflation)}`),
+      d.dette && tuile('Dette publique', `${entier.format(d.dette.v)} % du PIB`, `${esc(d.dette.an)}<br>${d.dette.recoupe ? 'confirmé Eurostat' : 'source FMI'}`),
+      // L'inflation n'apparaît que lorsqu'elle signale une crise.
+      Math.max(d.inflation?.v ?? 0, d.inflation?.estimation?.v ?? 0) >= 10 && tuile('Inflation', `${dec.format(d.inflation.v)} %`, `moyenne ${esc(d.inflation.an)}${fiabilite(d.inflation)}`),
       d.chomage && tuile('Chômage', `${dec.format(d.chomage.v)} %`, `${esc(d.chomage.an)}${fiabilite(d.chomage)}`),
     ].filter(Boolean).join('');
     const suite = [];
@@ -397,7 +399,7 @@ function nuit(date = new Date()) {
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Inflation et chômage : Banque mondiale, recoupés avec le FMI ; un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia. Partis et Parlement : Wikidata. Frontières : Natural Earth. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   function ouvrir(id, ll) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();

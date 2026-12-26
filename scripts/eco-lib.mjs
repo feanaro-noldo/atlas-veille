@@ -24,3 +24,19 @@ export function recouper(donnee, fmi = {}, anneeCourante) {
   return { donnee: { v: donnee.v, an: donnee.an, recoupe: autre !== undefined,
     ...estimation !== undefined && +donnee.an < anneeCourante && { estimation: { v: estimation, an: String(anneeCourante) } } } };
 }
+
+// Dette publique : FMI pour tous les pays, contrôlée par Eurostat (dette au sens de Maastricht) dans l'Union.
+const EUROSTAT = { AT: 'AUT', BE: 'BEL', BG: 'BGR', HR: 'HRV', CY: 'CYP', CZ: 'CZE', DK: 'DNK', EE: 'EST', FI: 'FIN', FR: 'FRA', DE: 'DEU',
+  EL: 'GRC', HU: 'HUN', IE: 'IRL', IT: 'ITA', LV: 'LVA', LT: 'LTU', LU: 'LUX', MT: 'MLT', NL: 'NLD', PL: 'POL', PT: 'PRT', RO: 'ROU',
+  SK: 'SVK', SI: 'SVN', ES: 'ESP', SE: 'SWE' };
+export function lireEurostat(json) {
+  const rangs = json.dimension.geo.category.index;
+  return Object.fromEntries(Object.entries(rangs).flatMap(([geo, i]) =>
+    EUROSTAT[geo] && json.value[i] !== undefined ? [[EUROSTAT[geo], json.value[i]]] : []));
+}
+export function dette(serie = {}, eurostat, an) {
+  const v = serie[an];
+  if (v === undefined) return {};
+  if (eurostat !== undefined && Math.abs(v - eurostat) > 5) return { ecart: { an: String(an), fmi: v, eurostat } };
+  return { donnee: { v: eurostat ?? v, an: String(an), recoupe: eurostat !== undefined } };
+}

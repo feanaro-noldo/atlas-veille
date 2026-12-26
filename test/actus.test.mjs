@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { lireSdmx, recouper } from '../scripts/eco-lib.mjs';
+import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
@@ -207,4 +207,12 @@ test('un chiffre contredit par le FMI est écarté', () => {
   assert.deepEqual(recouper({ v: .94, an: '2025' }, s.PCPIPCH.FRA, 2026).donnee, { v: .94, an: '2025', recoupe: true, estimation: { v: 2.4, an: '2026' } });
   assert.equal(recouper({ v: 8, an: '2025' }, s.PCPIPCH.FRA, 2026).donnee, undefined);
   assert.equal(recouper({ v: 8, an: '2025' }, undefined, 2026).donnee.recoupe, false);
+});
+
+test('la dette de l’Union est contrôlée par Eurostat', () => {
+  const u = lireEurostat({ dimension: { geo: { category: { index: { FR: 0, EL: 1 } } } }, value: { 0: 115.6, 1: 146 } });
+  assert.deepEqual(u, { FRA: 115.6, GRC: 146 });
+  assert.deepEqual(dette({ 2025: 116.4 }, u.FRA, 2025).donnee, { v: 115.6, an: '2025', recoupe: true });
+  assert.equal(dette({ 2025: 180 }, u.GRC, 2025).donnee, undefined);
+  assert.equal(dette({ 2025: 40 }, undefined, 2025).donnee.recoupe, false);
 });

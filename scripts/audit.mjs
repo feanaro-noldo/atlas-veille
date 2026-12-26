@@ -18,8 +18,8 @@ try {
 }
 try {
   const dyn = lire('site/data/dynamique.json');
-  section(infos, 'Chiffres écartés (Banque mondiale et FMI en désaccord)',
-    (dyn.ecarts ?? []).map(e => `${nom(e.id)}, ${e.cle} ${e.an} : ${e.banque.toFixed(1)} % contre ${e.fmi.toFixed(1)} %`));
+  section(infos, 'Chiffres écartés (les deux sources se contredisent)',
+    (dyn.ecarts ?? []).map(e => `${nom(e.id)}, ${e.cle} ${e.an} : ${(e.banque ?? e.eurostat).toFixed(1)} % (${e.cle === 'dette' ? 'Eurostat' : 'Banque mondiale'}) contre ${e.fmi.toFixed(1)} % (FMI)`));
 } catch { section(anomalies, 'Chiffres', ['Aucune donnée lue.']); }
 
 // 2. Wikipédia a-t-il changé depuis le dernier relevé validé ?
