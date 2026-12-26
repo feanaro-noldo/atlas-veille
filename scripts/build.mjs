@@ -39,16 +39,20 @@ const majuscule = t => t && t[0].toUpperCase() + t.slice(1);
 // La religion officielle n'est pas répétée dans la liste des courants.
 const BRANCHE = { catholicisme: 'catholique', orthodoxie: 'orthodoxe', luthéranisme: 'protestant', protestantisme: 'protestant' };
 const avec = (nom, l) => l?.length ? `${nom} (${l.join(', ')})` : nom;
+const part = x => x.part >= .995 ? 'plus de 99 %' : `${Math.round(x.part * 100)} %`;
+const chiffre = (texte, x) => x ? `${texte} · ${part(x)}` : texte;
 function cultes(r) {
   const officielle = r.officielle, branche = BRANCHE[officielle];
   const famille = branche ? 'christianisme' : officielle;
-  const liste = r.religions ?? [];
+  const liste = (r.religions ?? []).filter(x => x.nom !== 'autres religions');
   const sienne = liste.find(x => x.nom === famille);
-  const statut = officielle ? `Religion officielle : ${branche ? officielle : avec(officielle, sienne?.branches)}` : r.laique ? 'État laïc' : '';
+  const statut = officielle ? `Religion officielle : ${branche ? officielle : chiffre(avec(officielle, sienne?.branches), sienne)}` : r.laique ? 'État laïc' : '';
   const autres = liste.flatMap(x => {
-    if (x.nom !== famille) return [avec(x.nom, x.branches)];
-    const reste = branche ? x.branches.filter(b => b !== branche) : [];
-    return reste.length ? [avec(x.nom, reste)] : [];
+    if (x.nom !== famille) return [chiffre(avec(x.nom, x.branches), x)];
+    // La religion officielle est déjà chiffrée ; une branche officielle ne l'est pas, on donne alors la famille.
+    if (!branche) return [];
+    const reste = x.branches.filter(b => b !== branche);
+    return [chiffre(reste.length ? avec(x.nom, x.branches) : `${x.nom}, tous courants`, x)];
   });
   return { statut, religions: autres.map(majuscule).join('\n') };
 }

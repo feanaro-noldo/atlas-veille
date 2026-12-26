@@ -194,3 +194,8 @@ test('la notification ne vise que le pays où le fait se produit', () => {
   const a = { titre: 'x', source: 'Le Monde', pays: ['FRA'], lieux: [], theme: theme('une attaque'), date: 1 };
   assert.deepEqual(alertes([a]), {});
 });
+
+test('un navire de guerre ou une menace militaire ne valent pas un conflit armé', () => {
+  assert.notEqual(theme('Le navire de guerre américain repéré au large de Cuba')?.nom, 'Conflit armé');
+  assert.equal(theme('Trump évoque une action militaire à Cuba')?.nom, 'Crise diplomatique');
+});

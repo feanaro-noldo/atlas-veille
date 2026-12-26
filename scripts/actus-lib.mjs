@@ -97,10 +97,10 @@ export function situer(titre, dico) {
 // L'ordre compte : le premier thème reconnu l'emporte. Titres sans accents, en minuscules.
 export const THEMES = [
   ['Mouvement social', 'jaune', 'greves?|huelgas?|(?:workers?|rail|doctors?|teachers?|nurses?|general) strikes?|strike action'],
-  ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique|espace aerien|airspace|espacio aereo'],
+  ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique|military action|accion militar|action militaire|intervention militaire|espace aerien|airspace|espacio aereo'],
   ['Cyberattaque', 'jaune', 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?|piratage|piratees?|hack(?:ed|ers?)?'],
   ['Libertés et presse', 'jaune', 'tortures?|detentions? (?:arbitraires?|clandestines?)|liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
-  ['Conflit armé', 'rouge', 'guerre(?! froide)|misil(?:es)?|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|military action|accion militar|action militaire|intervention militaire'],
+  ['Conflit armé', 'rouge', 'guerre(?! froide)|misil(?:es)?|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua'],
   ['Catastrophe naturelle', 'rouge', 'intemperies|seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
   ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
   ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
@@ -121,8 +121,10 @@ const PRIORITAIRES = [
   [/campagne de vaccination|vaccination campaign|campana de vacunacion/, 'Science, climat et culture'],
   [/sacudida economica|choc economique|economic shock/, 'Économie'],
 ];
+// Un navire ou un avion « de guerre » ne signale pas des combats.
+const MATERIEL = /(?:navires?|avions?|batiments?|buques?|aviones?) de guerr[ea]/g;
 export function theme(titre) {
-  const t = sansAccents(titre).toLowerCase().replace(PREVENTION, ' ');
+  const t = sansAccents(titre).toLowerCase().replace(PREVENTION, ' ').replace(MATERIEL, ' ');
   const force = PRIORITAIRES.find(([re]) => re.test(t));
   return force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
 }
