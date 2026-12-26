@@ -24,7 +24,8 @@ GitHub suspend ces exécutions programmées après 60 jours sans activité sur l
 
 ## Alertes
 
-Seuls les titres et les liens sont repris. Le niveau dépend du thème repéré dans le titre et du nombre
+Seuls les titres et les liens sont repris. Les rappels (anniversaires, histoire, rétrospectives),
+reconnus à leur titre, sont rangés à part et ne déclenchent pas d'alerte. Le niveau dépend du thème repéré dans le titre et du nombre
 de sources différentes sur le même pays en 48 h (dix morts annoncés suffisent à déclencher une alerte) ; les alertes GDACS orange et rouges s'y ajoutent.
 
 ## Sources et conventions

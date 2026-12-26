@@ -1,7 +1,7 @@
 // Collecte les titres et liens des flux et des alertes GDACS. Aucun contenu d'article n'est repris.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import { lireFlux, dictionnaire, reperer, theme, alertes, texte } from './actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, estRappel, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -33,7 +33,7 @@ for (const s of lire('scripts/manual/sources.json')) {
     const ids = reperer(i.titre, dico);
     if (!ids.length) continue;
     lies++;
-    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: theme(i.titre) });
+    (s.role === 'alerte' ? articles : analyses).push({ titre: i.titre, lien: i.lien, source: s.nom, date, pays: ids, theme: estRappel(i.titre) ? { nom: 'Rappels et histoire', gravite: 0 } : theme(i.titre) });
   }
   etat.push({ nom: s.nom, lus: items.length, lies, erreur });
 }

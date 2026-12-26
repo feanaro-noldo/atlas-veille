@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
-import { lireFlux, dictionnaire, reperer, theme, alertes, bilan } from '../scripts/actus-lib.mjs';
+import { lireFlux, dictionnaire, reperer, theme, alertes, bilan, estRappel } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const dico = dictionnaire(lire('scripts/noms.json'), lire('site/data/pays.json'), lire('scripts/manual/alias.json'));
 
@@ -67,4 +67,15 @@ test('tableau des dirigeants', () => {
   assert.equal(r.BRA.gouvernement[0].nom, 'Lula');
   assert.equal(r.SDN.gouvernement[0].nom, 'Kamil Idris');
   assert.equal(r.BRA.gouvernement.length, 1);
+});
+
+test('rappels', () => {
+  const le = new Date('2026-12-26');
+  for (const t of ['Il y a 22 ans, le tsunami frappait l’Indonésie', 'Thailand marks tsunami anniversary', 'Hace 20 años: la guerra en Líbano',
+    'Quand la France expulsait des réfugiés en pleine guerre froide', 'En 1994, le génocide au Rwanda'])
+    assert.equal(estRappel(t, le), true, t);
+  for (const t of ['Ucrania vive su año más sangriento desde 2022', 'Frappes russes sur Kyiv', 'Au moins 2000 morts après le séisme', 'Elections set for 2027'])
+    assert.equal(estRappel(t, le), false, t);
+  const titre = 'Anniversaire du séisme : 200 morts';
+  assert.deepEqual(alertes([{ source: 'a', pays: ['JPN'], theme: theme(titre), titre }]), {});
 });

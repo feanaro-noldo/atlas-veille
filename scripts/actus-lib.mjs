@@ -80,6 +80,24 @@ export function bilan(titre) {
 
 export const theme = titre => THEMES.find(t => t.re.test(sansAccents(titre).toLowerCase()));
 
+// Un rappel (anniversaire, histoire, rétrospective) n'est pas un événement en cours.
+const RAPPEL = new RegExp(`(?<![a-z])(?:${[
+  'il y a (?:\\d+|un|une|deux|trois|quatre|cinq|dix|vingt|trente|cinquante) (?:ans?|annees|siecles?|decennies)',
+  '(?:\\d+|one|two|three|five|ten|twenty|fifty) (?:years?|decades?|centur(?:y|ies)) (?:ago|on|after|since)', 'hace (?:\\d+|un|dos|tres|cinco|diez|veinte) (?:anos?|siglos?|decadas?)',
+  '\\d+ (?:ans|annees) (?:apres|plus tard)', '\\d+ anos (?:despues|de)', '\\d+(?:e|er|eme|th|st|nd|rd|o) anniversa\\w*', 'anniversa(?:ire|ry)', 'aniversario', 'commemor\\w*', 'conmemor\\w*',
+  'guerre froide', 'cold war', 'guerra fria', '(?:premiere|seconde|deuxieme) guerre mondiale', 'world war (?:i|ii|one|two)', '(?:first|second) world war', '(?:primera|segunda) guerra mundial',
+  'retrospective', 'retour sur', 'looking back', 'archives?', 'l\'annee \\d{4}', '\\d{4} in review', 'resumen del ano',
+].join('|')})(?![a-z])`);
+
+export function estRappel(titre, maintenant = new Date()) {
+  const t = sansAccents(titre).toLowerCase();
+  if (RAPPEL.test(t)) return true;
+  // Une année ancienne date le sujet, sauf après « depuis », qui décrit la situation présente.
+  const limite = maintenant.getUTCFullYear() - 1;
+  return [...t.replace(/(?:depuis|since|desde) (?:\w+ )?(?:19|20)\d\d/g, '').matchAll(/(?<![a-z])(?:en|in|de|of|from|annees) ((?:19|20)\d\d)(?![\d%]| (?:morts|personnes|people|muertos))/g)]
+    .some(m => +m[1] < limite);
+}
+
 // Niveau : nombre de médias différents sur le même pays et le même thème.
 export function niveau(gravite, medias) {
   if (gravite === 3 && medias >= 3) return 3;
@@ -89,7 +107,7 @@ export function niveau(gravite, medias) {
 
 export function alertes(articles) {
   const groupes = new Map();
-  for (const a of articles) for (const id of a.pays) {
+  for (const a of articles.filter(a => !estRappel(a.titre ?? ''))) for (const id of a.pays) {
     const cle = `${id}|${a.theme?.nom ?? ''}`;
     if (!groupes.has(cle)) groupes.set(cle, { id, theme: a.theme, liste: [] });
     groupes.get(cle).liste.push(a);

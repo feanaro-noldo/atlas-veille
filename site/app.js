@@ -202,7 +202,7 @@ const titreCourt = f => {
     const chaud = actus.alertes[id]?.theme;
     const groupes = Map.groupBy ? Map.groupBy(l, a => a.theme ?? 'Autres titres')
       : l.reduce((m, a) => m.set(a.theme ?? 'Autres titres', [...m.get(a.theme ?? 'Autres titres') ?? [], a]), new Map());
-    const rang = t => t === chaud ? 0 : t === 'Autres titres' ? 2 : 1;
+    const rang = t => t === chaud ? 0 : t === 'Rappels et histoire' ? 3 : t === 'Autres titres' ? 2 : 1;
     return [...groupes].sort((a, b) => rang(a[0]) - rang(b[0]))
       .map(([t, g]) => `<h3 class="${t === chaud ? 'chaud' : ''}">${esc(t)}</h3>${liste(g)}`).join('');
   }
