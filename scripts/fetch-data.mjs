@@ -102,6 +102,14 @@ async function recoupement() {
   console.log(`Recoupement : ${data.ecarts.length} chiffres écartés`);
 }
 
+// Cours officiel moyen de l'année (dollars pour un euro), pour afficher les montants en euros.
+async function change() {
+  const j = await get('https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ert_bil_eur_a?format=JSON&currency=USD&statinfo=AVG&unit=NAC');
+  data.taux = Object.fromEntries(Object.entries(j.dimension.time.category.index).filter(([an, i]) => +an >= 2000 && j.value[i]).map(([an, i]) => [an, j.value[i]]));
+  if (!Object.keys(data.taux).length) throw new Error('cours de l’euro absent');
+  console.log(`Cours de l'euro : ${JSON.stringify(Object.entries(data.taux).slice(-3))}`);
+}
+
 let echecs = 0;
 for (const tache of [
   () => banqueMondiale('SP.POP.TOTL', 'population'),
@@ -112,13 +120,14 @@ for (const tache of [
   dirigeants,
   partisEtParlements,
   recoupement,
+  change,
 ]) {
   try { await tache(); } catch (e) { echecs++; console.error(e.message); }
 }
 // Corrections manuelles, prioritaires, appliquées même si une source a échoué.
 for (const [id, roles] of Object.entries(JSON.parse(fs.readFileSync('scripts/manual/dirigeants.json'))))
   for (const [role, v] of Object.entries(roles)) fiche(id)[role] = { parti: fiche(id)[role]?.nom === v.nom ? fiche(id)[role].parti : undefined, ...v };
-if (echecs < 8) {
+if (echecs < 9) {
   data.maj = new Date().toISOString().slice(0, 10);
   fs.writeFileSync(out, JSON.stringify(data));
 }

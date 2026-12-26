@@ -21,3 +21,5 @@ jobs:
       # Permet de relire la collecte réelle depuis le journal (le site de développement n'a pas accès aux flux).
       - name: Collecte complète
         run: echo "DEBUT_ACTUS"; gzip -9c site/data/actus.json | base64 -w 200; echo "FIN_ACTUS"
+      - name: Contrôle du cours de l'euro (temporaire)
+        run: node scripts/fetch-data.mjs

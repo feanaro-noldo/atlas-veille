@@ -216,3 +216,9 @@ test('la dette de l’Union est contrôlée par Eurostat', () => {
   assert.equal(dette({ 2025: 180 }, u.GRC, 2025).donnee, undefined);
   assert.equal(dette({ 2025: 40 }, undefined, 2025).donnee.recoupe, false);
 });
+
+test('du mauvais temps sans victimes ne vaut pas une catastrophe', () => {
+  assert.equal(theme('Neige, vent et inondations continuent de perturber le Noël des Américains'), undefined);
+  assert.equal(theme('US storms leave thousands without power and travel disrupted on Christmas Day'), undefined);
+  assert.equal(theme('US storms kill 12 and disrupt travel')?.nom, 'Catastrophe naturelle');
+});

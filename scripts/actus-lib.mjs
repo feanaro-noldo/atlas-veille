@@ -126,8 +126,11 @@ const MATERIEL = /(?:navires?|avions?|batiments?|buques?|aviones?) de guerr[ea]/
 export function theme(titre) {
   const t = sansAccents(titre).toLowerCase().replace(PREVENTION, ' ').replace(MATERIEL, ' ');
   const force = PRIORITAIRES.find(([re]) => re.test(t));
-  return force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
+  const trouve = force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
+  // Du mauvais temps qui gêne les trajets n'est pas une catastrophe tant qu'aucune victime n'est annoncée.
+  return trouve?.nom === 'Catastrophe naturelle' && PERTURBATION.test(t) && !bilan(titre) ? undefined : trouve;
 }
+const PERTURBATION = /(?<![a-z])(?:perturb\w*|disrupt\w*|vigilance (?:orange|jaune)|travel chaos|without power|sans electricite)(?![a-z])/;
 
 // Titres légers (fêtes, réseaux sociaux, sport-spectacle) : écartés quand aucun thème ne les retient.
 export function estLeger(titre) {
