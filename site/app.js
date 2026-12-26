@@ -232,7 +232,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const atome = { titre: 'Puissances nucléaires', dire: id => nucleaire.pays[id] ? `${entier.format(nucleaire.pays[id].total)} ogives (estimation)` : 'pas d’arme nucléaire connue',
     peindre: () => ({ couleurs: ogives.map(([id, x]) => [id, arme(x.total)]),
       html: `<div class="ogives">${ogives.map(([id, x]) => `<span><i style="background:${arme(x.total)}"></i>${esc(pays[id].nom)}</span><b>${entier.format(x.total)}</b>`).join('')}</div>
-        <small>Ogives au total, dont celles retirées à démanteler. Estimations SIPRI, ${janvier}.</small>` }) };
+        <small>Total des ogives, retirées comprises · SIPRI, ${janvier}</small>` }) };
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
     'Politique': { systeme: categories('Modèle politique', modeles), tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
@@ -266,6 +266,16 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   };
   const groupes = Object.fromEntries(Object.entries(alliances).map(([n, l]) => ['a:' + n, alliance(n, l.split(' '))]));
   const CALQUES = Object.assign({}, ...Object.values(ANGLES), groupes);
+  // Fenêtre fermée : sur téléphone, le globe se place sous la légende au lieu de passer derrière.
+  function marge() {
+    const l = $('#legende');
+    return { top: mobile() && !l.hidden ? l.offsetTop + l.offsetHeight : 0, bottom: 0, left: 0, right: 0 };
+  }
+  function decadrer() {
+    if (!$('#fiche').hidden) return;
+    const m = marge(), a = map.getPadding();
+    if (a.top !== m.top || a.bottom) map.easeTo({ padding: m, duration: mouvement ? 400 : 0 });
+  }
   function peindre() {
     if (map.getLayer('zones-neutre')) map.setLayoutProperty('zones-neutre', 'visibility', calque ? 'visible' : 'none');
     const c = CALQUES[calque], legende = $('#legende');
@@ -274,11 +284,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), calque.startsWith('a:') ? '#132c40' : '#39424f'] : '#17455f');
     legende.hidden = !rendu;
     const ici = choisi && c?.dire ? `<p><b>${esc(pays[choisi.id].nom)}</b> : ${esc(c.dire(choisi.id))}</p>` : '';
-    if (!rendu) return;
+    if (!rendu) return decadrer();
     // Repliée d'office sur téléphone quand les catégories sont nombreuses ; le choix est retenu.
     legende.open = reglage('legende', !(mobile() && (rendu.html.match(/class="cle"/g)?.length ?? 0) > 4));
     legende.innerHTML = `<summary>${esc(c.titre)}</summary>${rendu.html}${ici}`;
     legende.firstElementChild.onclick = () => regler('legende', !legende.open);
+    legende.ontoggle = decadrer;
+    decadrer();
   }
 
   /* ---------- Fenêtre ---------- */
@@ -533,8 +545,6 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     map.easeTo({ center: ll, zoom, padding: marge, duration: mouvement ? duree : 0 });
   }
   const SANS_MARGE = { top: 0, bottom: 0, left: 0, right: 0 };
-  // Fenêtre refermée : la carte reprend tout l'écran.
-  const decadrer = () => { if (map.getPadding().bottom) map.easeTo({ padding: SANS_MARGE, duration: mouvement ? 400 : 0 }); };
   function ouvrir(id, ll, zoom) {
     const p = pays[id], a = notif(id), fete = p.fete === jour();
     choisi = { id, ll: ll ?? point(id), zoom, depuis: Date.now() };
@@ -676,7 +686,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     };
     champ.onkeydown = e => { const [id] = trouver(norm(champ.value.trim())); if (e.key === 'Enter' && champ.value.trim() && id) { champ.blur(); fiche.classList.remove('plein'); aller(id); } };
   }
-  const VUES = { globe: () => { fermer(); map.easeTo({ zoom: mobile() ? 1.3 : 2, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: mouvement ? 700 : 0 }); }, point: lePoint, calques: panneauCalques, chercher };
+  const VUES = { globe: () => { fermer(); map.easeTo({ zoom: mobile() ? 1.3 : 2, padding: marge(), duration: mouvement ? 700 : 0 }); }, point: lePoint, calques: panneauCalques, chercher };
   document.querySelectorAll('#barre button').forEach(b => b.onclick = () => {
     const vue = b.dataset.vue, ouverte = b.getAttribute('aria-current') === 'true' && !fiche.hidden;
     fiche.classList.remove('plein');
