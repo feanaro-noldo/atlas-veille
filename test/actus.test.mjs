@@ -35,7 +35,8 @@ test('couleur des thèmes', () => {
     'Grève générale en Argentine': 'jaune', 'Rail strike in Britain': 'jaune', 'La guerre commerciale reprend': 'jaune',
     'Ambassadeur convoqué': 'jaune', 'Demand for cash after cyber-attack warning': 'jaune',
     'Élection présidentielle au Chili': 'bleu', 'Le Parlement vote une loi sur le climat': 'bleu', 'Accord de libre-échange signé': 'bleu',
-    'Prix Nobel de physique': 'vert' };
+    'Prix Nobel de physique': 'vert', 'Le Paraguay frappé par des intempéries meurtrières': 'rouge' };
+  assert.equal(theme('Le Paraguay frappé par des intempéries').nom, 'Catastrophe naturelle');
   for (const [t, c] of Object.entries(cas)) assert.equal(theme(t)?.couleur, c, t);
   assert.equal(theme('La France pendant la guerre froide'), undefined);
 });
