@@ -196,3 +196,10 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 #barre button:active{transform:none}
 #barre button:active i{transform:scale(.88)}
 @media(max-width:699px){body:has(#fiche:not([hidden])) #legende summary{min-height:30px}body:has(#fiche:not([hidden])) #legende p{margin:0 0 6px}body:has(#fiche:not([hidden])) #legende[open]{padding-bottom:0}}
+#legende summary span{flex:1}
+#legende .outil{width:34px;height:34px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--bord);background:rgba(120,200,240,.1);font:500 20px/1 var(--ui)}
+@media(max-width:699px){body:has(#fiche:not([hidden])) #legende .outil{width:28px;height:28px;font-size:17px}}
+#legende .actifs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+#legende .outil.retire{width:auto;margin:0;padding:0 10px;height:30px;border-radius:15px;font-size:12px}
+.puce:disabled{opacity:.35;cursor:default}
+@media(max-width:699px){body:has(#fiche:not([hidden])) #legende .actifs{display:none}}

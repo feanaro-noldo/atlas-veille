@@ -109,7 +109,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
 
   /* ---------- Réglages ---------- */
   const masquees = new Set(reglage('masquees', []));
-  let calque = reglage('calque', null), muette = reglage('muette', false);
+  // Jusqu'à trois calques superposés, dont un seul de données ; « calque » désigne le principal.
+  let actifs = reglage('calques', [reglage('calque', null)].filter(Boolean)).slice(0, 3);
+  let calque = actifs.find(k => !k.startsWith('a:')) ?? actifs[0] ?? null, muette = reglage('muette', false);
 
   /* ---------- Actualités ---------- */
   const notif = id => {
@@ -276,19 +278,59 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const m = marge(), a = map.getPadding();
     if (a.top !== m.top || a.bottom) map.easeTo({ padding: m, duration: mouvement ? 400 : 0 });
   }
+  const MAX_CALQUES = 3, estAlliance = k => k.startsWith('a:');
+  const membres = k => alliances[k.slice(2)].split(' ').filter(id => pays[id]);
+  const nomCalque = k => estAlliance(k) ? k.slice(2) : CALQUES[k].titre;
+  const plein = k => !actifs.includes(k) && (estAlliance(k) ? actifs : actifs.filter(estAlliance)).length >= MAX_CALQUES;
+  // Décoche un calque coché, coche les autres ; un calque de données remplace le précédent.
+  function basculer(k) {
+    if (!k) actifs = [];
+    else if (actifs.includes(k)) actifs = actifs.filter(x => x !== k);
+    else if (!plein(k)) actifs = [...(estAlliance(k) ? actifs : actifs.filter(estAlliance)), k];
+    regler('calques', actifs);
+    peindre();
+    dessiner();
+  }
+  // Une alliance seule, plusieurs croisées, ou un calque de données limité à leurs membres communs.
+  function composer() {
+    actifs = actifs.filter(k => CALQUES[k]);
+    const donnees = actifs.find(k => !estAlliance(k)), unions = actifs.filter(estAlliance), noms = unions.map(nomCalque);
+    calque = donnees ?? unions[0] ?? null;
+    if (!calque || (donnees ? !unions.length : unions.length === 1)) return CALQUES[calque];
+    const listes = unions.map(membres), tous = [...new Set(listes.flat())], siens = id => noms.filter((_, i) => listes[i].includes(id));
+    const communs = tous.filter(id => siens(id).length === unions.length);
+    if (donnees) {
+      const c = CALQUES[donnees], ensemble = noms.join(' + ');
+      return { titre: `${c.titre} · ${ensemble}`, dire: id => communs.includes(id) ? c.dire(id) : `hors ${ensemble}`,
+        peindre: () => { const r = c.peindre(); return { couleurs: r.couleurs.filter(([id]) => communs.includes(id)),
+          html: `${r.html}<small> · membres ${unions.length > 1 ? 'communs à' : 'de'} ${esc(noms.join(' et '))} seulement</small>` }; } };
+    }
+    const cas = noms.length === 2
+      ? [['Les deux', '#5eead4', communs], ...noms.map((n, i) => [`${n} seule`, ['#e0c060', '#a78bfa'][i], tous.filter(id => siens(id).join() === n)])]
+      : [['Les trois', '#5eead4'], ['Deux sur trois', '#e0c060'], ['Une seule', '#a78bfa']].map(([n, c], i) => [n, c, tous.filter(id => siens(id).length === 3 - i)]);
+    return { ...categories(noms.join(' + '), cas), dire: id => siens(id).join(' + ') || 'non membre' };
+  }
   function peindre() {
+    const c = composer(), legende = $('#legende');
     if (map.getLayer('zones-neutre')) map.setLayoutProperty('zones-neutre', 'visibility', calque ? 'visible' : 'none');
-    const c = CALQUES[calque], legende = $('#legende');
-    if (!c) calque = null;
     const rendu = c?.peindre();
-    map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), calque.startsWith('a:') ? '#132c40' : '#39424f'] : '#17455f');
+    const reste = calque && estAlliance(calque) ? '#132c40' : '#39424f';
+    // Aucun pays commun : tout est neutre, pour ne pas laisser croire que le calque est absent.
+    map.setPaintProperty('terres', 'fill-color', rendu?.couleurs.length ? ['match', ['get', 'id'], ...rendu.couleurs.flat(), reste] : actifs.length > 1 ? reste : '#17455f');
     legende.hidden = !rendu;
     const ici = choisi && c?.dire ? `<p><b>${esc(pays[choisi.id].nom)}</b> : ${esc(c.dire(choisi.id))}</p>` : '';
     if (!rendu) return decadrer();
     // Repliée d'office sur téléphone quand les catégories sont nombreuses ; le choix est retenu.
     legende.open = reglage('legende', !(mobile() && (rendu.html.match(/class="cle"/g)?.length ?? 0) > 4));
-    legende.innerHTML = `<summary>${esc(c.titre)}</summary>${rendu.html}${ici}`;
+    const puces = actifs.length > 1 ? `<div class="actifs">${actifs.map(k => `<button type="button" class="outil retire" data-retire="${esc(k)}">${esc(nomCalque(k))} ×</button>`).join('')}</div>` : '';
+    legende.innerHTML = `<summary><span>${esc(c.titre)}</span>${actifs.length < MAX_CALQUES ? '<button type="button" class="outil" data-outil="plus" aria-label="Ajouter un calque">+</button>' : ''}<button type="button" class="outil" data-outil="retirer" aria-label="Retirer les calques">×</button></summary>${puces}${rendu.html}${ici}`;
     legende.firstElementChild.onclick = () => regler('legende', !legende.open);
+    legende.querySelectorAll('.outil').forEach(b => b.onclick = e => {
+      // Le bouton agit sans replier la légende.
+      e.preventDefault(); e.stopPropagation();
+      if (b.dataset.outil === 'plus') return panneauCalques();
+      basculer(b.dataset.retire ?? null);
+    });
     legende.ontoggle = decadrer;
     decadrer();
   }
@@ -638,21 +680,17 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     ]);
   }
   function panneauCalques() {
-    const bouton = (cle, nom) => `<button type="button" class="puce" data-calque="${esc(cle)}" aria-pressed="${(calque ?? '') === cle}">${esc(nom)}</button>`;
+    const bouton = (cle, nom) => `<button type="button" class="puce" data-calque="${esc(cle)}" aria-pressed="${cle ? actifs.includes(cle) : !actifs.length}"${cle && plein(cle) ? ' disabled' : ''}>${esc(nom)}</button>`;
     const grille = (l, n = 2) => `<div class="grille g${n}">${l.map(([k, nom]) => bouton(k, nom)).join('')}</div>`;
     const angles = Object.entries(ANGLES).map(([angle, l]) => `<h3>${angle}</h3>${grille(Object.entries(l).map(([k, c]) => [k, c.titre]))}`).join('');
     const unions = `<h3>Alliances et organisations</h3>${grille(Object.keys(alliances).map(n => ['a:' + n, n]), 3)}`;
     const bascule = (attr, val, nom, on, classe = '') => `<button type="button" class="puce ${classe}" data-${attr}="${val}" aria-pressed="${on}">${nom}</button>`;
-    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<p class="source">Un calque colore le globe. Touchez-le à nouveau pour le retirer.</p>${grille([['', 'Actualité (par défaut)']], 1)}${unions}${angles}
+    afficher('<div><h2>Calques</h2><p>Ce que montre le globe</p></div>', [['', `<p class="source">Cochez jusqu’à 3 calques (un seul de données) ; touchez un calque coché pour le retirer.</p>${grille([['', 'Actualité (par défaut)']], 1)}${unions}${angles}
       <h3>Notifications affichées</h3><div class="bascule">${Object.entries(COULEURS).map(([c, [, n]]) => bascule('couleur', c, '● ' + n, !masquees.has(c), c)).join('')}</div>
       <h3>Affichage</h3><div class="bascule">${bascule('option', 'muette', 'Noms des pays', !muette)}${bascule('option', 'tensions', 'Tensions et litiges', montrerTensions)}</div>
       <p class="source">Trait orange : une relation sous tension entre deux voisins. Hachures : un territoire disputé. Touchez-les pour le contexte.</p>`]]);
     corps.querySelectorAll('[data-calque]').forEach(b => b.onclick = () => {
-      // Toucher à nouveau le calque actif revient à l'affichage par défaut.
-      calque = b.dataset.calque === calque ? null : b.dataset.calque || null;
-      regler('calque', calque);
-      peindre();
-      dessiner();
+      basculer(b.dataset.calque);
       fermer();
     });
     corps.querySelectorAll('[data-couleur]').forEach(b => b.onclick = () => {
