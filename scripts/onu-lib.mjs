@@ -128,3 +128,23 @@ export function recouperDirigeant(actuel, onu, diplo) {
   if (!onu.noms.length) return x;
   return { ...x, onu: onu.noms.join(' et '), ...diplo && onu.noms.some(n => cite(diplo, n)) && { dit: true } };
 }
+
+// Date de la dernière présidentielle, d'après la « List of next general elections » de Wikipédia.
+export function lireElections(texte, noms, aujourdhui = new Date()) {
+  const codes = new Map(noms.flatMap(c => [c.name.common, c.name.official].filter(Boolean).map(n => [norm(n), c.cca3])));
+  for (const [k, v] of [...Object.entries(ALIAS), [norm('Czech Republic'), 'CZE'], [norm('Turkey'), 'TUR']]) codes.set(k, v);
+  const annees = {};
+  for (const ligne of texte.split(/\n\|-[^\n]*/)) {
+    const pays = ligne.match(/\{\{flag(?:country|u)?\s*\|\s*([^|}]+)/i)?.[1];
+    const id = pays && codes.get(norm(pays));
+    if (!id) continue;
+    // Une case par colonne ; une case élargie en occupe plusieurs.
+    const cases = ligne.slice(ligne.search(/\{\{flag/i)).split(/\n\s*\||\|\|/)
+      .flatMap(c => Array(+(c.match(/colspan\s*=\s*"?(\d)/)?.[1] ?? 1)).fill(c));
+    // Colonnes : pays, législatives (mandat, dernière, prochaine), puis présidentielle de même.
+    const date = cases[5]?.match(/\{\{dts\|([^}]*?(\d{4})[^}]*)\}\}/i);
+    const jour = date && new Date(`${date[1].split('|')[0]} 12:00 UTC`);
+    if (jour && !Number.isNaN(+jour) && jour <= aujourdhui) annees[id] = jour.toISOString().slice(0, 10);
+  }
+  return annees;
+}

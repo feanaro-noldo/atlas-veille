@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { lireTableau, titreFr } from './dirigeants-lib.mjs';
 import { execFileSync } from 'node:child_process';
-import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne } from './onu-lib.mjs';
+import { lireOnu, lireDiplomatie, recouperDirigeant, memePersonne, lireElections } from './onu-lib.mjs';
 import { lireSdmx, recouper, lireEurostat, dette } from './eco-lib.mjs';
 const UA = { 'User-Agent': 'atlas-veille/0.1', Accept: 'application/json' };
 const pays = JSON.parse(fs.readFileSync('site/data/pays.json'));
@@ -94,6 +94,25 @@ async function prisesDeFonctions() {
     if (fin === '9999') x.depuis = debut.slice(0, 4); else delete x.depuis;
   }
   for (const f of Object.values(data.pays)) delete f.parlement;
+}
+
+// La dernière présidentielle, pour les chefs d'État ou de gouvernement qui portent le titre de président.
+async function elections() {
+  const url = 'https://en.wikipedia.org/w/index.php?title=List_of_next_general_elections&action=raw';
+  const r = await fetch(url, { headers: { 'User-Agent': UA['User-Agent'] }, signal: AbortSignal.timeout(90000) });
+  if (!r.ok) throw new Error(`HTTP ${r.status} en.wikipedia.org`);
+  const dates = lireElections(await r.text(), JSON.parse(fs.readFileSync('scripts/noms.json')));
+  if (Object.keys(dates).length < 80) throw new Error(`Élections : ${Object.keys(dates).length} pays seulement`);
+  for (const [id, f] of Object.entries(data.pays)) for (const x of [f.etat, f.gouvernement]) {
+    if (!x) continue;
+    delete x.elu;
+    // Wikidata date la prise de fonctions du président irakien de 2022 : elle est de 2026.
+    if (id === 'IRQ' && /Amidi/.test(x.nom)) x.depuis = '2026';
+    if (!dates[id] || !x.depuis || !/président/i.test(x.fonction ?? '') || /ministre|gouvernement|conseil/i.test(x.fonction)) continue;
+    const annee = dates[id].slice(0, 4);
+    // Arrivé bien après le vote : une succession. Vote récent : le vainqueur n'est peut-être pas encore en fonction.
+    if (+x.depuis <= +annee + 1 && (+x.depuis > +annee || Date.now() - Date.parse(dates[id]) > 240 * 864e5)) x.elu = annee;
+  }
 }
 
 // Sources officielles : la liste du Protocole de l'ONU, puis les fiches de France Diplomatie pour départager.
@@ -199,6 +218,7 @@ for (const tache of [
   () => banqueMondiale('SL.UEM.TOTL.ZS', 'chomage'),
   dirigeants,
   partisEtDates,
+  elections,
   recoupement,
   change,
 ]) {

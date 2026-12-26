@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
-import { recouperDirigeant, lireDiplomatie, memePersonne } from '../scripts/onu-lib.mjs';
+import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
@@ -258,4 +258,10 @@ test('dirigeants : ONU, puis France Diplomatie pour départager', () => {
   const d = lireDiplomatie('<h2>Données générales</h2><p>Chef de l’État : M. Yoweri Museveni</p><p>Premier ministre : Mme Robinah Nabbanja</p><h2>Données géographiques</h2>');
   assert.match(d.gouvernement, /Nabbanja/);
   assert.doesNotMatch(d.gouvernement, /Museveni/);
+});
+
+test('élections : la colonne présidentielle, sans les dates à venir', () => {
+  const noms = [{ name: { common: 'France' }, cca3: 'FRA' }, { name: { common: 'Canada' }, cca3: 'CAN' }];
+  const t = '{|\n|-\n|{{Flag|France}}\n|5\n|[[x|{{dts|30 Jun 2024}}]]\n|{{dts|Jun 2029}}\n|5\n|[[y|{{dts|10 Apr 2022}}]]\n|{{dts|18 Apr 2027}}\n|-\n|{{Flag|Canada}}\n|4\n|[[z|{{dts|28 Apr 2025}}]]\n|{{dts|Oct 2029}}\n| colspan=3 {{n/a}}\n|}';
+  assert.deepEqual(lireElections(t, noms, new Date('2026-12-26')), { FRA: '2022-04-10' });
 });
