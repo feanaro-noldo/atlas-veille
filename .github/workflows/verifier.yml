@@ -24,6 +24,6 @@ jobs:
       - name: Sonde FMI et Eurostat (temporaire)
         continue-on-error: true
         run: |
-          for u in "https://www.imf.org/external/datamapper/api/v1/PCPIPCH?periods=2025,2026" "https://www.imf.org/external/datamapper/api/v1/LUR?periods=2025" "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_aind?format=JSON&coicop=CP00&unit=RCH_A_AVG&time=2025" "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_ainr?format=JSON&coicop18=TOTAL&unit=RCH_A_AVG&time=2025"; do
+          for u in "https://api.imf.org/external/sdmx/2.1/dataflow/IMF.RES/WEO" "https://api.imf.org/external/sdmx/2.1/data/IMF.RES,WEO/FRA+DZA.PCPIPCH.A?startPeriod=2025&endPeriod=2026" "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/+/FRA.PCPIPCH.A" "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_PRICES@DF_PRICES_ALL,1.0/FRA+USA.A.N.CPI.PA._T.N.GY?startPeriod=2025&format=csvfile" "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_a?format=JSON&unit=PC_ACT&age=Y15-74&sex=T&time=2025&geo=FR&geo=EL&geo=DE"; do
             echo "== $u"; curl -sS -m 60 -A 'atlas-veille/0.1' -w '\nHTTP %{http_code} %{size_download}o\n' -o r.json "$u"; head -c 900 r.json; echo
           done
