@@ -11,6 +11,9 @@ const section = (liste, titre, lignes) => lignes.length && liste.push(`### ${tit
 // Les contextes sont rédigés à la main : au-delà de trois mois, ils sont à relire.
 section(anomalies, 'Contextes à relire (plus de 3 mois)', lire('site/data/contextes.json')
   .filter(c => Date.now() - new Date(c.maj) > 90 * 864e5).map(c => `${c.titre} (état au ${c.maj})`));
+// Le SIPRI publie ses chiffres chaque mois de juin.
+const nucleaire = lire('site/data/nucleaire.json');
+if (Date.now() > Date.UTC(+nucleaire.date.slice(0, 4) + 1, 6, 1)) section(anomalies, 'Arme nucléaire', [`Les ogives datent de janvier ${nucleaire.date.slice(0, 4)} : un nouvel annuaire du SIPRI est paru.`]);
 const lancer = script => execFileSync('node', [script], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 600000 });
 
 // 1. Sources des chiffres et recoupement FMI.

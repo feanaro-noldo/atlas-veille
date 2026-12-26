@@ -48,13 +48,14 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   const json = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
   const chargerActus = () => fetch('data/actus.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
   let actus;
-  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones] = await Promise.all([
+  const [geo, pays, alliances, dyn, dossiers, acteurs, contextes, zones, nucleaire] = await Promise.all([
     json('data/frontieres.geojson'), json('data/pays.json'), json('data/alliances.json'),
     json('data/dynamique.json').catch(() => ({ pays: {} })),
     json('data/dossiers.json').catch(() => []),
     json('data/acteurs.json').catch(() => []),
     json('data/contextes.json').catch(() => []),
     json('data/zones.geojson').catch(() => ({ type: 'FeatureCollection', features: [] })),
+    json('data/nucleaire.json').catch(() => null),
   ]);
   actus = await chargerActus();
   const NOMS_FR = { 'Leo XIV': 'Léon XIV' };
@@ -224,9 +225,18 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const reste = ids(id => pays[id].systeme === k && !casDe(id));
     return k === 'C' || k === 'T' ? [[nom, c, reste]] : [[nom, c, ids(id => pays[id].systeme === k)]];
   }).concat(CAS.map(([nom, c]) => [nom, c, ids(id => casDe(id) === nom)]));
+  // Puissances nucléaires : le nombre d'ogives de chacune, estimé par le SIPRI.
+  const ogives = Object.entries(nucleaire?.pays ?? {}).sort((a, b) => b[1].total - a[1].total);
+  const arme = n => n >= 1000 ? '#e5383b' : n >= 300 ? '#ff7a29' : n >= 100 ? '#ffc145' : '#fff1b8';
+  const janvier = nucleaire ? `janvier ${nucleaire.date.slice(0, 4)}` : '';
+  const atome = { titre: 'Puissances nucléaires', dire: id => nucleaire.pays[id] ? `${entier.format(nucleaire.pays[id].total)} ogives (estimation)` : 'pas d’arme nucléaire connue',
+    peindre: () => ({ couleurs: ogives.map(([id, x]) => [id, arme(x.total)]),
+      html: `<div class="ogives">${ogives.map(([id, x]) => `<span><i style="background:${arme(x.total)}"></i>${esc(pays[id].nom)}</span><b>${entier.format(x.total)}</b>`).join('')}</div>
+        <small>Ogives au total, dont celles retirées à démanteler. Estimations SIPRI, ${janvier}.</small>` }) };
   // Les calques sont rangés par question posée à la carte.
   const ANGLES = {
     'Politique': { systeme: categories('Modèle politique', modeles), tension: degrade('Tension sur 30 jours', tension, x => x >= 20 ? 'très forte' : x >= 6 ? 'forte' : 'ponctuelle', ['#5c4a1e', '#a8701f', '#e0562f', '#ff3b4e']) },
+    ...(ogives.length && { 'Défense': { nucleaire: atome } }),
     'Économie': {
       pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
       dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, POIDS),
@@ -507,11 +517,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (p.fete) suite.push(['Fête nationale', `${dateFete(p.fete)}${p.histoire ? `<br><small>${esc(p.histoire)}</small>` : ''}`]);
     const groupes = Object.entries(alliances).filter(([, l]) => l.split(' ').includes(id)).map(([n]) => n);
     if (groupes.length) suite.push(['Alliances', esc(groupes.join(', '))]);
+    const n = nucleaire?.pays[id];
+    if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} utilisables${n.deployees ? ` et ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
     const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
     return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
-      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Dirigeants : Wikipédia, vérifiés avec la liste du Protocole de l\'ONU${dyn.onu ? ' du ' + new Date(dyn.onu).toLocaleDateString('fr-FR') : ''} et, en cas de désaccord, les fiches de France Diplomatie. Ces listes officielles retardent parfois sur les faits : en cas de désaccord, le nom n\'est pas remplacé et les deux sont montrés. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
+      <details><summary>ⓘ Sources</summary><p class="source">Système et forme de l\'État, religion officielle ou laïcité, fêtes : Wikipédia. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dirigeants : Wikipédia, vérifiés avec la liste du Protocole de l\'ONU${dyn.onu ? ' du ' + new Date(dyn.onu).toLocaleDateString('fr-FR') : ''} et, en cas de désaccord, les fiches de France Diplomatie. Ces listes officielles retardent parfois sur les faits : en cas de désaccord, le nom n\'est pas remplacé et les deux sont montrés. Partis et Parlement : Wikidata. Frontières : Natural Earth. Montants convertis en euros au cours annuel d\'Eurostat. Dette publique : FMI, recoupé avec Eurostat dans l\'Union européenne. Inflation (à partir de 10 %) et chômage : Banque mondiale, recoupés avec le FMI. Un chiffre contredit n\'est pas affiché. Acteurs : définitions résumées d’après Wikipédia. Une ligne absente signifie que l\'information n\'a pas pu être confirmée. La majorité parlementaire n'est pas indiquée.${dyn.maj ? ' Données du ' + new Date(dyn.maj).toLocaleDateString('fr-FR') + '.' : ''}</p></details>`;
   }
   // Sur téléphone, ce qui est visé reste visible entre le haut de l'écran et la fenêtre.
   function cadrer(ll, zoom = map.getZoom(), duree = 700) {

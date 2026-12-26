@@ -1,0 +1,15 @@
+{
+  "date": "2026-01",
+  "source": "SIPRI Yearbook 2026",
+  "pays": {
+    "RUS": { "total": 5420, "stock": 4400, "deployees": 1796 },
+    "USA": { "total": 5042, "stock": 3700, "deployees": 1770 },
+    "CHN": { "total": 620, "stock": 620, "deployees": 34 },
+    "FRA": { "total": 370, "stock": 290, "deployees": 280 },
+    "GBR": { "total": 225, "stock": 225, "deployees": 120 },
+    "IND": { "total": 190, "stock": 190, "deployees": 12 },
+    "PAK": { "total": 170, "stock": 170, "deployees": 0 },
+    "ISR": { "total": 90, "stock": 90, "deployees": 0, "note": "non reconnu officiellement par Israël" },
+    "PRK": { "total": 60, "stock": 60, "deployees": 0, "note": "très incertain" }
+  }
+}

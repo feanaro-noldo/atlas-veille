@@ -178,3 +178,5 @@ small.confirme{color:#4ade80}small.ecart{color:#ffd23f}
 /* iPhone, appli d'écran d'accueil : la page est calculée trop courte de la hauteur de la barre d'état. */
 html{background-color:#0d2140}
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){html{min-height:calc(100% + env(safe-area-inset-top))}}}
+#legende .ogives{display:grid;grid-template-columns:1fr auto;gap:1px 12px;margin:4px 0}#legende .ogives i{display:inline-block;width:9px;height:9px;margin-right:5px}#legende .ogives b{text-align:right;color:var(--texte)}
+@media(max-width:699px){body:has(#fiche:not([hidden])) #legende>:not(summary):not(p){display:none}}
