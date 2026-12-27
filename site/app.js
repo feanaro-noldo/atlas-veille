@@ -163,21 +163,28 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     regler('vus', memoire);
     dessiner();
   }
-  // Le fait majeur pas encore ouvert ni fermé, annoncé en bas du globe.
-  function annoncer() {
-    const zone = $('#majeur');
-    const l = (actus?.evenements ?? []).filter(e => e.majeur && !masquees.has(e.couleur) && nouveaute(e)
-      && e.pays.some(id => pays[id]) && !e.liens.some(x => memoire.lus.includes(x)));
-    zone.hidden = !l.length;
-    if (!l.length) return;
-    const e = l[0];
-    zone.className = e.couleur;
-    zone.innerHTML = `<button type="button" class="ouvrir"><span>Fait majeur · ${ilya(e.date)}${l.length > 1 ? ` · ${l.length - 1} autre${l.length > 2 ? 's' : ''}` : ''}</span><b>${esc(e.titre)}</b></button><button type="button" class="clore" aria-label="Fermer l’annonce">×</button>`;
-    const lire = () => { memoire.lus = [...e.liens, ...memoire.lus].slice(0, 300); regler('vus', memoire); annoncer(); };
-    zone.querySelector('.clore').onclick = lire;
-    zone.querySelector('.ouvrir').onclick = () => { lire(); aller(e.pays.find(id => pays[id])); };
+  // Les faits majeurs en cours, réduits à leur titre.
+  const faitsMajeurs = () => (actus?.evenements ?? []).filter(e => e.majeur && !masquees.has(e.couleur) && e.pays.some(id => pays[id]));
+  // Chaque titre porte à côté de lui le ou les pays à ouvrir.
+  const titresSeuls = l => l.map((e, i) => `<div class="fait ${e.couleur}"><p>${esc(e.titre)}</p><div>${e.pays.filter(id => pays[id]).slice(0, 2)
+    .map(id => `<button type="button" data-important="${id}">${esc(pays[id].nom)}</button>`).join('')}</div></div>`).join('');
+  function brancherTitres(zone, avant) {
+    zone.querySelectorAll('[data-important]').forEach(b => b.onclick = () => { avant?.(); aller(b.dataset.important); });
   }
-  noter(true);
+  // Au lancement : ce qui est apparu ou s'est aggravé depuis la dernière fois, et pas encore vu.
+  function annoncer() {
+    const fenetre = $('#important');
+    if (fenetre.open || !$('#fiche').hidden) return;
+    const l = faitsMajeurs().filter(e => nouveaute(e) && !e.liens.some(x => memoire.lus.includes(x))).slice(0, 4);
+    if (!l.length) return;
+    fenetre.innerHTML = `<h2 tabindex="-1" autofocus>Important depuis la dernière fois</h2>${titresSeuls(l)}<button type="button" class="clore">Fermer</button>`;
+    const fermerAnnonce = () => fenetre.close();
+    fenetre.onclose = () => { memoire.lus = [...l.flatMap(e => e.liens), ...memoire.lus].slice(0, 300); regler('vus', memoire); };
+    fenetre.onclick = e => { if (e.target === fenetre) fermerAnnonce(); };
+    fenetre.querySelector('.clore').onclick = fermerAnnonce;
+    brancherTitres(fenetre, fermerAnnonce);
+    fenetre.showModal();
+  }
   document.addEventListener('visibilitychange', () => { if (document.hidden && memoire) { memoire.t = Date.now(); regler('vus', memoire); } });
   // Jusqu'à trois calques superposés, dont un seul de données ; « calque » désigne le principal.
   let actifs = reglage('calques', [reglage('calque', null)].filter(Boolean)).slice(0, 3);
@@ -851,13 +858,15 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}">${pays[id].fete === jour() ? '🎉' : '★'} ${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
+    const importants = faitsMajeurs();
     afficher(`<div><h2>Actualités</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
+      ['Important', titresSeuls(importants) || '<p class="source">Aucun fait majeur depuis 48 h.</p>'],
       ['Une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
       ['Hors radar', `<p class="source">Les pays peu couverts, hors de la une.</p>${horsRadar}`],
       ['Guerres', longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
       ['Alertes', parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
-    ]);
+    ], importants.length ? 0 : 1, () => brancherTitres(corps));
   }
   function panneauCalques() {
     const bouton = (cle, nom) => `<button type="button" class="puce" data-calque="${esc(cle)}" aria-pressed="${cle ? actifs.includes(cle) : !actifs.length}"${cle && plein(cle) ? ' disabled' : ''}>${esc(nom)}</button>`;
