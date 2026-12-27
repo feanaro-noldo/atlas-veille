@@ -212,7 +212,12 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 .fait>div{display:flex;flex-direction:column;gap:6px;max-width:36%}
 .fait button{min-height:36px;padding:4px 10px;border:1px solid var(--trait);border-radius:10px;background:rgba(79,227,242,.1);color:var(--trait);font:600 12px/1.25 var(--ui);text-transform:uppercase}
 #important .clore{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--doux);font:500 13px var(--ui);text-transform:uppercase;letter-spacing:.1em}
-#onglets:has(button:nth-child(6)){gap:0;margin-inline:0;padding-inline:2px}
-#onglets:has(button:nth-child(6)) button{padding-left:2px;padding-right:2px;font-size:10.5px;letter-spacing:0}
 .neuf{padding:0 5px;border-radius:4px;background:var(--c);color:#06101e;font-weight:700}
 .repere em{position:absolute;left:26px;top:1px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;border:1px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 32%,rgba(6,16,30,.3));color:#fff;font:700 11px/16px var(--mono);font-style:normal;text-align:center;text-shadow:0 0 4px var(--c),0 0 2px #000;box-shadow:0 0 10px color-mix(in srgb,var(--c) 85%,transparent),inset 0 0 6px color-mix(in srgb,var(--c) 60%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);z-index:1}
+/* La une par thème : une ligne par thème, à déplier. */
+.theme>summary{min-height:44px;display:flex;align-items:center;gap:6px;color:var(--c,var(--texte));font:600 13px var(--ui);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--bord);margin-bottom:8px;cursor:pointer;list-style:none}
+.theme>summary::after{content:"▾";margin-left:auto;color:var(--doux)}
+.theme:not([open])>summary::after{content:"▸"}
+.theme>summary::-webkit-details-marker{display:none}
+.theme>summary::before{content:none}
+#onglets:has(button:nth-child(5)) button{padding-inline:4px}

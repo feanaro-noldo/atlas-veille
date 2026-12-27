@@ -664,13 +664,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     ...map.queryRenderedFeatures([[x - 10, y - 10], [x + 10, y + 10]], { layers: ['tensions'] })].map(f => f.properties.id))] : [];
 
   // Une carte par événement : un titre, les autres repliés, l'analyse liée en dessous.
-  function carte(e, index, placees, avecPays, ici) {
+  function carte(e, index, placees, avecPays, ici, sansTheme) {
     const titres = e.liens.map(l => index.get(l)).filter(Boolean);
     if (!titres.length) return '';
     titres.sort((a, b) => (b.titre === e.titre) - (a.titre === e.titre) || b.date - a.date);
     const liees = (actus.analyses ?? []).filter(a => sur(a) && a.theme === e.theme && !placees.has(a.lien) && a.pays.some(p => e.pays.includes(p))).slice(0, 1);
     liees.forEach(a => placees.add(a.lien));
-    return `<article class="evt ${e.couleur}"><div class="meta"><span>${nouveaute(e) ? `<b class="neuf">${nouveaute(e)}</b> ` : ''}${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
+    return `<article class="evt ${e.couleur}"><div class="meta"><span>${nouveaute(e) ? `<b class="neuf">${nouveaute(e)}</b> ` : ''}${sansTheme ? '' : `${ICONES[e.theme] ?? ''} ${esc(e.theme)}`}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
       ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${lesActeurs(e.pays, titres)}${fond(liees)}</article>`;
   }
   // Guerre au long cours : ses événements sont réunis à part pour ne pas occuper la une chaque jour.
@@ -837,9 +837,18 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const suivis = new Map();
     for (const e of evts) { const d = dossierDe(e); if (d) suivis.set(d, [...suivis.get(d) ?? [], e]); }
     const longs = [...suivis].map(([d, l]) => carteDossier(d, l, index, placees)).join('');
-    const majeurs = evts.filter(e => !dossierDe(e)).slice(0, 8).map(e => carte(e, index, placees, true)).join('').replace('class="evt ', 'class="evt une ');
+    // La une, rangée par thème dans l'ordre du fait le plus marquant de chacun ; les guerres suivies vont avec les conflits.
+    const une = evts.filter(e => !dossierDe(e)).slice(0, 8), GUERRE = 'Conflit armé';
+    const themes = [...new Set(evts.filter(e => dossierDe(e) || une.includes(e)).map(e => dossierDe(e) ? GUERRE : e.theme))];
+    const parTheme = themes.map(t => {
+      const l = (t === GUERRE ? longs : '') + une.filter(e => e.theme === t).map(e => carte(e, index, placees, true, undefined, true)).join('');
+      if (!l) return null;
+      const n = l.split('<article ').length - 1;
+      const couleur = l.includes('rouge">') ? 'rouge' : /(?:jaune|bleu|vert)(?=">)/.exec(l)?.[0] ?? 'neutre';
+      return [couleur, `${ICONES[t] ?? ''} ${esc(t)} (${n})`, l];
+    }).filter(Boolean).map(([c, nom, l]) => `<details class="theme ${c}"><summary>${nom}</summary>${l}</details>`).join('');
     // Hors radar : les pays peu couverts absents de la une, rangés par continent.
-    const aLaUne = new Set(evts.filter(e => !dossierDe(e)).slice(0, 8).flatMap(e => e.pays));
+    const aLaUne = new Set(une.flatMap(e => e.pays));
     const tous = [...index.values()].filter(a => a.theme !== 'Rappels et histoire');
     const ailleurs = [...new Set(tous.flatMap(a => a.pays))].filter(id => pays[id] && !COUVERTS.has(id) && !aLaUne.has(id));
     const vus = new Set([...suivis.values()].flat().flatMap(e => e.liens));
@@ -863,9 +872,8 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const importants = faitsMajeurs();
     afficher(`<div><h2>Actualités</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
       ['Important', titresSeuls(importants) || '<p class="source">Aucun fait majeur depuis 48 h.</p>'],
-      ['Une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
+      ['Une', (parTheme || '<p class="source">Aucun événement pour le moment.</p>') + pied],
       ['Hors radar', `<p class="source">Les pays peu couverts, hors de la une.</p>${horsRadar}`],
-      ['Guerres', longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
       ['Alertes', parCouleur || '<p class="source">Aucune alerte.</p>'],
       ['Fêtes', fetes || '<p class="source">Aucune fête nationale dans les huit prochains jours.</p>'],
     ], importants.length ? 0 : 1, () => brancherTitres(corps));
