@@ -48,8 +48,8 @@ leurs rubriques ou leur résumé, conservées 120 jours (12 au plus par pays) et
 
 ## Hors radar et acteurs
 
-L'onglet « Hors radar » liste par continent les pays peu présents dans la presse suivie (liste `COUVERTS` de
-`site/app.js`). « Les acteurs » réunit les organisations citées (`site/data/acteurs.json`, saisie manuelle) et les
+L'onglet « Hors radar » réunit, par continent, tous les titres collectés qui ne figurent pas dans la une.
+« Les acteurs » réunit les organisations citées (`site/data/acteurs.json`, saisie manuelle) et les
 responsables des pays concernés. RFI et France 24 comptent pour un seul média.
 
 ## Fiabilité des fiches

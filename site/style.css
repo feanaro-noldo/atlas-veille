@@ -220,4 +220,3 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 .theme:not([open])>summary::after{content:"▸"}
 .theme>summary::-webkit-details-marker{display:none}
 .theme>summary::before{content:none}
-#onglets:has(button:nth-child(5)) button{padding-inline:4px}
