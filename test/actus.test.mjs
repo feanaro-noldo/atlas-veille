@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
-import { filsDeCrise, evenements, memoriser, racinesDesNoms } from '../scripts/evenements-lib.mjs';
+import { filsDeCrise, evenements, memoriser, racinesDesNoms, estMajeur } from '../scripts/evenements-lib.mjs';
 import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
 import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections, partiEncadre, vainqueur } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
@@ -280,3 +280,16 @@ test('vainqueur cité par l’article d’une élection', () => {
   assert.deepEqual(vainqueur(t), ['Adama Barrow', 'Barrow']);
   assert.deepEqual(vainqueur('{{Infobox election\n| after_election = \n| after_party = P\n}}'), []);
 });
+
+test('fait majeur : trois médias, et un tournant, vingt morts ou une reprise générale', () => {
+  const e = (o = {}) => ({ medias: 3, morts: 0, theme: 'Attentat et violences', ...o });
+  assert.equal(estMajeur(e({ morts: 19 }), ['Attaque']), false);
+  assert.equal(estMajeur(e({ morts: 20 }), ['Attaque']), true);
+  assert.equal(estMajeur(e({ morts: 60, medias: 2 }), ['Attaque']), false);
+  assert.equal(estMajeur(e({ morts: 7000, theme: 'Crise sanitaire' }), ['Ebola']), false);
+  assert.equal(estMajeur(e(), ['Coup d’État au Mali', 'Au Mali, les militaires annoncent un coup d’Etat']), true);
+  assert.equal(estMajeur(e(), ['Cessez-le-feu : l’ONU appelle à un accord', 'La trêve pourrait être annoncée ?']), false);
+  assert.equal(estMajeur(e(), ['Israël et le Hezbollah annoncent un cessez-le-feu', 'Accord de cessez-le-feu entre Israël et le Hezbollah']), true);
+  assert.equal(estMajeur(e({ medias: 5 }), ['Sommet']), true);
+});
+

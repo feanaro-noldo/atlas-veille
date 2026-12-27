@@ -34,6 +34,24 @@ export function memeEvenement(a, b, ignorer) {
 export const importance = (e, maintenant = Date.now()) =>
   3 * e.medias + PRIORITE[e.couleur] + Math.min(3, Math.log10(e.morts + 1)) - (maintenant - e.date) / (12 * 36e5);
 
+// Un fait majeur, mis en avant à l'ouverture : confirmé par trois médias au moins, et soit un tournant
+// (annoncé par deux titres), soit au moins vingt morts, soit une reprise presque générale.
+const TOURNANTS = new RegExp("(?<![a-z])(?:coup d'etat|putsch|coup attempt|declare la guerre|declaration de guerre|entre en guerre|declares war" +
+  "|(?:accord|annoncent?|concluent?|signent?|entre en vigueur)[^.:]{0,40}(?:cessez-le-feu|treve)|(?:agree\\w*|announce\\w*)[^.:]{0,40}ceasefire" +
+  "|(?:assassinat|mort|deces|death|assassination) (?:du|de la|of the|of) (?:president|premier ministre|prime minister)" +
+  "|(?:president|premier ministre|gouvernement)[^.:]{0,40}(?:renverse|destitue|assassine|demissionne)|resigns as (?:prime minister|president)" +
+  "|loi martiale|martial law)(?![a-z])");
+// Un titre qui envisage, réclame ou rappelle n'annonce rien.
+const HYPOTHESE = /\?|(?<![a-z])(?:pourrait|craint|crainte|menace|reclame|appelle|refuse|rejette|echec|sans|projet|tentative de negocier|could|may|calls? for|rejects?|anniversaire|il y a)(?![a-z])/;
+export const SEUIL_MORTS = 20;
+export function estMajeur(e, titres) {
+  if (e.medias < 3) return false;
+  if (titres.filter(t => { const n = sansAccents(t).toLowerCase(); return TOURNANTS.test(n) && !HYPOTHESE.test(n); }).length >= 2) return true;
+  // Un bilan cumulé sur une longue période (épidémie, « depuis le début ») n'est pas un fait nouveau.
+  const cumul = e.theme === 'Crise sanitaire' || titres.some(t => /(?<![a-z])(?:depuis|since|en \d+ ans)(?![a-z])/.test(sansAccents(t).toLowerCase()));
+  return (e.morts >= SEUIL_MORTS && !cumul) || e.medias >= 5;
+}
+
 // Les titres français d'abord pour servir de libellé.
 const FRANCAIS = ['Le Monde', 'France 24', 'RFI', 'ONU Info'];
 export function evenements(articles, themes, ignorer) {
@@ -53,8 +71,9 @@ export function evenements(articles, themes, ignorer) {
     // Un pays cité par un seul titre d'un long dossier n'est pas au cœur de l'événement.
     const pays = [...compte].filter(([, n]) => n >= Math.max(1, Math.floor(g.length / 3))).sort((a, b) => b[1] - a[1]).map(x => x[0]);
     const medias = compterMedias(g), morts = Math.max(...g.map(a => bilan(a.titre)));
-    return { titre: tete.titre, theme: tete.theme, couleur: gravite(couleurs.get(tete.theme), medias, morts), pays,
+    const e = { titre: tete.titre, theme: tete.theme, couleur: gravite(couleurs.get(tete.theme), medias, morts), pays,
       medias, date: g[0].date, liens: g.map(a => a.lien), morts };
+    return estMajeur(e, g.map(a => a.titre)) ? { ...e, majeur: true } : e;
   }).sort((a, b) => importance(b) - importance(a) || b.date - a.date);
 }
 

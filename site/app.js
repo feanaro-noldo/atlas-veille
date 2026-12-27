@@ -122,6 +122,63 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
 
   /* ---------- Réglages ---------- */
   const masquees = new Set(reglage('masquees', []));
+
+  // Ce qui était déjà là à la visite précédente, retenu sur ce téléphone seulement.
+  const AUTRE_VISITE = 15 * 60e3;
+  let memoire = reglage('vus', null);
+  function noter(retour) {
+    if (!actus) return;
+    const ici = Object.fromEntries((actus.evenements ?? []).flatMap(e => e.liens.map(l => [l, { m: e.morts, n: e.medias }])));
+    const t = Date.now();
+    // À la toute première visite, rien n'est « nouveau ».
+    if (!memoire) memoire = { base: ici, vu: ici, t, lus: [] };
+    else {
+      if (retour && t - memoire.t > AUTRE_VISITE) Object.assign(memoire, { base: memoire.vu, vu: {} });
+      Object.assign(memoire.vu, ici);
+      memoire.t = t;
+    }
+    // Titres déjà lus, notés « pays lien » ; ceux qui ont quitté la collecte sont oubliés.
+    const presents = (actus.articles ?? []).flatMap(x => x.pays.map(p => `${p} ${x.lien}`));
+    const lus = memoire.titres && new Set(memoire.titres);
+    // À la toute première visite, tout est tenu pour lu : le compteur part de zéro.
+    memoire.titres = lus ? presents.filter(x => lus.has(x)) : presents;
+    regler('vus', memoire);
+  }
+  // Nouveau, ou déjà vu mais aggravé : bilan en forte hausse, ou bien plus de médias.
+  function nouveaute(e) {
+    const deja = e.liens.map(l => memoire?.base[l]).filter(Boolean);
+    if (!deja.length) return memoire ? 'Nouveau' : '';
+    const m = Math.max(...deja.map(x => x.m)), n = Math.max(...deja.map(x => x.n));
+    return e.morts >= Math.max(m * 1.5, m + 10) || e.medias >= n + 2 ? 'Du nouveau' : '';
+  }
+  const titresDe = id => (actus?.articles ?? []).filter(a => a.pays.includes(id)).map(a => `${id} ${a.lien}`);
+  // Combien de titres sur ce pays depuis qu'on l'a ouvert.
+  function nonLus(id) {
+    const lus = new Set(memoire?.titres);
+    return memoire ? new Set(titresDe(id).filter(x => !lus.has(x))).size : 0;
+  }
+  function lirePays(id) {
+    if (!memoire || !nonLus(id)) return;
+    memoire.titres = [...new Set([...memoire.titres, ...titresDe(id)])];
+    regler('vus', memoire);
+    dessiner();
+  }
+  // Le fait majeur pas encore ouvert ni fermé, annoncé en bas du globe.
+  function annoncer() {
+    const zone = $('#majeur');
+    const l = (actus?.evenements ?? []).filter(e => e.majeur && !masquees.has(e.couleur) && nouveaute(e)
+      && e.pays.some(id => pays[id]) && !e.liens.some(x => memoire.lus.includes(x)));
+    zone.hidden = !l.length;
+    if (!l.length) return;
+    const e = l[0];
+    zone.className = e.couleur;
+    zone.innerHTML = `<button type="button" class="ouvrir"><span>Fait majeur · ${ilya(e.date)}${l.length > 1 ? ` · ${l.length - 1} autre${l.length > 2 ? 's' : ''}` : ''}</span><b>${esc(e.titre)}</b></button><button type="button" class="clore" aria-label="Fermer l’annonce">×</button>`;
+    const lire = () => { memoire.lus = [...e.liens, ...memoire.lus].slice(0, 300); regler('vus', memoire); annoncer(); };
+    zone.querySelector('.clore').onclick = lire;
+    zone.querySelector('.ouvrir').onclick = () => { lire(); aller(e.pays.find(id => pays[id])); };
+  }
+  noter(true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && memoire) { memoire.t = Date.now(); regler('vus', memoire); } });
   // Jusqu'à trois calques superposés, dont un seul de données ; « calque » désigne le principal.
   let actifs = reglage('calques', [reglage('calque', null)].filter(Boolean)).slice(0, 3);
   let calque = actifs.find(k => !k.startsWith('a:')) ?? actifs[0] ?? null, muette = reglage('muette', false);
@@ -178,7 +235,12 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     el.type = 'button';
     el.className = `repere ${classe}`;
     el.setAttribute('aria-label', `${pays[id].nom} : ${libelle}`);
-    el.innerHTML = `<i>${icone}</i>${niveau < 2 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
+    // Le compteur monte avec les titres non lus ; la notification reste une fois le pays ouvert.
+    let n = classe === 'discret' || classe === 'fete' ? 0 : nonLus(id);
+    // Sur un petit point, un seul titre n'apprend rien : le chiffre apparaît à partir de deux.
+    if (niveau === 1 && n < 2) n = 0;
+    if (n) el.setAttribute('aria-label', `${pays[id].nom} : ${libelle}, ${n} titre${n > 1 ? 's' : ''} non lu${n > 1 ? 's' : ''}`);
+    el.innerHTML = `<i>${icone}</i>${n ? `<em>${n > 99 ? '99+' : n}</em>` : ''}${niveau < 2 ? '' : `<b>${esc(pays[id].nom)}</b>`}`;
     el.onclick = e => { e.stopPropagation(); aller(id); };
     return { id, niveau, classe, el, ll: point(id), m: new maplibregl.Marker({ element: el, offset: decalage, opacityWhenCovered: '0' }).setLngLat(point(id)) };
   }
@@ -210,7 +272,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       liens.push(ligne(pas(0, 1, 30).map(k => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]), { couleur: COULEURS[e.couleur][0] }));
     }
     map.getSource('liens').setData(collection(liens));
-    $('#compte').textContent = l.filter(([, a]) => a.couleur === 'rouge').length || '';
+    // Le chiffre sur « Actus » ne compte que les faits graves apparus ou aggravés depuis la dernière visite.
+    $('#compte').textContent = (actus?.evenements ?? []).filter(e => e.couleur === 'rouge' && !masquees.has(e.couleur) && nouveaute(e)).length || '';
+    annoncer();
     const etat = $('#etat'), age = actus ? Date.now() - actus.maj : null;
     etat.textContent = (navigator.onLine ? '' : 'hors ligne · ') + (actus ? `collecte ${ilya(actus.maj)}` : 'actualités indisponibles');
     etat.classList.toggle('vieux', !navigator.onLine || !actus || age > 6 * 36e5);
@@ -597,7 +661,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     titres.sort((a, b) => (b.titre === e.titre) - (a.titre === e.titre) || b.date - a.date);
     const liees = (actus.analyses ?? []).filter(a => sur(a) && a.theme === e.theme && !placees.has(a.lien) && a.pays.some(p => e.pays.includes(p))).slice(0, 1);
     liees.forEach(a => placees.add(a.lien));
-    return `<article class="evt ${e.couleur}"><div class="meta"><span>${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
+    return `<article class="evt ${e.couleur}"><div class="meta"><span>${nouveaute(e) ? `<b class="neuf">${nouveaute(e)}</b> ` : ''}${ICONES[e.theme] ?? ''} ${esc(e.theme)}</span><span>${e.medias} média${e.medias > 1 ? 's' : ''} · ${ilya(e.date)}</span></div>
       ${liste(titres, 1)}${avecPays ? puces(e.pays, ici) : ''}${lesActeurs(e.pays, titres)}${fond(liees)}</article>`;
   }
   // Guerre au long cours : ses événements sont réunis à part pour ne pas occuper la une chaque jour.
@@ -702,6 +766,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     // La carte se centre toujours sur la capitale, quel que soit l'endroit touché.
     choisi = { id, ll: p.cap ?? ll ?? point(id), zoom, depuis: Date.now() };
     cible = id;
+    lirePays(id);
     reticule.firstElementChild.textContent = p.nom;
     placer();
     peindre();
@@ -874,7 +939,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     if (navigator.onLine && Date.now() - ouverteA > 432e5) return location.reload();
     chargeA = Date.now();
     const neuf = await chargerActus();
-    if (neuf) { actus = neuf; peindre(); dessiner(); }
+    if (neuf) { actus = neuf; noter(true); peindre(); dessiner(); }
   }
   document.addEventListener('visibilitychange', rafraichir);
   setInterval(rafraichir, 9e5);
