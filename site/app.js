@@ -338,7 +338,11 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function basculer(k) {
     if (!k) actifs = [];
     else if (actifs.includes(k)) actifs = actifs.filter(x => x !== k);
-    else if (!plein(k)) actifs = [...(estAlliance(k) ? actifs : actifs.filter(estAlliance)), k];
+    else if (!plein(k)) {
+      actifs = [...(estAlliance(k) ? actifs : actifs.filter(estAlliance)), k];
+      // Un filtre qu'on ajoute montre sa légende, même si la précédente avait été repliée.
+      regler('legende', true);
+    }
     regler('calques', actifs);
     peindre();
     dessiner();
