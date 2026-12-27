@@ -1,5 +1,5 @@
 // Réseau d'abord, copie locale si le réseau manque.
-const CACHE = 'atlas-v69';
+const CACHE = 'atlas-v70';
 // Les drapeaux changent rarement : gardés à part, ils ne sont pas retéléchargés à chaque version.
 const DRAPEAUX = 'atlas-drapeaux';
 const drapeaux = () => Promise.all([caches.open(DRAPEAUX), fetch('data/pays.json').then(r => r.json())])

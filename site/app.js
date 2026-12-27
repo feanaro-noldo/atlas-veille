@@ -166,10 +166,12 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   // Les faits majeurs en cours, réduits à leur titre.
   const faitsMajeurs = () => (actus?.evenements ?? []).filter(e => e.majeur && !masquees.has(e.couleur) && e.pays.some(id => pays[id]));
   // Chaque titre porte à côté de lui le ou les pays à ouvrir.
-  const titresSeuls = l => l.map((e, i) => `<div class="fait ${e.couleur}"><p>${esc(e.titre)}</p><div>${e.pays.filter(id => pays[id]).slice(0, 2)
+  const titresSeuls = l => l.map((e, i) => `<div class="fait ${e.couleur}" data-fait="${e.pays.find(id => pays[id])}"><p>${esc(e.titre)}</p><div>${e.pays.filter(id => pays[id]).slice(0, 2)
     .map(id => `<button type="button" data-important="${id}">${esc(pays[id].nom)}</button>`).join('')}</div></div>`).join('');
   function brancherTitres(zone, avant) {
-    zone.querySelectorAll('[data-important]').forEach(b => b.onclick = () => { avant?.(); aller(b.dataset.important); });
+    // Toute la carte mène au pays, sur ses actualités ; un bouton de pays précise lequel.
+    const voir = id => { avant?.(); aller(id); onglets.querySelector('button')?.click(); };
+    zone.querySelectorAll('[data-fait]').forEach(c => c.onclick = e => voir(e.target.closest('[data-important]')?.dataset.important ?? c.dataset.fait));
   }
   // Au lancement : ce qui est apparu ou s'est aggravé depuis la dernière fois, et pas encore vu.
   function annoncer() {
