@@ -418,16 +418,40 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   }
   fiche.querySelector('.fermer').onclick = () => fermer();
   addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
-  let depart = null;
-  fiche.querySelector('.tete').addEventListener('pointerdown', e => { if (!e.target.closest('button')) { e.preventDefault(); depart = e.clientY; } });
-  addEventListener('pointercancel', () => { depart = null; });
-  addEventListener('pointerup', e => {
-    if (depart === null) return;
-    const d = e.clientY - depart;
-    depart = null;
-    if (d < -40) fiche.classList.add('plein');
-    else if (d > 40) fiche.classList.contains('plein') ? fiche.classList.remove('plein') : fermer();
+  // La fenêtre suit le doigt, puis se cale selon l'élan du geste ou la position atteinte.
+  const tete = fiche.querySelector('.tete');
+  let glisse = null;
+  tete.addEventListener('pointerdown', e => {
+    if (e.target.closest('button') || !mobile()) return;
+    e.preventDefault();
+    tete.setPointerCapture(e.pointerId);
+    glisse = { y: e.clientY, h: fiche.offsetHeight, max: fiche.getBoundingClientRect().bottom - 44, dernier: [e.clientY, e.timeStamp], elan: 0 };
+    fiche.style.transition = 'none';
   });
+  tete.addEventListener('pointermove', e => {
+    if (!glisse) return;
+    const [y, t] = glisse.dernier;
+    if (e.timeStamp > t) glisse.elan = (e.clientY - y) / (e.timeStamp - t);
+    glisse.dernier = [e.clientY, e.timeStamp];
+    fiche.style.height = `${Math.max(90, Math.min(glisse.max, glisse.h + glisse.y - e.clientY))}px`;
+  });
+  const lacher = e => {
+    if (!glisse) return;
+    const { y, max, dernier, elan } = glisse, d = e.clientY - y, haute = fiche.offsetHeight, moitie = innerHeight * .64;
+    // Un doigt arrêté avant de se lever ne donne plus d'élan.
+    const vif = e.timeStamp - dernier[1] < 80 && Math.abs(elan) > .4 ? Math.sign(elan) : 0;
+    glisse = null;
+    fiche.style.transition = '';
+    if (Math.abs(d) < 8) return void (fiche.style.height = '');
+    const pleine = fiche.classList.contains('plein');
+    const cible = vif < 0 ? 'plein' : vif > 0 ? (pleine && haute > moitie * .7 ? 'moitie' : 'fermee')
+      : haute > (max + moitie) / 2 ? 'plein' : haute > moitie * .6 ? 'moitie' : 'fermee';
+    fiche.classList.toggle('plein', cible === 'plein');
+    fiche.style.height = '';
+    if (cible === 'fermee') fermer();
+  };
+  tete.addEventListener('pointerup', lacher);
+  tete.addEventListener('pointercancel', lacher);
   function brancher(zone) {
     zone.querySelectorAll('[data-id]').forEach(b => b.onclick = () => aller(b.dataset.id));
     zone.querySelectorAll('[data-ctx]').forEach(b => b.onclick = () => ouvrirContexte(b.dataset.ctx));
