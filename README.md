@@ -74,5 +74,5 @@ dans les *issues* du dépôt.
 Pour les conflits, les catastrophes naturelles et la presse, les titres d'un même thème sur les mêmes pays forment un
 dossier ; ailleurs, les titres qui parlent du même fait (même thème, mêmes pays, mots communs hors noms de pays) sont réunis en un
 événement, classé par nombre de médias. Le regroupement est automatique : il peut séparer un même fait raconté
-dans deux langues ou réunir deux faits proches. Les guerres au long cours (`site/data/dossiers.json`, saisie manuelle) ont leur propre onglet « Guerres » dans « Le point ».
+dans deux langues ou réunir deux faits proches. Les guerres au long cours (`site/data/dossiers.json`, saisie manuelle) ont leur propre onglet « Guerres » dans « Actus ».
 Un événement marquant par pays et par jour est gardé 30 jours.

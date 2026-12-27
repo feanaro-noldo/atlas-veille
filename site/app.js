@@ -767,7 +767,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const fetes = fetesDans(8).map(id => `<button type="button" class="choix" data-id="${id}">${pays[id].fete === jour() ? '🎉' : '★'} ${esc(pays[id].nom)}<small>${pays[id].fete === jour() ? "aujourd'hui" : dateFete(pays[id].fete)}</small></button>`).join('');
     const panne = (actus?.sources ?? []).filter(s => s.erreur).map(s => s.nom);
     const pied = `<p class="source">${actus ? 'Collecte du ' + quand(actus.maj) + '.' : 'Actualités indisponibles.'}${panne.length ? ' Sources en échec : ' + esc(panne.join(', ')) + '.' : ''}</p>`;
-    afficher(`<div><h2>Le point</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
+    afficher(`<div><h2>Actualités</h2><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div>`, [
       ['Une', (majeurs || '<p class="source">Aucun événement pour le moment.</p>') + pied],
       ['Hors radar', `<p class="source">Les pays peu couverts, hors de la une.</p>${horsRadar}`],
       ['Guerres', longs || '<p class="source">Aucun titre récent sur les guerres suivies.</p>'],
