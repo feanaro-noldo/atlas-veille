@@ -228,7 +228,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return cumul[id] ?? 0;
   };
   // Cinq teintes bien séparées : du violet (bas) au jaune (haut) ; et, pour ce qui pèse, du crème au lie-de-vin.
-  const QUANTITE = ['#8b3fbf', '#2f6fe4', '#12b5a5', '#8fd14f', '#ffe14d'], POIDS = ['#fff1b8', '#ffc145', '#ff7a29', '#e5383b', '#8f1456'];
+  const QUANTITE = ['#8b3fbf', '#2f6fe4', '#12b5a5', '#8fd14f', '#ffe14d'];
   const degrade = (titre, valeur, format, couleurs = QUANTITE) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
     const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null && x[1] !== 0);
     if (!v.length) return { couleurs: [], html: 'Pas encore de données : ce calque se remplit au fil des jours.' };
@@ -238,6 +238,21 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     return { couleurs: v.map(([id, x]) => [id, teinte(x)]), html: `<div class="degrade" style="background:linear-gradient(90deg,${couleurs.map((x, i) => `${x} ${i * 100 / couleurs.length}% ${(i + 1) * 100 / couleurs.length}%`)})"></div>
       <div class="bornes"><span>${format(tries[0])}</span><span>médiane ${format(tries[tries.length >> 1])}</span><span>${format(tries.at(-1))}</span></div><small>gris : pas de donnée</small>` };
   } });
+  // Des paliers fixes, là où des tranches de même effectif écraseraient les écarts.
+  const paliers = (titre, valeur, format, classes, unite) => ({ titre, dire: id => valeur(id) != null ? format(valeur(id)) : 'pas de donnée', peindre() {
+    const v = Object.keys(pays).map(id => [id, valeur(id)]).filter(x => x[1] != null);
+    if (!v.length) return { couleurs: [], html: 'Pas encore de données : ce calque se remplit au fil des jours.' };
+    return { couleurs: v.map(([id, x]) => [id, classes.find(([seuil]) => x < seuil)[2]]),
+      html: `<div class="paliers">${classes.map(([, nom, c]) => `<span><i style="background:${c}"></i>${esc(nom)}</span>`).join('')}</div><small>${esc(unite)} · gris : pas de donnée</small>` };
+  } });
+  const HABITANTS = [[1e6, '< 1', '#8f6ad0'], [1e7, '1–10', '#4677d9'], [3e7, '10–30', '#3fa7a0'], [8e7, '30–80', '#8ccb5e'], [2e8, '80–200', '#ffd84d'], [1e9, '200+', '#ff8c2a'], [Infinity, '1 Md+', '#e5213f']];
+  // Du plus faible au plus fort : l'une des palettes dit une quantité, l'autre une gravité.
+  const TAILLE = HABITANTS.map(x => x[2]), GRAVITE = ['#2f9e6e', '#8ccb5e', '#fff1b8', '#ffc145', '#ff7a29', '#e5383b', '#8f1456'];
+  const classer = (teintes, ...bornes) => bornes.map(([seuil, nom], i) => [seuil, nom, teintes[i]]);
+  const RICHESSE = classer(TAILLE, [2000, '< 2'], [5000, '2–5'], [10000, '5–10'], [20000, '10–20'], [35000, '20–35'], [60000, '35–60'], [Infinity, '60+']);
+  const DETTE = classer(GRAVITE, [30, '< 30'], [60, '30–60'], [90, '60–90'], [120, '90–120'], [180, '120–180'], [Infinity, '180+']);
+  const CHOMAGE = classer(GRAVITE, [3, '< 3'], [5, '3–5'], [7, '5–7'], [10, '7–10'], [15, '10–15'], [25, '15–25'], [Infinity, '25+']);
+  const VIE = classer([...GRAVITE].reverse(), [60, '< 60'], [65, '60–65'], [70, '65–70'], [75, '70–75'], [79, '75–79'], [82, '79–82'], [Infinity, '82+']);
   const categories = (titre, liste) => ({ titre, dire: id => liste.find(([, , ids]) => ids.includes(id))?.[0] ?? (liste.length > 1 ? 'pas de donnée' : 'non membre'),
     peindre: () => ({ couleurs: liste.flatMap(([, c, ids]) => ids.map(id => [id, c])),
       html: liste.filter(x => x[2].length).map(([n, c, ids]) => `<span class="cle"><i style="background:${c}"></i>${esc(n)} <small>${ids.length}</small></span>`).join('') }) });
@@ -277,13 +292,13 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     ...(ogives.length && { 'Défense': { nucleaire: atome } }),
     ...(statuts.length && { 'Histoire': { empire: france } }),
     'Économie': {
-      pibhab: degrade('PIB par habitant', id => parHab(dyn.pays[id] ?? {}), x => `${entier.format(converti(x))} ${monnaie()}`),
-      dette: degrade('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, POIDS),
-      chomage: degrade('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, POIDS),
+      pibhab: paliers('PIB par habitant', id => { const v = parHab(dyn.pays[id] ?? {}); return v ? converti(v) : null; }, x => `${entier.format(x)} ${monnaie()}`, RICHESSE, `milliers de ${monnaie() === '€' ? 'euros' : 'dollars'}`),
+      dette: paliers('Dette publique, en % du PIB', id => dyn.pays[id]?.dette?.v, x => `${dec.format(x)} %`, DETTE, '% du PIB'),
+      chomage: paliers('Chômage', id => dyn.pays[id]?.chomage?.v, x => `${dec.format(x)} %`, CHOMAGE, '% des actifs'),
     },
     'Population': {
-      population: degrade('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x)),
-      vie: degrade('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`),
+      population: paliers('Population', id => dyn.pays[id]?.population?.v, x => nf.format(x), HABITANTS, 'millions d’habitants'),
+      vie: paliers('Espérance de vie', id => dyn.pays[id]?.esperance?.v, x => `${dec.format(x)} ans`, VIE, 'ans'),
     },
   };
   // Nom complet et rôle en une ligne : la légende d'une alliance.

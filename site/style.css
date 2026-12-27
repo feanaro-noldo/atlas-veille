@@ -198,4 +198,5 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 #legende .outil.retire{width:auto;margin:0;padding:0 10px;height:30px;border-radius:15px;font-size:12px}
 .puce:disabled{opacity:.35;cursor:default}
 @media(max-width:699px){body:has(#fiche:not([hidden])) #legende .actifs{display:none}}
-
+.paliers{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin:4px 0;font-size:11px;text-align:center}
+.paliers i{display:block;height:10px;margin-bottom:2px}
