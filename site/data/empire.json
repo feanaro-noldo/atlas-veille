@@ -6,7 +6,7 @@
    "pays": {
     "FRA": "Métropole et outre-mer",
     "NCL": "Français depuis 1853",
-    "PYF": "Français depuis 1842",
+    "PYF": "Protectorat puis, depuis 1880, colonie et collectivité française",
     "SPM": "Collectivité d’outre-mer",
     "BLM": "Collectivité d’outre-mer",
     "MAF": "Collectivité d’outre-mer",
@@ -50,7 +50,7 @@
    "nom": "Amériques, îles et comptoirs",
    "couleur": "#a78bfa",
    "pays": {
-    "HTI": "Français, jusqu’en 1804",
+    "HTI": "Français, 1697–1804",
     "MUS": "Français, 1715–1810",
     "SYC": "Français, 1756–1810",
     "GRD": "Français, 1650–1763",
@@ -103,7 +103,18 @@
     "SYC",
     "DZA"
    ],
-   "non_confirme": "les autres dates ; Pologne, Slovénie et Croatie non ajoutées faute de source officielle lue"
+   "non_confirme": "les autres dates ; Pologne, Slovénie et Croatie non ajoutées faute de source officielle lue",
+   "ministere_de_l_Interieur": {
+    "url": "https://formation-civique.interieur.gouv.fr/fiches-par-thematiques/histoire-geographie-et-culture/zoom-sur/le-territoire-francais-dans-le-temps-1/",
+    "confirme": [
+     "HTI 1697",
+     "DZA 1830",
+     "TUN 1881",
+     "MAR 1912",
+     "PYF 1880"
+    ],
+    "ecart": "NCL : 1854 sur cette page, 1853 (prise de possession) retenu dans la fiche"
+   }
   },
   "sources_vues_en_extraits_seulement": [
    "https://www.senat.fr/ga/ga80/ga802.html",
