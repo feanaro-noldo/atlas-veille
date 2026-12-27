@@ -140,7 +140,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const ici = Object.fromEntries((actus.evenements ?? []).flatMap(e => e.liens.map(l => [l, { m: e.morts, n: e.medias }])));
     const t = Date.now();
     // À la toute première visite, rien n'est « nouveau ».
-    if (!memoire) memoire = { base: ici, vu: ici, t, lus: [] };
+    if (!memoire) memoire = { base: ici, vu: ici, t, annonce: Object.fromEntries((actus.evenements ?? []).filter(e => e.majeur).flatMap(e => e.liens.map(l => [l, ici[l]]))) };
     else {
       if (retour && t - memoire.t > AUTRE_VISITE) Object.assign(memoire, { base: memoire.vu, vu: {} });
       Object.assign(memoire.vu, ici);
@@ -157,8 +157,16 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function nouveaute(e) {
     const deja = e.liens.map(l => memoire?.base[l]).filter(Boolean);
     if (!deja.length) return memoire ? 'Nouveau' : '';
+    return aggrave(e, deja) ? 'Du nouveau' : '';
+  }
+  function aggrave(e, deja) {
     const m = Math.max(...deja.map(x => x.m)), n = Math.max(...deja.map(x => x.n));
-    return e.morts >= Math.max(m * 1.5, m + 10) || e.medias >= n + 2 ? 'Du nouveau' : '';
+    return e.morts >= Math.max(m * 1.5, m + 10) || e.medias >= n + 2;
+  }
+  // La fenêtre annonce un fait majeur une fois, quand il le devient, puis seulement s'il s'aggrave.
+  function aAnnoncer(e) {
+    const deja = e.liens.map(l => memoire.annonce?.[l]).filter(Boolean);
+    return !deja.length || aggrave(e, deja);
   }
   const titresDe = id => (actus?.articles ?? []).filter(a => a.pays.includes(id)).map(a => `${id} ${a.lien}`);
   // Combien de titres sur ce pays depuis qu'on l'a ouvert.
@@ -186,16 +194,22 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   function annoncer() {
     const fenetre = $('#important');
     if (fenetre.open || !$('#fiche').hidden) return;
-    const l = faitsMajeurs().filter(e => nouveaute(e) && !e.liens.some(x => memoire.lus.includes(x))).slice(0, 4);
+    const l = faitsMajeurs().filter(aAnnoncer).slice(0, 4);
     if (!l.length) return;
     fenetre.innerHTML = `<h2 tabindex="-1" autofocus>Important depuis la dernière fois</h2>${titresSeuls(l)}<button type="button" class="clore">Fermer</button>`;
     const fermerAnnonce = () => fenetre.close();
-    fenetre.onclose = () => { memoire.lus = [...l.flatMap(e => e.liens), ...memoire.lus].slice(0, 300); regler('vus', memoire); };
+    fenetre.onclose = () => {
+      const notes = l.flatMap(e => e.liens.map(x => [x, { m: e.morts, n: e.medias }]));
+      memoire.annonce = Object.fromEntries([...Object.entries(memoire.annonce ?? {}), ...notes].slice(-300));
+      regler('vus', memoire);
+    };
     fenetre.onclick = e => { if (e.target === fenetre) fermerAnnonce(); };
     fenetre.querySelector('.clore').onclick = fermerAnnonce;
     brancherTitres(fenetre, fermerAnnonce);
     fenetre.showModal();
   }
+  // La visite est enregistrée dès l'ouverture : sans cela, ni nouveautés, ni compteurs, ni fenêtre.
+  noter(true);
   document.addEventListener('visibilitychange', () => { if (document.hidden && memoire) { memoire.t = Date.now(); regler('vus', memoire); } });
   // Jusqu'à trois calques superposés, dont un seul de données ; « calque » désigne le principal.
   let actifs = reglage('calques', [reglage('calque', null)].filter(Boolean)).slice(0, 3);
