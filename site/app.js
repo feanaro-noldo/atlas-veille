@@ -103,7 +103,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
       version: 8, projection: { type: 'globe' },
       sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, .9, 5, 0] },
       sources: { pays: { type: 'geojson', data: geo }, petits: { type: 'geojson', data: petits }, grille: { type: 'geojson', data: grille },
-        liens: { type: 'geojson', data: collection([]) } },
+        liens: { type: 'geojson', data: collection([]) },
+        capitales: { type: 'geojson', data: collection(Object.entries(pays).filter(([, p]) => p.cap)
+          .map(([id, p]) => ({ type: 'Feature', properties: { id }, geometry: { type: 'Point', coordinates: p.cap } }))) } },
       layers: [
         { id: 'mer', type: 'background', paint: { 'background-color': '#0c2a4a' } },
         { id: 'grille', type: 'line', source: 'grille', paint: { 'line-color': '#4fe3f2', 'line-opacity': .13, 'line-width': .6 } },
@@ -114,6 +116,9 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
         { id: 'voisins', type: 'line', source: 'pays', filter: RIEN, paint: { 'line-color': '#fff', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } },
         { id: 'liens', type: 'line', source: 'liens', paint: { 'line-color': ['get', 'couleur'], 'line-width': 1.5, 'line-dasharray': [2, 2] } },
         { id: 'petits', type: 'circle', source: 'petits', minzoom: 2.5, paint: { 'circle-radius': 5, 'circle-color': '#22597a', 'circle-stroke-color': '#4fe3f2', 'circle-stroke-width': 1.5 } },
+        // Les capitales : seulement de près, pour ne pas couvrir le globe de points ; celle du pays ouvert reste toujours.
+        { id: 'capitales', type: 'circle', source: 'capitales', minzoom: 3, paint: { 'circle-radius': 2.5, 'circle-color': '#06101e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } },
+        { id: 'capitale-choisie', type: 'circle', source: 'capitales', filter: RIEN, paint: { 'circle-radius': 2.5, 'circle-color': '#06101e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } },
       ],
     },
   });
@@ -491,6 +496,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     placer();
     peindre();
     map.setFilter('choisi', RIEN);
+    map.setFilter('capitale-choisie', RIEN);
     map.setFilter('voisins', RIEN);
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
   }
@@ -756,7 +762,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const n = nucleaire?.pays[id];
     if (n) suite.unshift(['Arme nucléaire', `<b>${entier.format(n.total)} ogives</b><br><small>dont ${entier.format(n.stock)} en stock militaire${n.deployees ? `, parmi lesquelles ${entier.format(n.deployees)} déployées` : ''} · estimation SIPRI, janvier ${esc(nucleaire.date.slice(0, 4))}${n.note ? ' · ' + esc(n.note) : ''}</small>`]);
     const tableau = l => `<dl>${l.filter(x => x[1]).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
-    return `<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
+    return `${p.capitale ? `<p class="capitale"><span>Capitale</span><b>${esc(p.capitale)}</b></p>` : ''}<h3>Pouvoir</h3>${tableau(lignes)}${tuiles ? `<h3>Chiffres clés</h3><div class="tuiles">${tuiles}</div>` : ''}<h3>Repères</h3>${tableau(suite)}
       ${p.voisins?.length ? `<h3>Pays voisins (${p.voisins.length})</h3>${puces(p.voisins)}` : '<h3>Pays voisins</h3><p class="source">Aucune frontière terrestre.</p>'}
       ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
       <details><summary>ⓘ Sources</summary><p class="source">${dyn.maj ? `Données des fiches relevées le ${new Date(dyn.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Système et forme de l\'État, religion officielle ou laïcité : Wikipédia. Fêtes nationales : France Diplomatie, à défaut Wikipédia. Lien avec la France : repères établis par l’appli, en partie confirmés par des sources publiques. Courants religieux : Pew Research 2020 (repris par Wikipédia), à partir de 10 % de la population. Chiffres : Banque mondiale. Arme nucléaire : SIPRI Yearbook (estimations, la plupart des États ne déclarant pas leurs ogives). Dates de prise de fonctions : Wikidata. Dernières présidentielles : Wikipédia. Orientation des partis : repère indicatif propre à l\'appli, d\'après Wikidata. Dirigeants : Wikipédia, recoupés avec la liste du Protocole de l\'ONU et les fiches de France Diplomatie.</p></details>`;
@@ -779,6 +785,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     placer();
     peindre();
     map.setFilter('choisi', ['==', ['get', 'id'], id]);
+    map.setFilter('capitale-choisie', ['==', ['get', 'id'], id]);
     map.setFilter('voisins', dans(p.voisins ?? []));
     reticule.hidden = true;
     void reticule.offsetWidth; // relance l'animation
@@ -790,7 +797,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
     const bandeau = fete ? `<p class="bandeau">🎉 <b>Fête nationale, ${dateFete(p.fete)}.</b> ${esc(p.histoire ?? '')}</p>` : '';
     const crises = contextesDe(id);
     const dossier = crises.length === 1 ? bloc(crises[0], '').replace('<details', '<details open') : crises.map(c => bloc(c, '')).join('');
-    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc([p.capitale, p.region].filter(Boolean).join(' · '))}</p>${badges}</div>`,
+    afficher(`<img src="flags/${p.code}.svg" alt="Drapeau"><div><h2>${esc(p.nom)}</h2><p>${esc(p.region ?? '')}</p>${badges}</div>`,
       [['Actus', bandeau + vueActus(id)], ['Pays', vuePays(id)], ...(crises.length ? [['Contexte', dossier]] : [])], a || fete || analysesDe(id).length ? 0 : 1);
     history.replaceState(history.state, '', '#' + id); // l'adresse se partage
     cadrer(choisi.ll, zoom, zoom ? 900 : 700);
@@ -931,7 +938,7 @@ const regler = (cle, v) => { try { localStorage.setItem('atlas.' + cle, JSON.str
   // La légende du globe : ce que veulent dire les points, les traits et les zones.
   $('#cle-liste').innerHTML = [...Object.values(COULEURS).map(([c, n]) => `<div><i style="--c:${c}"></i>${esc(n)}</div>`),
     '<div><i style="--c:#cdeff7"></i>Actualité sans alerte (en zoomant)</div>', '<div><i class="lien"></i>Deux pays, un même événement</div>',
-    '<div><i class="fete">★</i>Fête nationale</div>', '<div><i class="trait"></i>Relation sous tension</div>', '<div><i class="zone"></i>Territoire disputé</div>'].join('');
+    '<div><i class="fete">★</i>Fête nationale</div>', '<div><i class="cap"></i>Capitale (en zoomant)</div>', '<div><i class="trait"></i>Relation sous tension</div>', '<div><i class="zone"></i>Territoire disputé</div>'].join('');
 
   addEventListener('online', () => dessiner());
   addEventListener('offline', () => dessiner());

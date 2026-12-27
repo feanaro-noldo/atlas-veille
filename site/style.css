@@ -220,3 +220,8 @@ button:active,.puce:active,.choix:active{transform:scale(.95)}
 .theme:not([open])>summary::after{content:"▸"}
 .theme>summary::-webkit-details-marker{display:none}
 .theme>summary::before{content:none}
+/* La capitale, en tête de la fiche du pays. */
+.capitale{margin:2px 0 6px;text-align:center}
+.capitale span{display:block;font:500 11px var(--ui);text-transform:uppercase;letter-spacing:.12em;color:var(--doux)}
+.capitale b{font-size:20px}
+#cle-liste i.cap{background:#06101e;border:2px solid #fff;box-shadow:none;width:9px;height:9px;border-radius:50%;box-sizing:border-box}
