@@ -293,3 +293,14 @@ test('fait majeur : trois médias, et un tournant, vingt morts ou une reprise g�
   assert.equal(estMajeur(e({ medias: 5 }), ['Sommet']), true);
 });
 
+test('fait majeur : une frappe entre deux États hors des guerres suivies', () => {
+  const e = (pays) => ({ medias: 3, morts: 0, theme: 'Conflit armé', pays });
+  const titres = ['Cuba : les États-Unis bombardent le port de La Havane', 'Trump asegura que Estados Unidos ha atacado Cuba'];
+  const guerres = [{ coeur: 'UKR', pays: ['UKR', 'RUS'] }];
+  assert.equal(estMajeur(e(['CUB', 'USA']), titres, guerres), true);
+  assert.equal(estMajeur(e(['UKR', 'RUS']), ['La Russie bombarde Kiev', 'La Russie lance des frappes sur Kiev'], guerres), false);
+  assert.equal(estMajeur(e(['CUB', 'USA']), ['Des élus opposés à une offensive à Cuba', 'Les États-Unis pourraient lancer des frappes'], guerres), false);
+  assert.equal(theme('Trump annonce avoir lancé une "frappe de précision" sur La Havane').nom, 'Conflit armé');
+  assert.equal(theme('Trump asegura que Estados Unidos ha atacado Cuba').nom, 'Conflit armé');
+});
+

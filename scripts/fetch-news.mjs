@@ -89,7 +89,7 @@ const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a })
 const propres = nettoyer(articles);
 const noms = racinesDesNoms(world.flatMap(c => [c.name.common, c.translations.fra?.common, c.translations.spa?.common,
   c.demonyms?.fra?.m, c.demonyms?.fra?.f, c.demonyms?.eng?.m, pays[c.cca3]?.capitale]));
-const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms);
+const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms, lire('site/data/dossiers.json'));
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
   evenements: liste, historique: memoriser(publie.historique, liste, maintenant),
   fils: filsDeCrise(propres.filter(a => a.source !== 'GDACS'), lire('site/data/contextes.json'), publie.fils, maintenant, noms),

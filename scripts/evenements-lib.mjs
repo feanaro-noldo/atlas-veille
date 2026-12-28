@@ -44,8 +44,14 @@ const TOURNANTS = new RegExp("(?<![a-z])(?:coup d'etat|putsch|coup attempt|decla
 // Un titre qui envisage, réclame ou rappelle n'annonce rien.
 const HYPOTHESE = /\?|(?<![a-z])(?:pourrait|craint|crainte|menace|reclame|appelle|refuse|rejette|echec|sans|projet|tentative de negocier|could|may|calls? for|rejects?|anniversaire|il y a)(?![a-z])/;
 export const SEUIL_MORTS = 20;
-export function estMajeur(e, titres) {
+// Une frappe ou une invasion accomplie d'un État contre un autre, hors des guerres déjà suivies : une escalade.
+const ATTAQUE = new RegExp("(?<![a-z])(?:bombarde(?:nt)?|frappes? de precision|(?:lance|mene)(?:nt)? (?:une |des )?(?:frappes?|offensive|attaque militaire)" +
+  "|envahit|envahissent|(?:us|israel|russia)(?: has)? (?:struck|attacked|bombed|invaded)|strikes on|bombardea(?:n)?|(?:ha|han) (?:atacado|bombardeado)|invade(?:n)?)(?![a-z])");
+export function estMajeur(e, titres, guerres = []) {
   if (e.medias < 3) return false;
+  const suivie = guerres.some(g => e.pays?.includes(g.coeur) && e.pays.every(p => g.pays.includes(p)));
+  if (e.theme === 'Conflit armé' && e.pays?.length >= 2 && !suivie
+    && titres.filter(t => { const n = sansAccents(t).toLowerCase(); return ATTAQUE.test(n) && !HYPOTHESE.test(n); }).length >= 2) return true;
   if (titres.filter(t => { const n = sansAccents(t).toLowerCase(); return TOURNANTS.test(n) && !HYPOTHESE.test(n); }).length >= 2) return true;
   // Un bilan cumulé sur une longue période (épidémie, « depuis le début ») n'est pas un fait nouveau.
   const cumul = e.theme === 'Crise sanitaire' || titres.some(t => /(?<![a-z])(?:depuis|since|en \d+ ans)(?![a-z])/.test(sansAccents(t).toLowerCase()));
@@ -54,7 +60,7 @@ export function estMajeur(e, titres) {
 
 // Les titres français d'abord pour servir de libellé.
 const FRANCAIS = ['Le Monde', 'France 24', 'RFI', 'ONU Info'];
-export function evenements(articles, themes, ignorer) {
+export function evenements(articles, themes, ignorer, guerres) {
   const couleurs = new Map(themes.map(t => [t.nom, t.couleur]));
   const groupes = [];
   // Les titres citant le plus de pays ouvrent les dossiers ; on compare au premier pour éviter les chaînes.
@@ -73,7 +79,7 @@ export function evenements(articles, themes, ignorer) {
     const medias = compterMedias(g), morts = Math.max(...g.map(a => bilan(a.titre)));
     const e = { titre: tete.titre, theme: tete.theme, couleur: gravite(couleurs.get(tete.theme), medias, morts), pays,
       medias, date: g[0].date, liens: g.map(a => a.lien), morts };
-    return estMajeur(e, g.map(a => a.titre)) ? { ...e, majeur: true } : e;
+    return estMajeur(e, g.map(a => a.titre), guerres) ? { ...e, majeur: true } : e;
   }).sort((a, b) => importance(b) - importance(a) || b.date - a.date);
 }
 
