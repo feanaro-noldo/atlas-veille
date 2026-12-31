@@ -97,19 +97,21 @@ export function situer(titre, dico) {
 // L'ordre compte : le premier thème reconnu l'emporte. Titres sans accents, en minuscules.
 export const THEMES = [
   ['Mouvement social', 'jaune', 'greves?|huelgas?|(?:workers?|rail|doctors?|teachers?|nurses?|general) strikes?|strike action'],
+  ['Incident militaire', 'jaune', "(?:missiles?|drones?)[^.]{0,30}(?:egare|errant|abattu par erreur)|incursions? (?:d'un |de )?(?:missiles?|drones?|avions?)|erreur technique[^.]*(?:missile|drone)|(?:stray|downed) (?:[a-z]+ )?(?:missile|drone)|entrada de misiles|violations? de l'espace aerien"],
   ['Crise diplomatique', 'jaune', 'guerre commerciale|trade war|guerra comercial|ambassadeur|ambassador|embajador|sanctions?|sanciones|riposte|represailles|retaliat\\w*|represalias|tensions?|tensiones|restrictions?|droits de douane|tariffs?|aranceles|expuls(?:e|es|ion) des? diplomates?|diplomatic row|crise diplomatique|military action|accion militar|action militaire|intervention militaire|espace aerien|airspace|espacio aereo'],
   ['Cyberattaque', 'jaune', 'cyber[- ]?attacks?|cyber[- ]?attaques?|ciberataques?|piratage|piratees?|hack(?:ed|ers?)?'],
   ['Libertés et presse', 'jaune', 'tortures?|detentions? (?:arbitraires?|clandestines?)|liberte de la presse|droit de travailler|censure\\w*|press freedom|libertad de prensa|al[- ]jazeera|al[- ]jazira'],
-  ['Conflit armé', 'rouge', 'guerre(?! froide)|frappes? de precision|frappe sur|(?:estados unidos|ee uu|eeuu|israel|rusia) (?:ha |han )?atacado|(?:us|israel|russia)(?: has)? (?:struck|attacked)|misil(?:es)?|frappes|frappe (?:aerienne|russe|israelienne|americaine)|bombard\\w*|offensive|invasion|missiles?|drones?|war|strikes?|airstrikes?|shelling|troops|guerra|bombardeos?|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua'],
-  ['Catastrophe naturelle', 'rouge', 'intemperies|seisme|tremblement de terre|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
-  ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
+  ['Conflit armé', 'rouge', "guerre(?! froide| commerciale)|war(?! of words)|guerra(?! comercial| fria)|frappes|frappe (?:aerienne|russe|israelienne|americaine|sur)|frappes? de precision|strikes?|airstrikes?|bombard\\w*|offensive|invasion|shelling|combats|affrontements|cessez-le-feu|ceasefire|alto el fuego|treve|truce|tregua|(?:tirs?|pluie|salve) de (?:missiles?|drones?|roquettes)|attaques? (?:de|aux?|a coups de) (?:drones?|missiles?)|missiles? (?:tombent|frappent|s'abattent)|(?:de )?\\d+ (?:missiles?|drones?)|(?:estados unidos|ee uu|eeuu|israel|rusia) (?:ha |han )?atacado|(?:us|israel|russia)(?: has)? attacked|intercambio de ataques"],
+  ['Catastrophe naturelle', 'rouge', 'intemperies|seisme|tremblement de terre|canicule|vague de chaleur|heatwave|heat wave|ola de calor|vague de froid|tsunami|cyclone|ouragan|typhon|inondations?|feux? de foret|eruption|coulees? de boue|glissements? de terrain|tempetes?|storms?|landslides?|mudslides?|earthquake|floods?|hurricane|typhoon|wildfires?|bushfires?|terremoto|inundaciones|huracan|sismo|secheresse|drought|sequia'],
+  ['Accident ou catastrophe industrielle', 'rouge', 'explosions?|effondrement(?! de l\'ordre| du marche| des cours| economique| du systeme)|s\'effondre|accidents?|collision|bousculade|mouvements? de foule|stampede|chute d\'un|se renverse|estampida|naufrage|deraillement|crash|incendies?|maree noire|fuite toxique|blast|collapse[ds]?|derailment|shipwreck|oil spill|fire|derrumbe|naufragio|incendios?'],
   ['Crise sanitaire', 'rouge', 'epidemie|pandemie|ebola|cholera|famine|epidemic|outbreak|epidemia|hambruna'],
-  ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|tue[es]*|morts|enlev(?:e|ee|es|ement)|kidnapp?\\w*|secuestr\\w*|kills?|killed|dead|shooting|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
+  ['Attentat et violences', 'rouge', 'attentats?|attaques?|massacre|fusillade|assassin\\w*|beheaded|decapit\\w*|enlev(?:e|ee|es|ement)|kidnapp?\\w*|secuestr\\w*|shooting|shot dead|bomb|bombing|attacks?|atentado|ataques?|muertos|matanza|tiroteo'],
+  ['Accident ou catastrophe industrielle', 'rouge', 'morts|tue[es]*|kills?|killed|dead|muertos'],
   ['Mouvement social', 'jaune', 'violences (?:au|aux|a|en|dans)|emeutes?|manifestations?|manifestent|manifestants?|manifestantes|demonstrat\\w*|mobilisation|protests?|riots?|protestas|disturbios'],
   ['Crise politique', 'jaune', "suspendue?s? par la justice|coup d'etat|putsch|demission\\w*|destitution|motion de censure|etat d'urgence|loi martiale|coup|resigns?|impeach\\w*|no[- ]confidence|martial law|dimision|golpe|political crisis|crise politique|crisis politica"],
   ['Élections', 'bleu', 'elections?|second tour|premier tour|presidentielle|legislatives?|referendum|scrutin|vote|poll|elecciones|comicios|urnas'],
   ['Loi et institutions', 'bleu', 'projet de loi|proposition de loi|loi|reforme|constitution|parlement adopte|law|bill|reform|ley|reforma|decret|decree'],
-  ['Accord et diplomatie', 'bleu', 'accord|cooperation militaire|military cooperation|traite|sommet|deal|talks|treaty|summit|agreement|acuerdo|tratado|cumbre|visite d\'etat|state visit'],
+  ['Accord et diplomatie', 'bleu', 'accord|cooperation militaire|military cooperation|traite(?! (?:de |d\'|des )(?:personnes|etres|humains))|sommet|deal|talks|treaty|summit|agreement|acuerdo|tratado|cumbre|visite d\'etat|state visit'],
   ['Économie', 'bleu', 'recession|inflation|pib|gdp|banque centrale|central bank|banco central|budget|dette|debt|deuda|presupuesto'],
   ['Science, climat et culture', 'vert', 'prix nobel|nobel prize|premio nobel|decouverte|discovery|vaccin|vaccine|vacuna|mission spatiale|space mission|unesco|patrimoine mondial|world heritage|climat|climate|cop\\d+|biodiversite'],
 ].map(([nom, couleur, mots]) => ({ nom, couleur, re: new RegExp(`(?<![a-z])(?:${mots})(?![a-z])`) }));
@@ -117,6 +119,8 @@ export const THEMES = [
 export const PRIORITE = { rouge: 4, jaune: 3, bleu: 2, vert: 1 };
 // Tournures qui emploient un mot grave sans décrire un drame : on les traite avant les thèmes.
 const PREVENTION = /(?:pour (?:limiter|prevenir|eviter|reduire|lutter contre)|to (?:prevent|limit|reduce)) (?:les |des |the )?(?:risques? d['’])?(?:inondations?|floods?|seismes?|incendies?|feux de foret|epidemies?)/g;
+// La démission d'un religieux, d'un entraîneur ou d'un patron n'est pas une crise politique.
+const HORS_POLITIQUE = /(?<![a-z])(?:archeveque|eveque|cardinal|imam|rabbin|selectionneur|entraineur|coach|pdg|ceo)(?![a-z])[^.]*(?:demission|resign)|(?:demission|resign)\w*[^.]*(?<![a-z])(?:archeveque|eveque|cardinal|imam|rabbin|selectionneur|entraineur|coach|pdg|ceo)(?![a-z])/;
 const PRIORITAIRES = [
   [/(?:navire militaire|warship|buque de guerra)[^.]*(?:au large|apercu|repere|off the|frente a|costa)|(?:au large|off the coast|frente a la costa)[^.]*(?:navire militaire|warship|buque de guerra)|navire de guerre americain repere/, 'Crise diplomatique'],
   [/campagne de vaccination|vaccination campaign|campana de vacunacion/, 'Science, climat et culture'],
@@ -129,6 +133,7 @@ export function theme(titre) {
   const force = PRIORITAIRES.find(([re]) => re.test(t) || re.test(sansAccents(titre).toLowerCase()));
   const trouve = force ? THEMES.find(x => x.nom === force[1]) : THEMES.find(x => x.re.test(t));
   // Du mauvais temps qui gêne les trajets n'est pas une catastrophe tant qu'aucune victime n'est annoncée.
+  if (trouve?.nom === 'Crise politique' && HORS_POLITIQUE.test(t)) return undefined;
   return trouve?.nom === 'Catastrophe naturelle' && PERTURBATION.test(t) && !bilan(titre) ? undefined : trouve;
 }
 const PERTURBATION = /(?<![a-z])(?:perturb\w*|disrupt\w*|vigilance (?:orange|jaune)|travel chaos|without power|sans electricite)(?![a-z])/;
@@ -155,6 +160,7 @@ export function bilan(titre) {
 
 // Un rappel (anniversaire, histoire, rétrospective) n'est pas un événement en cours.
 const RAPPEL = new RegExp(`(?<![a-z])(?:${[
+  '(?:un|one|a) (?:an|year) (?:apres|after|on|plus tard)(?! the)', 'un ano despues',
   'il y a (?:\\d+|un|une|deux|trois|quatre|cinq|dix|vingt|trente|cinquante) (?:ans?|annees|siecles?|decennies)',
   '(?:\\d+|one|two|three|five|ten|twenty|fifty) (?:years?|decades?|centur(?:y|ies)) (?:ago|on|after|since)', 'hace (?:\\d+|un|dos|tres|cinco|diez|veinte) (?:anos?|siglos?|decadas?)',
   '\\d+ (?:ans|annees) (?:apres|plus tard)', '\\d+ anos (?:despues|de)', '\\d+(?:e|er|eme|th|st|nd|rd|o) anniversa\\w*', 'anniversa(?:ire|ry)', 'aniversario', 'commemor\\w*', 'conmemor\\w*',
@@ -180,10 +186,42 @@ export const classer = (a, b) => PRIORITE[b.couleur] - PRIORITE[a.couleur] || b.
 // Rouge : un fait grave rapporté par au moins trois médias, ou dont le bilan atteint dix morts.
 export const gravite = (couleur, medias, morts) => couleur === 'rouge' && medias < 3 && morts < 10 ? 'jaune' : couleur;
 
+// Menace, hypothèse, réaction ou comparaison : le titre parle d'un combat sans en rapporter un.
+const COMMENTAIRE = /(?<![a-z])(?:envisage\w*|pourrait|pourraient|could|might|menace(?! russe)\w*|amenaza|craint\w*|crainte|redoute\w*|s'oppose\w*|oppose[sd]? to|condamne\w*|denonce\w*|recette|peut-il|won't|will not|like its|como en|ambitions)(?![a-z])/;
+const GRANDS = new Set(['USA', 'CHN', 'RUS', 'FRA', 'GBR']);
+const LIEE = /(?<![a-z])(?:attaques?|attacks?|ataques?|frappes?|strikes?|bombard\w*|intervention|etats-unis|estados unidos|ee uu|eeuu|us|trump|washington|americain\w*)(?![a-z])/;
+const REGROUPABLES = [undefined, 'Attentat et violences', 'Crise diplomatique', 'Crise politique', 'Mouvement social', 'Accident ou catastrophe industrielle'];
+export function requalifier(articles, guerres = []) {
+  const suivis = new Set(guerres.flatMap(g => [g.coeur, ...g.pays]));
+  const par = nom => THEMES.find(t => t.nom === nom);
+  const plat = a => sansAccents(a.titre).toLowerCase();
+  const paysDe = a => a.lieux?.length ? a.lieux : a.pays;
+  // Un pays est « en conflit » quand deux médias au moins rapportent un combat le concernant, ou que sa guerre est suivie.
+  const medias = new Map();
+  for (const a of articles) if (a.theme?.nom === 'Conflit armé' && !COMMENTAIRE.test(plat(a)) && !estRappel(a.titre))
+    for (const id of paysDe(a)) medias.set(id, [...medias.get(id) ?? [], a]);
+  const confirmes = new Set([...suivis, ...[...medias].filter(([, l]) => compterMedias(l) >= 2).map(([id]) => id)]);
+  // Une crise ouverte hors des guerres suivies : tout ce qui vise le pays attaqué se range avec elle.
+  const crises = new Set([...confirmes].filter(id => !suivis.has(id) && !GRANDS.has(id) && compterMedias(medias.get(id)) >= 3));
+  return articles.map(a => {
+    const t = plat(a);
+    if (REGROUPABLES.includes(a.theme?.nom) && paysDe(a).some(id => crises.has(id)) && LIEE.test(t) && !estRappel(a.titre))
+      return { ...a, theme: par('Conflit armé') };
+    if (a.theme?.nom !== 'Conflit armé') return a;
+    const sansAlerte = paysDe(a).filter(id => !confirmes.has(id));
+    if (!sansAlerte.length) return a;
+    // Un pays cité en passant à côté d'un pays en conflit n'est pas situé dans l'événement.
+    if (sansAlerte.length < paysDe(a).length) return { ...a, lieux: paysDe(a).filter(id => confirmes.has(id)) };
+    // Aucun pays confirmé et le titre ne fait que commenter : c'est une tension.
+    if (COMMENTAIRE.test(t)) return { ...a, theme: par('Crise diplomatique') };
+    return { ...a, sansAlerte };
+  });
+}
+
 export function alertes(articles) {
   const groupes = new Map();
   for (const a of articles.filter(a => !estRappel(a.titre ?? '') && !estAnecdote(a.titre ?? ''))) for (const id of a.lieux ?? a.pays) {
-    if (!a.theme?.couleur) continue; // sans thème reconnu, pas de notification
+    if (!a.theme?.couleur || a.sansAlerte?.includes(id)) continue; // sans thème reconnu ou sans confirmation, pas de notification
     const cle = `${id}|${a.theme.nom}`;
     if (!groupes.has(cle)) groupes.set(cle, { id, theme: a.theme, liste: [] });
     groupes.get(cle).liste.push(a);

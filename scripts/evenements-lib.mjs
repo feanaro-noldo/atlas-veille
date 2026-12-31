@@ -40,7 +40,8 @@ const TOURNANTS = new RegExp("(?<![a-z])(?:coup d'etat|putsch|coup attempt|decla
   "|(?:accord|annoncent?|concluent?|signent?|entre en vigueur)[^.:]{0,40}(?:cessez-le-feu|treve)|(?:agree\\w*|announce\\w*)[^.:]{0,40}ceasefire" +
   "|(?:assassinat|mort|deces|death|assassination) (?:du|de la|of the|of) (?:president|premier ministre|prime minister)" +
   "|(?:president|premier ministre|gouvernement)[^.:]{0,40}(?:renverse|destitue|assassine|demissionne)|resigns as (?:prime minister|president)" +
-  "|loi martiale|martial law)(?![a-z])");
+  "|loi martiale|martial law|(?:treve|cessez-le-feu|ceasefire)[^.:]{0,90}(?:entree? en vigueur|a debute|a commence|takes effect|comes into (?:force|effect))" +
+  "|debut de la treve)(?![a-z])");
 // Un titre qui envisage, réclame ou rappelle n'annonce rien.
 const HYPOTHESE = /\?|(?<![a-z])(?:pourrait|craint|crainte|menace|reclame|appelle|refuse|rejette|echec|sans|projet|tentative de negocier|could|may|calls? for|rejects?|anniversaire|il y a)(?![a-z])/;
 export const SEUIL_MORTS = 20;
@@ -58,9 +59,22 @@ export function estMajeur(e, titres, guerres = []) {
   return (e.morts >= SEUIL_MORTS && !cumul) || e.medias >= 5;
 }
 
+// Le libellé d'un événement : un titre qui annonce le fait plutôt qu'une analyse ou une question.
+// Une citation en tête de titre est un avis.
+const ANALYSE = /\?|^\s*[«"“]|(?<![a-z])(?:analysis|analyse|tout comprendre|pourquoi|why|comment |how |decryptage|recit|temoignage|watch|en images|argument)(?![a-z])/;
+const NOMINAL = /(?<![a-z])(?:bombardements? american\w*|frappes (?:americaines )?(?:sur|contre)|attaque americaine)(?![a-z])/;
+function rangDuTitre(titre) {
+  const t = sansAccents(titre).toLowerCase();
+  if (ANALYSE.test(t)) return 0;
+  if (HYPOTHESE.test(t) || /^apres /.test(t)) return 1;
+  if (TOURNANTS.test(t) || ATTAQUE.test(t)) return 4;
+  const i = t.search(NOMINAL);
+  return i < 0 ? 1 : i < 12 ? 3 : 2;
+}
+
 // Les titres français d'abord pour servir de libellé.
 const FRANCAIS = ['Le Monde', 'France 24', 'RFI', 'ONU Info'];
-export function evenements(articles, themes, ignorer, guerres) {
+export function evenements(articles, themes, ignorer, guerres, anciens = []) {
   const couleurs = new Map(themes.map(t => [t.nom, t.couleur]));
   const groupes = [];
   // Les titres citant le plus de pays ouvrent les dossiers ; on compare au premier pour éviter les chaînes.
@@ -71,7 +85,12 @@ export function evenements(articles, themes, ignorer, guerres) {
   }
   return groupes.map(g => {
     g.sort((a, b) => b.date - a.date);
-    const tete = g.find(a => FRANCAIS.includes(a.source)) ?? g[0];
+    const francais = g.filter(a => FRANCAIS.includes(a.source)), choix = francais.length ? francais : g;
+    // Parmi les titres qui nomment le fait sans verbe, le plus ancien est le plus proche de l'annonce.
+    let tete = [...choix].sort((a, b) => rangDuTitre(b.titre) - rangDuTitre(a.titre) || (rangDuTitre(a.titre) === 3 ? a.date - b.date : 0))[0];
+    // Le titre qui annonçait le fait peut avoir quitté la collecte : on garde celui déjà publié.
+    const avant = anciens.find(x => x.majeur && x.theme === tete.theme && rangDuTitre(x.titre) === 4 && x.liens.some(l => g.some(a => a.lien === l)));
+    if (avant && rangDuTitre(tete.titre) < 4) tete = { ...tete, titre: avant.titre };
     const compte = new Map();
     for (const a of g) for (const p of a.pays) compte.set(p, (compte.get(p) ?? 0) + 1);
     // Un pays cité par un seul titre d'un long dossier n'est pas au cœur de l'événement.

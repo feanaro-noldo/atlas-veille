@@ -27,13 +27,15 @@ GitHub suspend ces exécutions programmées après 60 jours sans activité sur l
 Seuls les titres et les liens sont repris. La couleur dit la nature de l'événement, reconnue au titre :
 
 - rouge : conflit, attentat, catastrophe naturelle ou industrielle, crise sanitaire ;
-- jaune : crise diplomatique ou politique, mouvement social, cyberattaque, presse ;
+- jaune : incident militaire, crise diplomatique ou politique, mouvement social, cyberattaque, presse ;
 - bleu : élection, loi, accord, économie ;
 - vert : science, climat, culture.
 
 La taille dit le nombre de médias sur 48 h (1 : point, 2 : repère, 3 et plus : repère pulsant). Dix morts
 annoncés donnent un repère dès une source. Les alertes GDACS orange et rouges s'ajoutent. Les rappels
-(anniversaires, histoire) ne déclenchent rien. Les confettis signalent la fête nationale.
+(anniversaires, histoire) ne déclenchent rien. Un pays n'est marqué « Conflit armé » que si deux
+médias rapportent un combat le concernant, ou si sa guerre est suivie ; menaces, réactions et comparaisons sont
+écartées. Les confettis signalent la fête nationale.
 
 Les actualités restent 48 h même quand elles sortent des flux (10 au plus par pays et par thème, sans écarter un média).
 Les analyses (Le Monde diplomatique, Le Grand Continent, Alternatives économiques, The Conversation, IRIS) sont rattachées par leur titre,

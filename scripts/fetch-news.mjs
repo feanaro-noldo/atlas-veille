@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms } from './evenements-lib.mjs';
-import { THEMES, lireFlux, dictionnaire, reperer, situer, theme, alertes, estRappel, estLeger, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
+import { THEMES, lireFlux, dictionnaire, reperer, situer, theme, alertes, estRappel, estLeger, requalifier, classer, rattacherAnalyse, cumuler, texte } from './actus-lib.mjs';
 const lire = f => JSON.parse(fs.readFileSync(f));
 const world = createRequire(import.meta.url)('./noms.json');
 const pays = lire('site/data/pays.json');
@@ -57,6 +57,8 @@ const reprises = (publie.articles ?? []).filter(a => a.source !== 'GDACS' && typ
   .map(a => ({ ...a, ...situer(a.titre, dico), theme: classement(a.titre) })).filter(a => a.pays.length);
 articles.splice(0, articles.length, ...cumuler(articles, reprises, maintenant,
   { jours: 2, maximum: 1000, plafond: 10, groupe: (id, a) => `${id}|${a.theme?.nom ?? ''}` }));
+const guerres = lire('site/data/dossiers.json');
+articles.splice(0, articles.length, ...requalifier(articles, guerres));
 const niveaux = alertes(articles);
 try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
   const items = lireFlux(await telecharger('https://www.gdacs.org/xml/rss.xml'));
@@ -85,11 +87,11 @@ try { // GDACS (ONU et Commission européenne) : alertes orange et rouges.
 } catch (e) { etat.push({ nom: 'GDACS', lus: 0, lies: 0, erreur: e.message }); }
 
 console.table(etat);
-const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, ...a }) => ({ ...a, theme: t?.nom }));
+const nettoyer = l => l.sort((a, b) => b.date - a.date).map(({ theme: t, sansAlerte: _, ...a }) => ({ ...a, theme: t?.nom }));
 const propres = nettoyer(articles);
 const noms = racinesDesNoms(world.flatMap(c => [c.name.common, c.translations.fra?.common, c.translations.spa?.common,
   c.demonyms?.fra?.m, c.demonyms?.fra?.f, c.demonyms?.eng?.m, pays[c.cca3]?.capitale]));
-const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms, lire('site/data/dossiers.json'));
+const liste = evenements(propres.map(a => ({ ...a, pays: a.lieux?.length ? a.lieux : a.pays })), THEMES, noms, guerres, publie.evenements);
 fs.writeFileSync('site/data/actus.json', JSON.stringify({
   evenements: liste, historique: memoriser(publie.historique, liste, maintenant),
   fils: filsDeCrise(propres.filter(a => a.source !== 'GDACS'), lire('site/data/contextes.json'), publie.fils, maintenant, noms),

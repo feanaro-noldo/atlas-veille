@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { lireSdmx, recouper, lireEurostat, dette } from '../scripts/eco-lib.mjs';
 import { filsDeCrise, evenements, memoriser, racinesDesNoms, estMajeur } from '../scripts/evenements-lib.mjs';
-import { THEMES, compterMedias } from '../scripts/actus-lib.mjs';
+import { THEMES, compterMedias, requalifier } from '../scripts/actus-lib.mjs';
 import { recouperDirigeant, lireDiplomatie, memePersonne, lireElections, partiEncadre, vainqueur } from '../scripts/onu-lib.mjs';
 import { lireTableau } from '../scripts/dirigeants-lib.mjs';
 import { lieux, situer, lireFlux, dictionnaire, reperer, theme, estLeger, alertes, bilan, estRappel, rattacherAnalyse, cumuler } from '../scripts/actus-lib.mjs';
@@ -302,5 +302,26 @@ test('fait majeur : une frappe entre deux États hors des guerres suivies', () =
   assert.equal(estMajeur(e(['CUB', 'USA']), ['Des élus opposés à une offensive à Cuba', 'Les États-Unis pourraient lancer des frappes'], guerres), false);
   assert.equal(theme('Trump annonce avoir lancé une "frappe de précision" sur La Havane').nom, 'Conflit armé');
   assert.equal(theme('Trump asegura que Estados Unidos ha atacado Cuba').nom, 'Conflit armé');
+});
+
+test('classement : un combat confirmé, un bilan sans attentat, pas de faux amis', () => {
+  const une = (titre, source, pays) => ({ titre, source, pays, lieux: pays, theme: theme(titre) });
+  const l = requalifier([une('Cuba : les États-Unis bombardent La Havane', 'Le Monde', ['CUB', 'USA']),
+    une('Frappes américaines sur Cuba', 'RFI', ['CUB', 'USA']), une('US strikes Cuba', 'BBC News', ['CUB', 'USA']),
+    une('Frappes sur Cuba : la même recette qu’au Venezuela ?', 'France 24', ['VEN', 'CUB']),
+    une('La présidente du Mexique s’oppose aux frappes', 'France 24', ['USA', 'MEX']),
+    une('Cuba : tout comprendre à l’attaque américaine', 'Le Monde', ['CUB'])]);
+  const a = alertes(l);
+  assert.equal(a.CUB.theme, 'Conflit armé');
+  assert.equal(a.VEN, undefined);
+  assert.notEqual(a.MEX?.theme, 'Conflit armé');
+  assert.equal(l.at(-1).theme.nom, 'Conflit armé');
+  assert.equal(theme('En Turquie, la chute d’un autocar fait 23 morts').nom, 'Accident ou catastrophe industrielle');
+  assert.equal(theme('Au moins 37 morts lors d’une vague de chaleur').nom, 'Catastrophe naturelle');
+  assert.equal(theme('Finlande : Poutine évoque une erreur technique après l’incursion d’un missile russe').nom, 'Incident militaire');
+  assert.equal(theme('22 interpellations pour traite de personnes'), undefined);
+  assert.equal(theme('Le pape accepte la démission de l’archevêque de Rabat'), undefined);
+  const e = { medias: 3, morts: 0, theme: 'Conflit armé', pays: ['UKR', 'RUS'] };
+  assert.equal(estMajeur(e, ['La trêve du Nouvel An est entrée en vigueur', 'Début de la trêve entre Kiev et Moscou'], [{ coeur: 'UKR', pays: ['UKR', 'RUS'] }]), true);
 });
 

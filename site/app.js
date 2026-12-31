@@ -11,7 +11,7 @@ const AUTRES_NOMS = { USA: 'usa amerique', GBR: 'angleterre grande bretagne uk',
   SWZ: 'swaziland', MKD: 'macedoine', BLR: 'belarus', CPV: 'cap vert', TUR: 'turkiye', VAT: 'saint siege', PSE: 'gaza cisjordanie' };
 const mouvement = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => innerWidth < 700;
-const ICONES = { 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accident ou catastrophe industrielle': '✱', 'Crise sanitaire': '✚',
+const ICONES = { 'Incident militaire': '⌖', 'Conflit armé': '✕', 'Catastrophe naturelle': '▲', 'Accident ou catastrophe industrielle': '✱', 'Crise sanitaire': '✚',
   'Attentat et violences': '!', 'Mouvement social': '≋', 'Crise politique': '↯', 'Crise diplomatique': '≠', 'Cyberattaque': '#',
   'Libertés et presse': '✎', 'Élections': '✓', 'Loi et institutions': '§', 'Accord et diplomatie': '⇄', 'Économie': '€', 'Science, climat et culture': '✦' };
 const COULEURS = { rouge: ['#ff3b4e', 'Grave'], jaune: ['#ffd23f', 'À surveiller'], bleu: ['#4d94ff', 'À connaître'], vert: ['#4ade80', 'Science et culture'] };
